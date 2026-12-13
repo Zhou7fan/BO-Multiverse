@@ -1,0 +1,993 @@
+{
+ "menu": "F2",
+ "method": "LLM 语义合并（两遍批式，389→K=62）",
+ "K": 62,
+ "fragments": [
+  {
+   "id": "f2_001",
+   "type": "data_io",
+   "name": "读取CSV数据",
+   "description": "从逗号分隔文件读入数据并转为 data.frame，可指定缺失值编码",
+   "code": "suppressMessages({library(dplyr); library(tidyr); library(plm)})\n\ngender <- read.csv('data-gender.csv', sep = ';', na.strings = c('NA', '')) %>%\n  select(nomem_encr, geslacht) %>%\n  distinct()\n\ndata <- read.csv('data-wave1-6.csv', sep = ';', na.strings = c('NA', '')) %>%\n  left_join(read.csv('data-wave7-13.csv', sep = ';', na.strings = c('NA', '')),\n            by = 'nomem_encr')",
+   "n_members": 9,
+   "sources": [
+    "Adida",
+    "Angrist",
+    "Axt",
+    "Bartels",
+    "Chen",
+    "Luttrell",
+    "Pastötter",
+    "Petersen",
+    "Yoo"
+   ]
+  },
+  {
+   "id": "f2_002",
+   "type": "data_io",
+   "name": "读取Stata数据",
+   "description": "用 haven::read_dta 读入 .dta 文件并转为 data.frame",
+   "code": "find_data <- function() {\n  f <- list.files(path = \".\", pattern = \"^main_data\\\\.dta$\", recursive = TRUE, full.names = TRUE, ignore.case = TRUE)\n  if (length(f) > 0) return(f[1])\n  for (ext in c(\"dta\", \"sav\", \"csv\", \"rds\", \"RData\")) {\n    f <- list.files(path = \".\", pattern = paste0(\"\\\\.\", ext, \"$\"), recursive = TRUE, full.names = TRUE, ignore.case = TRUE)\n    if (length(f) > 0) return(f[1])\n  }\n  NULL\n}\n\npath <- find_data()\ntval <- NA_real_\ndf <- NA_real_\nn <- NA_integer_\n\nif (!is.null(path)) {\n  ext <- tolower(tools::file_ext(path))\n  mData <- NULL\n  if (ext == \"dta\") {\n    if (requireNamespace(\"haven\", quietly = TRUE)) mData <- haven::read_dta(path)\n  } else if (ext == \"sav\") {\n    if (requireNamespace(\"haven\", quietly = TRUE)) mData <- haven::read_sav(path)\n  } else if (ext == \"csv\") {\n    mData <- read.csv(path, stringsAsFactors = FALSE)\n  } else if (ext == \"rds\") {\n    mData <- readRDS(path)\n  } else if (ext == \"rdata\") {\n    env <- new.env()\n    load(path, envir = env)\n    objs <- ls(env)\n    if (length(objs) > 0) mData <- get(objs[1], envir = env)\n  }",
+   "n_members": 25,
+   "sources": [
+    "Anderson",
+    "Baker",
+    "Balcells",
+    "Barreca",
+    "Behrman",
+    "Benjamin",
+    "Bingham Powell",
+    "Brancati",
+    "Cingranelli",
+    "Clark",
+    "Cohen",
+    "Dahl",
+    "Einstein",
+    "Fitzgerald",
+    "Fuhrmann",
+    "GROSSMAN",
+    "Marshall",
+    "McDevitt",
+    "Miller",
+    "Mironova",
+    "PALER",
+    "Robertson",
+    "Rovny",
+    "Sliwka",
+    "Thames"
+   ]
+  },
+  {
+   "id": "f2_003",
+   "type": "data_io",
+   "name": "读取SPSS数据",
+   "description": "用 haven::read_sav 读入 SPSS 格式数据文件，可含变量重命名",
+   "code": "library(haven)\ndata <- read_sav(\"Study 1.sav\")\nnames(data) <- c(\"age\", \"gender\", \"religion\", \"politics1\", \"politics2\",\n                 \"closeRelationships\", \"superiors\", \"israeliNGOs\", \"externalNGOs\")",
+   "n_members": 4,
+   "sources": [
+    "Shahar",
+    "Steinmetz",
+    "TERTYTCHNAYA",
+    "Woltin"
+   ]
+  },
+  {
+   "id": "f2_004",
+   "type": "data_io",
+   "name": "读取Excel数据",
+   "description": "用 readxl 读取 .xls/.xlsx 工作表",
+   "code": "dat <- read_excel(\"study 2 data.xlsx\")\ndat$condition <- factor(dat$condition, levels = c(\"good\", \"no\"))\nt_res <- t.test(enjoyrelativ ~ condition, data = dat, var.equal = TRUE)",
+   "n_members": 3,
+   "sources": [
+    "Nelson",
+    "Ohtsubo"
+   ]
+  },
+  {
+   "id": "f2_005",
+   "type": "data_io",
+   "name": "读取制表符数据",
+   "description": "用 read.delim 读取 tab 分隔数据",
+   "code": "suppressMessages(library(ordinal))\nd <- read.delim(\"data.tab\", stringsAsFactors = FALSE)\nd$dv_f <- factor(d$dv, ordered = TRUE)\nn <- nrow(d)\nallvars <- c(\"lag_dv\", \"issue_linkage_structure\", \"agreement_importance\",\n             \"qmv\", \"publicity\", \"lngdp\", \"foreignpolicy\", \"euro\",\n             \"new_ms\", \"presidency\", \"parl_scrut\")",
+   "n_members": 1,
+   "sources": [
+    "McKibben"
+   ]
+  },
+  {
+   "id": "f2_006",
+   "type": "data_io",
+   "name": "读取其他格式数据",
+   "description": "读取非 Stata/CSV 格式（Excel、SPSS 等）数据并转为 data.frame",
+   "code": "options(stringsAsFactors = FALSE, warn = -1)\n\nd_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}\n\nnorm_names <- function(x) {\n  x <- tolower(as.character(x))\n  x <- gsub(\"[^a-z0-9]+\", \"_\", x)\n  x <- gsub(\"^_+|_+$\", \"\", x)\n  x\n}\n\nmain_files <- c(\"MARS_Data.csv\", \"MARS_Data.CSV\", \"dataset_ready.csv\")\nmain_file <- main_files[file.exists(main_files)][1]\n\ndat <- tryCatch({\n  if (is.na(main_file)) {\n    data.frame()\n  } else {\n    read.csv(main_file, check.names = FALSE,\n             na.strings = c(\"\", \"NA\", \"N/A\", \".\", \"-99\", \"-98\", \"-9\", \"-8\", \"missing\"))\n  }\n}, error = function(e) data.frame())\n\nnm <- norm_names(names(dat))",
+   "n_members": 3,
+   "sources": [
+    "Cleave",
+    "Desmond",
+    "Dumas"
+   ]
+  },
+  {
+   "id": "f2_007",
+   "type": "data_io",
+   "name": "读入数据文件与模型对象",
+   "description": "从各类文件格式（CSV、DTA、SAV、TAB、RData）读入原始数据或已保存的模型对象，可能附带加载依赖包",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(lme4)\n  library(dplyr)\n})\n\nd <- read_dta(\"SANDERS_Replication.dta\") %>%\n  mutate(change_w3w2 = abs(w3pro - w2pro),\n         w2pro2 = w2pro^2) %>%\n  rename(RationalJustification = DQ_jlev,\n         Group = small_gr)",
+   "n_members": 14,
+   "sources": [
+    "Gartzke",
+    "Gerber",
+    "Grose",
+    "Hertel",
+    "Hou",
+    "Ihme",
+    "Jiang",
+    "Kleven",
+    "Ku",
+    "Kuo",
+    "LINDQVIST",
+    "Linkenauger",
+    "Liu"
+   ]
+  },
+  {
+   "id": "f2_008",
+   "type": "setup",
+   "name": "加载依赖包",
+   "description": "加载分析所需的 R 包",
+   "code": "suppressMessages({library(haven); library(estimatr)})",
+   "n_members": 1,
+   "sources": [
+    "Behrman"
+   ]
+  },
+  {
+   "id": "f2_009",
+   "type": "data_io",
+   "name": "硬编码原始序列数据",
+   "description": "在代码中直接硬编码原始时间序列向量",
+   "code": "years <- seq(1952, 2012, 4)\ncong_years <- seq(1934, 2012, 2)\ncong_lib <- c(\n  31, 14, 9, -1, 11, 6, 6, 1, 3, 0,\n  -1, 2, 4, 1, 6, 10, 22, 12, 8, 7,\n  6, 3, 5, 3, -2, 2, 1, 7, 7, 4,\n  9, 0, 2, 0, 2, -2, -1, 5, 15, 0\n)\nparty <- c(\n  -1, -1, -1, 1, 1, -1, -1, 1, -1, -1,\n  -1, 1, 1, -1, -1, 1\n)\nIncVote <- c(\n  44.71, 57.75, 49.92, 61.34, 49.59, 61.79, 48.95, 44.7, 59.17, 53.9,\n  46.55, 54.74, 50.27, 51.24, 46.31, 51.96\n)\nmood_years <- 1952:2012\nMood <- c(\n  49.876, 54.93, 59.369, 62.87, 61.404, 57.819, 63.158, 65.067, 64.514, 68.917,\n  68.91, 65.274, 61.663, 57.963, 60.561, 60.286, 57.089, 53.333, 60.125, 64.024,\n  63.459, 58.216, 57.272, 57.02, 56.557, 54.614, 54.285, 54.287, 51.209, 53.187,\n  53.329, 58.195, 58.694, 58.544, 59.756, 62.371, 64.203, 65.821, 64.166, 65.157,\n  65.188, 61.864, 57.51, 55.432, 56.132, 58.595, 58.896, 60.374, 60.579, 59.381,\n  63.72, 66.22, 64.996, 66.8, 66.233, 66.022, 65.861, 64.924, 61.435, 61.841,\n  60.891\n)\nrpd_ym <- matrix(c(\n  1948,10, 1949,1, 1949,4, 1949,7,\n  1949,10, 1950,1, 1950,4, 1950,7,\n  1950,10, 1951,1, 1951,4, 1951,7,\n  1951,10, 1952,1, 1952,4, 1952,7,\n  1952,10, 1953,1, 1953,4, 1953,7,\n  1953,10, 1954,1, 1954,4, 1954,7,\n  1954,10, 1955,1, 1955,4, 1955,7,\n  1955,10, 1956,1, 1956,4, 1956,7,\n  1956,10, 1957,1, 1957,4, 1957,7,\n  1957,10, 1958,1, 1958,4, 1958,7,\n  1958,10, 1959,1, 1959,4, 1959,7,\n  1959,10, 1960,1, 1960,4, 1960,7,\n  1960,10, 1961,1, 1961,4, 1961,7,\n  1961,10, 1962,1, 1962,4, 1962,7,\n  1962,10, 1963,1, 1963,4, 1963,7,\n  1963,10, 1964,1, 1964,4, 1964,7,\n  1964,10, 1965,1, 1965,4, 1965,7,\n  1965,10, 1966,1, 1966,4, 1966,7,\n  1966,10, 1967,1, 1967,4, 1967,7,\n  1967,10, 1968,1, 1968,4, 1968,7,\n  1968,10, 1969,1, 1969,4, 1969,7,\n  1969,10, 1970,1, 1970,4, 1970,7,\n  1970,10, 1971,1, 1971,4, 1971,7,\n  1971,10, 1972,1, 1972,4, 1972,7,\n  1972,10, 1973,1, 1973,4, 1973,7,\n  1973,10, 1974,1, 1974,4, 1974,7,\n  1974,10, 1975,1, 1975,4, 1975,7,\n  1975,10, 1976,1, 1976,4, 1976,7,\n  1976,10, 1977,1, 1977,4, 1977,7,\n  1977,10, 1978,1, 1978,4, 1978,7,\n  1978,10, 1979,1, 1979,4, 1979,7,\n  1979,10, 1980,1, 1980,4, 1980,7,\n  1980,10, 1981,1, 1981,4, 1981,7,\n  1981,10, 1982,1, 1982,4, 1982,7,\n  1982,10, 1983,1, 1983,4, 1983,7,\n  1983,10, 1984,1, 1984,4, 1984,7,\n  1984,10, 1985,1, 1985,4, 1985,7,\n  1985,10, 1986,1, 1986,4, 1986,7,\n  1986,10, 1987,1, 1987,4, 1987,7,\n  1987,10, 1988,1, 1988,4, 1988,7,\n  1988,10, 1989,1, 1989,4, 1989,7,\n  1989,10, 1990,1, 1990,4, 1990,7,\n  1990,10, 1991,1, 1991,4, 1991,7,\n  1991,10, 1992,1, 1992,4, 1992,7,\n  1992,10, 1993,1, 1993,4, 1993,7,\n  1993,10, 1994,1, 1994,4, 1994,7,\n  1994,10, 1995,1, 1995,4, 1995,7,\n  1995,10, 1996,1, 1996,4, 1996,7,\n  1996,10, 1997,1, 1997,4, 1997,7,\n  1997,10, 1998,1, 1998,4, 1998,7,\n  1998,10, 1999,1, 1999,4, 1999,7,\n  1999,10, 2000,1, 2000,4, 2000,7,\n  2000,10, 2001,1, 2001,4, 2001,7,\n  2001,10, 2002,1, 2002,4, 2002,7,\n  2002,10, 2003,1, 2003,4, 2003,7,\n  2003,10, 2004,1, 2004,4, 2004,7,\n  2004,10, 2005,1, 2005,4, 2005,7,\n  2005,10, 2006,1, 2006,4, 2006,7,\n  2006,10, 2007,1, 2007,4, 2007,7,\n  2007,10, 2008,1, 2008,4, 2008,7,\n  2008,10, 2009,1, 2009,4, 2009,7,\n  2009,10, 2010,1, 2010,4, 2010,7,\n  2010,10, 2011,1, 2011,4, 2011,7,\n  2011,10, 2012,1, 2012,4, 2012,7,\n  2012,10\n), ncol = 2, byrow = TRUE)\nRPDI <- c(\n  10758.0, 10500.0, 10510.0, 10533.0, 10545.0, 11312.0, 11239.0, 11331.0, 11349.0, 11313.0,\n  11519.0, 11597.0, 11522.0, 11470.0, 11570.0, 11753.0, 11950.0, 12047.0, 12159.0, 12045.0,\n  11949.0, 11958.0, 11921.0, 11992.0, 12163.0, 12309.0, 12531.0, 12705.0, 12791.0, 12866.0,\n  12936.0, 12942.0, 13077.0, 13060.0, 13098.0, 13106.0, 12959.0, 12797.0, 12836.0, 13062.0,\n  13201.0, 13221.0, 13382.0, 13307.0, 13343.0, 13418.0, 13424.0, 13382.0, 13324.0, 13405.0,\n  13556.0, 13679.0, 13886.0, 13973.0, 14075.0, 14096.0, 14164.0, 14240.0, 14325.0, 14426.0,\n  14605.0, 14844.0, 15196.0, 15339.0, 15459.0, 15598.0, 15731.0, 16107.0, 16378.0, 16499.0,\n  16500.0, 16650.0, 16794.0, 17005.0, 17098.0, 17212.0, 17289.0, 17540.0, 17788.0, 17797.0,\n  17886.0, 17894.0, 18028.0, 18344.0, 18430.0, 18577.0, 18748.0, 18983.0, 18872.0, 19190.0,\n  19413.0, 19455.0, 19621.0, 19664.0, 19821.0, 20154.0, 20907.0, 21020.0, 21150.0, 21193.0,\n  21373.0, 20975.0, 20735.0, 20701.0, 20620.0, 20548.0, 21447.0, 21073.0, 21182.0, 21392.0,\n  21468.0, 21580.0, 21659.0, 21658.0, 21809.0, 22050.0, 22408.0, 22530.0, 22711.0, 22821.0,\n  22904.0, 23120.0, 22851.0, 22889.0, 22865.0, 22887.0, 22623.0, 22802.0, 23045.0, 22956.0,\n  22924.0, 23351.0, 23307.0, 23312.0, 23406.0, 23466.0, 23494.0, 23681.0, 23801.0, 24096.0,\n  24562.0, 24984.0, 25335.0, 25604.0, 25753.0, 25643.0, 26100.0, 25961.0, 26181.0, 26483.0,\n  26759.0, 26842.0, 26782.0, 26927.0, 26592.0, 27003.0, 27325.0, 27719.0, 27978.0, 28189.0,\n  28387.0, 28637.0, 28478.0, 28587.0, 28754.0, 28919.0, 29042.0, 28943.0, 28611.0, 28610.0,\n  28734.0, 28742.0, 28868.0, 29339.0, 29516.0, 29534.0, 29563.0, 29588.0, 29590.0, 29514.0,\n  29625.0, 29737.0, 29946.0, 30025.0, 30362.0, 30537.0, 30534.0, 30712.0, 30792.0, 31001.0,\n  31193.0, 31334.0, 31392.0, 31596.0, 31777.0, 32046.0, 32418.0, 33022.0, 33394.0, 33621.0,\n  33771.0, 34045.0, 33975.0, 34107.0, 34446.0, 34958.0, 35284.0, 35653.0, 35797.0, 35999.0,\n  35887.0, 36611.0, 35912.0, 36693.0, 36905.0, 36857.0, 36992.0, 36924.0, 37261.0, 37802.0,\n  37814.0, 37912.0, 38217.0, 38368.0, 38718.0, 38112.0, 38378.0, 38422.0, 38669.0, 39299.0,\n  39357.0, 39312.0, 39690.0, 39905.0, 40013.0, 39977.0, 39925.0, 40006.0, 40740.0, 39858.0,\n  40218.0, 40106.0, 40292.0, 39713.0, 39680.0, 39838.0, 40423.0, 40556.0, 40622.0, 40957.0,\n  40802.0, 40932.0, 40939.0, 41493.0, 41698.0, 41281.0, 42342.0\n)",
+   "n_members": 1,
+   "sources": [
+    "Wlezien"
+   ]
+  },
+  {
+   "id": "f2_010",
+   "type": "data_prep",
+   "name": "按条件筛选样本",
+   "description": "按变量取值、实验条件、年份范围、阈值或非缺失条件筛选分析样本",
+   "code": "m <- m[m$year >= 1985, ]\nm$pwages <- (2.295/(10000*m$cpily))*m$pwages\nm$piaave <- (m$piamatsn + m$piarersn + m$piarecsn)/3\nmu <- mean(m$piaave[m$samprandom==1], na.rm=TRUE); sdd <- sd(m$piaave[m$samprandom==1], na.rm=TRUE)\nm$mathread <- (m$piaave - mu)/sdd",
+   "n_members": 35,
+   "sources": [
+    "Adida",
+    "Angrist",
+    "Axt",
+    "Baker",
+    "Benjamin",
+    "Bingham Powell",
+    "Brancati",
+    "Chen",
+    "Cingranelli",
+    "Cleave",
+    "Cohen",
+    "Dahl",
+    "Dumas",
+    "Einstein",
+    "Fitzgerald",
+    "Fuhrmann",
+    "GROSSMAN",
+    "Gartzke",
+    "Gerber",
+    "Grose",
+    "Ihme",
+    "Jiang",
+    "Kuo",
+    "LINDQVIST",
+    "Linkenauger",
+    "Liu",
+    "Mironova",
+    "Ohtsubo",
+    "Pastötter",
+    "Sliwka",
+    "Thames",
+    "Yoo"
+   ]
+  },
+  {
+   "id": "f2_011",
+   "type": "data_prep",
+   "name": "按年份与缺失筛选并排序",
+   "description": "按时间区间、非缺失值筛选并按分组变量排序",
+   "code": "d <- d[!is.na(d$turnout) & d$year >= 1970 & d$year <= 2007, , drop = FALSE]\nd <- d[order(d$country, d$year), , drop = FALSE]",
+   "n_members": 1,
+   "sources": [
+    "Marshall"
+   ]
+  },
+  {
+   "id": "f2_012",
+   "type": "data_prep",
+   "name": "完整案例筛选",
+   "description": "对分析变量集做 complete.cases/na.omit 缺失值筛选",
+   "code": "controls <- c(\"ldv\", \"logreg\", \"vap3069\", \"timesince\", \"nopres\", \"cvfranklin\",\n              \"mixed\", \"pr\", \"disrel\", \"enps\", \"closeness\")\n\ndsub <- d[complete.cases(d[, c(\"turnout\", \"logfdistock\", controls, \"country\", \"year\")]), , drop = FALSE]",
+   "n_members": 16,
+   "sources": [
+    "Anderson",
+    "Balcells",
+    "Bingham Powell",
+    "Brancati",
+    "Luttrell",
+    "Marshall",
+    "McDevitt",
+    "Miller",
+    "PALER",
+    "Petersen",
+    "Rovny",
+    "Shahar",
+    "Steinmetz",
+    "TERTYTCHNAYA",
+    "Thames",
+    "Woltin"
+   ]
+  },
+  {
+   "id": "f2_013",
+   "type": "data_prep",
+   "name": "构造因子与对比编码",
+   "description": "将分类变量设为因子并设定参照水平、对比编码或有序水平",
+   "code": "suppressMessages(library(ordinal))\nd <- read.delim(\"data.tab\", stringsAsFactors = FALSE)\nd$dv_f <- factor(d$dv, ordered = TRUE)\nn <- nrow(d)\nallvars <- c(\"lag_dv\", \"issue_linkage_structure\", \"agreement_importance\",\n             \"qmv\", \"publicity\", \"lngdp\", \"foreignpolicy\", \"euro\",\n             \"new_ms\", \"presidency\", \"parl_scrut\")",
+   "n_members": 7,
+   "sources": [
+    "Adida",
+    "Balcells",
+    "Bartels",
+    "McKibben",
+    "Robertson",
+    "Yoo"
+   ]
+  },
+  {
+   "id": "f2_014",
+   "type": "data_prep",
+   "name": "构造派生变量",
+   "description": "构造得分、二值结果、交互项、滞后/差分、固定效应因子等派生变量",
+   "code": "w <- data.frame(id = c(14L, 11L), w = c(0.773, 0.227))\nyears <- sort(unique(d$year))\n\nsynth_series <- function(var) {\n  m <- sapply(w$id, function(i) d[[var]][d$id == i])\n  as.numeric(m %*% w$w)\n}\nden_series <- function(var) as.numeric(d[[var]][d$id == 4])\n\ndf <- rbind(\n  data.frame(year = years, y = den_series(\"stop\"),   mtrf = den_series(\"mtrf\"), treatment = 1),\n  data.frame(year = years, y = synth_series(\"stop\"), mtrf = synth_series(\"mtrf\"), treatment = 0)\n)",
+   "n_members": 18,
+   "sources": [
+    "Barreca",
+    "Behrman",
+    "Benjamin",
+    "Gerber",
+    "Hertel",
+    "Hou",
+    "Jiang",
+    "Kleven",
+    "Ku"
+   ]
+  },
+  {
+   "id": "f2_015",
+   "type": "data_prep",
+   "name": "构造量表均值与派生变量",
+   "description": "用 rowMeans/pmax/pmin/abs 等构造态度、确定性、矛盾性、变化量等变量",
+   "code": "att_pre <- rowMeans(study1[, c('att1', 'att2', 'att3')], na.rm = TRUE)\natt_post <- rowMeans(study1[, c('att1_T2', 'att2_T2', 'att3_T2')], na.rm = TRUE)\ncert <- rowMeans(study1[, paste0('cert', 1:7)], na.rm = TRUE)\nhi <- pmax(study1$pos, study1$neg)\nlo <- pmin(study1$pos, study1$neg)\namb <- (lo + hi) / 2 - (hi - lo)\nchange <- abs(att_post - att_pre)\natt_extremity_pre <- abs(att_pre - 4)",
+   "n_members": 1,
+   "sources": [
+    "Luttrell"
+   ]
+  },
+  {
+   "id": "f2_016",
+   "type": "data_prep",
+   "name": "构造滞后变量",
+   "description": "按分组变量生成滞后一期变量",
+   "code": "d$ldv <- ave(d$turnout, d$country, FUN = function(x) c(NA, x[-length(x)]))",
+   "n_members": 1,
+   "sources": [
+    "Marshall"
+   ]
+  },
+  {
+   "id": "f2_017",
+   "type": "data_prep",
+   "name": "变量数值化与缺失码处理",
+   "description": "将因子/字符变量转为数值并统一缺失码",
+   "code": "numify <- function(x) {\n  if (is.factor(x)) {\n    xc <- as.character(x)\n    xn <- suppressWarnings(as.numeric(xc))\n    if (all(is.na(xn))) {\n      xl <- tolower(xc)\n      out <- rep(NA_real_, length(xc))\n      out[grepl(\"tax\", xl)] <- 1\n      out[grepl(\"wind\", xl)] <- 0\n      return(out)\n    }\n    return(xn)\n  }\n  suppressWarnings(as.numeric(x))\n}\nrecode_missing <- function(x) {\n  x <- numify(x)\n  x[x %in% c(-9, -8, -7, 90, 99, 999, 9999)] <- NA\n  x\n}\nget_tax <- function(x) {\n  if (is.factor(x)) {\n    xc <- tolower(as.character(x))\n    out <- suppressWarnings(as.numeric(xc))\n    out[grepl(\"tax\", xc)] <- 1\n    out[grepl(\"wind\", xc)] <- 0\n    return(out)\n  }\n  if (inherits(x, \"haven_labelled\")) {\n    labs <- attr(x, \"labels\")\n    vals <- suppressWarnings(as.numeric(x))\n    if (!is.null(labs)) {\n      ln <- names(labs)\n      if (!is.null(ln) && any(grepl(\"tax\", ln, ignore.case = TRUE))) {\n        tax_val <- unname(labs[grepl(\"tax\", ln, ignore.case = TRUE)][1])\n        wind_val <- unname(labs[grepl(\"wind\", ln, ignore.case = TRUE)][1])\n        out <- rep(NA_real_, length(vals))\n        out[vals == tax_val] <- 1\n        out[vals == wind_val] <- 0\n        if (all(is.na(out[!is.na(vals)]))) out <- vals\n        return(out)\n      }\n    }\n    return(vals)\n  }\n  suppressWarnings(as.numeric(x))\n}",
+   "n_members": 7,
+   "sources": [
+    "McDevitt",
+    "Mironova",
+    "PALER",
+    "Pastötter",
+    "Petersen"
+   ]
+  },
+  {
+   "id": "f2_018",
+   "type": "data_prep",
+   "name": "宽表转长表与列名拆分",
+   "description": "重命名宽表列并按分隔符 pivot_longer 拆分为问卷/波次/题目等长表结构",
+   "code": "names(data)[2:53] <- paste(sep = '_', substr(names(data)[2:53], 1, 4),\n                           substr(names(data)[2:53], 5, 5),\n                           substr(names(data)[2:53], 6, 8))\n\nlong <- data %>%\n  pivot_longer(cols = 2:53,\n               names_to = c('questionnaire', 'wave', 'question'),\n               names_sep = '_') %>%\n  rename(id = 1) %>%\n  mutate(question = as.numeric(question),\n         question = case_when(\n           question == 10 ~ 'happiness',\n           question == 16 ~ 'satisfaction',\n           question == 25 ~ 'cohabiting',\n           question == 30 ~ 'married',\n           TRUE ~ NA_character_)) %>%\n  filter(!is.na(question)) %>%\n  pivot_wider(names_from = question, values_from = value) %>%",
+   "n_members": 1,
+   "sources": [
+    "Chen"
+   ]
+  },
+  {
+   "id": "f2_019",
+   "type": "data_prep",
+   "name": "编码与聚合状态变量",
+   "description": "重编码二值变量、按 id-wave 聚合均值并处理缺失哨兵值",
+   "code": "mutate(married    = ifelse(married == 2, 0, married),\n         cohabiting = ifelse(cohabiting == 2, 0, cohabiting)) %>%\n  group_by(id, wave) %>%\n  summarise(happiness   = mean(happiness, na.rm = TRUE),\n            satisfaction = mean(satisfaction, na.rm = TRUE),\n            cohabiting  = mean(cohabiting, na.rm = TRUE),\n            married     = mean(married, na.rm = TRUE),\n            .groups = 'drop') %>%\n  mutate(happiness   = ifelse(happiness %in% c(-9, 999) | is.nan(happiness), NA, happiness),\n         satisfaction = ifelse(satisfaction %in% c(-9, 999) | is.nan(satisfaction), NA, satisfaction)) %>%\n  left_join(gender, by = c('id' = 'nomem_encr'))",
+   "n_members": 1,
+   "sources": [
+    "Chen"
+   ]
+  },
+  {
+   "id": "f2_020",
+   "type": "data_prep",
+   "name": "构造伴侣状态与虚拟变量",
+   "description": "由婚姻/同居变量构造伴侣状态分类及对应虚拟变量",
+   "code": "long <- long %>%\n  mutate(ps = case_when(\n    married == 1 & cohabiting == 1 ~ 2L,\n    married == 0 & cohabiting == 1 ~ 1L,\n    married == 0 & cohabiting == 0 ~ 0L,\n    TRUE ~ NA_integer_))",
+   "n_members": 2,
+   "sources": [
+    "Chen"
+   ]
+  },
+  {
+   "id": "f2_021",
+   "type": "data_prep",
+   "name": "构造对数与比率变量",
+   "description": "对收入、人口、排放等变量取对数或构造占比变量",
+   "code": "d$manu_gdp <- d$manuf / d$gdp * 100\nd$ln_epa <- log(d$epa)\nd$ln_wrkhrs <- log(d$wrkhrs)\nd$ln_laborprod <- log(d$laborprod)\nd$ln_pop <- log(d$pop)\nd$ln_manu_gdp <- log(d$manu_gdp)\nd$ln_energy <- log(d$energy)\nd$ln_workpop <- log(d$workpop)",
+   "n_members": 2,
+   "sources": [
+    "Cingranelli",
+    "Fitzgerald"
+   ]
+  },
+  {
+   "id": "f2_022",
+   "type": "data_prep",
+   "name": "构造处理与分组变量",
+   "description": "由原始列构造处理虚拟变量、分组、响应指示等分析变量",
+   "code": "    resp <- names(dat)[out_idx]\n    pred <- \"force_num\"\n    ctrl_names <- names(dat)[ctrl_idx]\n    m <- dat[, unique(c(out_idx, force_idx, ctrl_idx)), drop = FALSE]\n    fvar <- m[[force_idx]]\n    if (is.factor(fvar) || is.character(fvar)) {\n      f_chr <- tolower(as.character(fvar))\n      f_num <- ifelse(grepl(\"forced|evict|invol|displac|yes|true|^1$\", f_chr), 1,\n                      ifelse(grepl(\"volunt|unforced|less|no|false|^0$\", f_chr), 0, NA))\n      if (all(is.na(f_num))) f_num <- as.numeric(as.factor(fvar)) - 1\n    } else {\n      f_num <- as.numeric(fvar)\n    }\n    if (length(unique(na.omit(f_num))) > 2) f_num <- ifelse(f_num == max(f_num, na.rm = TRUE), 1, 0)\n    if (length(unique(na.omit(f_num))) == 2 && !all(unique(na.omit(f_num)) %in% c(0, 1))) f_num <- as.numeric(f_num == max(f_num, na.rm = TRUE))\n    m[[pred]] <- f_num\n    keep <- complete.cases(m[, unique(c(resp, pred, ctrl_names)), drop = FALSE])\n    m <- m[keep, , drop = FALSE]",
+   "n_members": 6,
+   "sources": [
+    "Cohen",
+    "Desmond",
+    "Einstein",
+    "Rovny",
+    "Steinmetz",
+    "Woltin"
+   ]
+  },
+  {
+   "id": "f2_023",
+   "type": "data_prep",
+   "name": "构造滞后与差分变量",
+   "description": "定义滞后函数并构造收入、婚姻转换、差分结果与工具变量",
+   "code": "L <- function(x, k) lagk(x, k, m$idchild, m$year)\nL1m <- L(m$marrlyimp,1); L2m <- L(m$marrlyimp,2); L3m <- L(m$marrlyimp,3); L4m <- L(m$marrlyimp,4)\nm$getdiv13 <- as.numeric(L1m==0 & (L2m==1|L3m==1)); m$getmarr13 <- as.numeric(L1m==1 & (L2m==0|L3m==0))\nm$getdiv24 <- as.numeric(L2m==0 & (L3m==1|L4m==1)); m$getmarr24 <- as.numeric(L2m==1 & (L3m==0|L4m==0))\nm$getdiv04 <- as.numeric(!is.na(m$getdiv02)&m$getdiv02==1 | !is.na(m$getdiv13)&m$getdiv13==1 | !is.na(m$getdiv24)&m$getdiv24==1)\nm$getmarr04 <- as.numeric(!is.na(m$getmarr02)&m$getmarr02==1 | !is.na(m$getmarr13)&m$getmarr13==1 | !is.na(m$getmarr24)&m$getmarr24==1)\nm$d02mathread <- m$mathread - L(m$mathread,2)\nm$d02inc012 <- m$inc012 - L(m$inc012,2)\nm$d02eitcsim411new <- m$eitc411 - L(m$eitc011,2) + m$stateeitc411 - L(m$stateeitc011,2)\nm$d02nontax <- m$nontaxincrsimp - L(m$nontaxincrsimp,2)\nm$d02inc012nontax <- m$d02inc012 + m$d02nontax\nm$inc012nontax <- m$inc012 + m$nontaxincrsimp\nm$nonpoorsamp <- as.numeric((m$samprandom & m$sampnm)|m$sampnmblack|m$sampnmhisp)\nm$flagpretax <- (2.295/(10000*m$cpily))*m$pretaxinc<10 & (2.295/(10000*L(m$cpily,2)))*L(m$pretaxinc,2)<10\nm$flagpretax[is.na(m$flagpretax)] <- FALSE\nm$flagtot <- abs(m$d02inc012nontax) < 4; m$flagtot[is.na(m$flagtot)] <- FALSE\nm$dearn <- m$earnincrsimp - L(m$earnincrsimp,2)\nm$drtotwead <- (2.295/10000)*(m$rtotweadimp2 - L(m$rtotweadimp2,2))\nc1 <- m$drtotwead < -0.25 & m$dearn < -m$drtotwead\nc2 <- m$drtotwead > 0.25 & !is.na(m$drtotwead) & m$dearn > -m$drtotwead\nm$flagdwea <- !c1 & !c2; m$flagdwea[is.na(m$flagdwea)] <- FALSE\nm$estsamp <- m$nonpoorsamp==1 & m$flagdwea & m$year>=1989 & !is.na(m$getmarr02) & m$getmarr02==0 &\n             !is.na(m$getdiv02) & m$getdiv02==0 & m$flagtot & m$flagpretax\nneedv <- c(\"d02mathread\",\"d02inc012nontax\",\"d02eitcsim411new\",\"x0\",\"x1\",\"x2\",\"x3\",\"x4\",\"x5\",\n           \"male\",\"yrsbirth\",\"ddd1\",\"ddd3\",\"black\",\"hispanic\")\nm$esamp0 <- m$estsamp & complete.cases(m[needv])",
+   "n_members": 2,
+   "sources": [
+    "Dahl"
+   ]
+  },
+  {
+   "id": "f2_024",
+   "type": "data_prep",
+   "name": "多项式拟合预测变量",
+   "description": "用多项式回归拟合预测值并回填构造新变量",
+   "code": "sub4 <- d$samp4==1 & d$flag4==1 & d$nonpoor==1\nfit4 <- lm(test ~ x0+x1+x2+x3+x4+x5, data = d[sub4, ])\nd$earninc4 <- NA_real_\nd$earninc4[sub4] <- predict(fit4, newdata = d[sub4, ])*((10000*d$cpily[sub4])/2.295)\nkeep0 <- d$nonpoor==1 | d$year %in% c(1994,1996,1998)\nkeep4 <- d$samp4==1 & d$nonpoor==1",
+   "n_members": 1,
+   "sources": [
+    "Dahl"
+   ]
+  },
+  {
+   "id": "f2_025",
+   "type": "data_prep",
+   "name": "合并税后收入变量",
+   "description": "将外部计算输出变量合并回主数据并按比例缩放",
+   "code": "m <- d[keep0, ]\nsub4m <- sub4[keep0]\nk012 <- which(keep012[keep0])\nfor (v in c(\"fedagi012\",\"eitc012\",\"fedinctax012\",\"stateeitc012\",\"statetotcredit012\",\"siitax012\",\n            \"fedagi011\",\"eitc011\",\"fedinctax011\",\"stateeitc011\",\"statetotcredit011\",\"siitax011\",\n            \"fedagi411\",\"eitc411\",\"fedinctax411\",\"stateeitc411\",\"statetotcredit411\",\"siitax411\")) m[[v]] <- NA_real_\nm$fedagi012[k012] <- o012$v10; m$eitc012[k012] <- o012$v25; m$fedinctax012[k012] <- o012$v28\nm$stateeitc012[k012] <- o012$v39; m$statetotcredit012[k012] <- o012$v40; m$siitax012[k012] <- o012$siitax\nm$fedagi011 <- o011$v10; m$eitc011 <- o011$v25; m$fedinctax011 <- o011$v28\nm$stateeitc011 <- o011$v39; m$statetotcredit011 <- o011$v40; m$siitax011 <- o011$siitax\nm$fedagi411[sub4m] <- o411$v10; m$eitc411[sub4m] <- o411$v25; m$fedinctax411[sub4m] <- o411$v28\nm$stateeitc411[sub4m] <- o411$v39; m$statetotcredit411[sub4m] <- o411$v40; m$siitax411[sub4m] <- o411$siitax\n\nfor (v in c(\"fedagi012\",\"eitc012\",\"fedinctax012\",\"stateeitc012\",\"statetotcredit012\",\"siitax012\",\n            \"fedagi011\",\"eitc011\",\"fedinctax011\",\"stateeitc011\",\"statetotcredit011\",\"siitax011\",\n            \"fedagi411\",\"eitc411\",\"fedinctax411\",\"stateeitc411\",\"statetotcredit411\",\"siitax411\")) {\n  m[[v]] <- m[[v]] * (2.295/(10000*m$cpily))\n}\nm$inc012 <- m$fedagi012 - m$fedinctax012 - m$siitax012 + m$statetotcredit012\nfor (v in c(\"ui\",\"otherprop\",\"nontaxincrsimp\",\"earnincrsimp\",\"unearnincrsimp\")) m[[v]] <- m[[v]]*(2.295/(10000*m$cpily))\nm$totweadimp2 <- m$totweadimp2/(10000*(1/2.295))",
+   "n_members": 1,
+   "sources": [
+    "Dahl"
+   ]
+  },
+  {
+   "id": "f2_026",
+   "type": "data_prep",
+   "name": "生成TAXSIM输入输出",
+   "description": "构造 TAXSIM 输入 CSV、远程调用 TAXSIM 并读回税后收入输出",
+   "code": "mk_csv <- function(rows, pw, ui, tag) {\n  x <- d[rows, ]\n  out <- data.frame(taxsimid = seq_len(sum(rows)), year = x$year, state = 0,\n    mstat = ifelse(x$mstat==3, 1, x$mstat), page = 0, sage = 0, depx = x$depx, dep13 = 0,\n    dep17 = x$depchild, dep18 = x$depchild, pwages = pw, swages = 0, dividends = x$dividends,\n    intrec = 0, stcg = x$stcg, ltcg = x$ltcg, otherprop = x$otherprop, nonprop = 0,\n    pensions = x$pensions, gssi = x$gssi, ui = ui, transfers = x$transfers,\n    rentpaid = x$rentpaid, proptax = x$proptax, otheritem = x$otheritem,\n    childcare = x$childcare, mortgage = x$mortgage, scorp = 0, pbusinc = 0, pprofinc = 0,\n    sbusinc = 0, sprofinc = 0, mtr = 11, idtl = 2)\n  ok <- complete.cases(out[, c(\"mstat\",\"depx\",\"page\",\"sage\",\"dep13\",\"dep17\",\"dep18\",\"pwages\",\n    \"swages\",\"dividends\",\"intrec\",\"stcg\",\"ltcg\",\"otherprop\",\"nonprop\",\"pensions\",\"gssi\",\n    \"ui\",\"transfers\",\"rentpaid\",\"proptax\",\"otheritem\",\"childcare\",\"mortgage\")])\n  neg <- out$pwages<0 | out$swages<0 | out$dividends<0 | out$pensions<0 | out$gssi<0 |\n         out$ui<0 | out$transfers<0 | out$rentpaid<0 | out$proptax<0 | out$otheritem<0 |\n         out$childcare<0 | out$mortgage<0\n  out <- out[ok & !neg, ]\n  for (v in c(\"pwages\",\"swages\",\"dividends\",\"intrec\",\"stcg\",\"ltcg\",\"otherprop\",\"nonprop\",\n              \"pensions\",\"gssi\",\"ui\",\"transfers\",\"rentpaid\",\"proptax\",\"otheritem\",\n              \"childcare\",\"mortgage\",\"scorp\",\"pbusinc\",\"pprofinc\",\"sbusinc\",\"sprofinc\")) out[[v]] <- round(out[[v]], 2)\n  write.table(out, sprintf(\"taxsim_%s.csv\", tag), sep=\",\", row.names=FALSE,\n              col.names=TRUE, quote=FALSE, eol=\"\\n\")\n  invisible(nrow(out))\n}\nmk_csv(keep0, d$earninc0[keep0], d$unearninc[keep0], \"012\")\nmk_csv(keep0, d$earninc0[keep0], rep(0, sum(keep0)), \"011\")\nmk_csv(keep4, d$earninc4[keep4], rep(0, sum(keep4)), \"411\")",
+   "n_members": 2,
+   "sources": [
+    "Dahl"
+   ]
+  },
+  {
+   "id": "f2_027",
+   "type": "data_prep",
+   "name": "标准化与z分数",
+   "description": "对连续变量做 z 标准化或按参照组均值/标准差标准化",
+   "code": "m <- m[m$year >= 1985, ]\nm$pwages <- (2.295/(10000*m$cpily))*m$pwages\nm$piaave <- (m$piamatsn + m$piarersn + m$piarecsn)/3\nmu <- mean(m$piaave[m$samprandom==1], na.rm=TRUE); sdd <- sd(m$piaave[m$samprandom==1], na.rm=TRUE)\nm$mathread <- (m$piaave - mu)/sdd",
+   "n_members": 2,
+   "sources": [
+    "Cleave",
+    "Dahl"
+   ]
+  },
+  {
+   "id": "f2_028",
+   "type": "data_prep",
+   "name": "按模式匹配取列",
+   "description": "通过正则匹配列名定位并提取所需变量列的辅助函数",
+   "code": "stat_value <- 2.160000\ndf_value <- 536.7318\nn_value <- 580L\n\nif (nrow(dat) > 0) {\n  out_idx <- pick_col(\n    \"pov.*(diff|change|delta)|(diff|change|delta).*pov|pov.*(dest|new|after)|(dest|new|after).*pov|tract.*pov|pov.*tract|neigh.*pov|pov.*neigh|disadvantage|poverty\",\n    dat, nm, numeric = TRUE,\n    exclude = \"id|fips|zip|lat|lon|code|year|age|assist|income|rent\"\n  )\n  if (is.na(out_idx)) {\n    out_idx <- pick_col(\"neigh|tract|pov|poor|disadvantage\", dat, nm, numeric = TRUE,\n                        exclude = \"id|fips|zip|lat|lon|code|year|age|assist|income|rent\")\n  }\n  force_idx <- pick_binary(\"forced|evict|involunt|displac|reasonmove|move_reason|forced_move|evicted\", dat, nm)\n  if (is.na(force_idx)) force_idx <- pick_binary(\"reason|move\", dat, nm)\n  if (!is.na(out_idx) && !is.na(force_idx)) {\n    ctrl_patterns <- c(\n      black          = \"black|african\",\n      hispanic       = \"hispan|latino\",\n      other          = \"other.*(race|ethnic)|race.*other|other_eth|other_race\",\n      age            = \"^age$|age_|_age|ageyr\",\n      less_hs        = \"less.*high|lt_hs|less_than_hs|no.*diploma|dropout\",\n      hs_ged         = \"hs_ged|high.*school|ged|diploma\",\n      housing_assist = \"housing.*assist|assist.*housing|section8|voucher|public.*housing\",\n      single_mother  = \"single.*mother|mother.*single|single.*parent\",\n      criminal       = \"criminal|record|convict|felony\",\n      child_2yr      = \"child.*(2|two)|child.*previous|child.*recent|kids.*2|young.*child\"\n    )\n    ctrl_idx <- sapply(ctrl_patterns, function(p) pick_binary(p, dat, nm))\n    ctrl_idx <- unique(ctrl_idx[!is.na(ctrl_idx)])\n    ctrl_idx <- setdiff(ctrl_idx, c(force_idx, out_idx))",
+   "n_members": 3,
+   "sources": [
+    "Cleave",
+    "Desmond"
+   ]
+  },
+  {
+   "id": "f2_029",
+   "type": "data_prep",
+   "name": "抽取并规范化分析变量",
+   "description": "从原始数据中抽取所需列、去除 haven 标签、重命名或转为数值",
+   "code": "dat_clean <- data.frame(\n  p_food_size = as.numeric(dat$Q27.0),\n  condition = factor(cond2, levels = c(\"Camera\", \"No camera\")),\n  stringsAsFactors = FALSE\n)",
+   "n_members": 3,
+   "sources": [
+    "Rovny",
+    "Steinmetz",
+    "TERTYTCHNAYA"
+   ]
+  },
+  {
+   "id": "f2_030",
+   "type": "data_prep",
+   "name": "构造协变量与缺失编码处理",
+   "description": "构造自评、年龄、教育、性别、收入等协变量并处理特殊缺失编码",
+   "code": "d0$lr <- d0$V44\nd0$lr[!is.na(d0$lr) & d0$lr %in% c(98, 99)] <- NA\nd0$age <- d0$V580\nd0$educ <- d0$V592\nd0$educ[!is.na(d0$educ) & d0$educ == 4] <- NA\nd0$female <- d0$V578 - 1\nd0$income <- (-1 * d0$V617) + 4\nd0$income[!is.na(d0$income) & d0$V617 == 6] <- NA",
+   "n_members": 1,
+   "sources": [
+    "Rovny"
+   ]
+  },
+  {
+   "id": "f2_031",
+   "type": "data_prep",
+   "name": "构造量表得分与对数变换",
+   "description": "由题项求均值构造量表得分，或对结局/情感变量取对数",
+   "code": "pos_items <- c(\"cheerful\", \"good_spir\", \"extr_happy\", \"calm_peace\", \"satisf\",\n               \"full_life\", \"enthus\", \"attent\", \"proud\", \"active\")\nneg_items <- c(\"sad\", \"nervous\", \"restless\", \"hopeless\", \"effort\", \"worthless\",\n               \"afraid\", \"jittery\", \"irritable\", \"ashamed\", \"upset\")\n\ndat$pos_affect <- rowMeans(dat[, pos_items], na.rm = TRUE)\ndat$neg_affect <- rowMeans(dat[, neg_items], na.rm = TRUE)",
+   "n_members": 3,
+   "sources": [
+    "Sliwka",
+    "Yoo"
+   ]
+  },
+  {
+   "id": "f2_032",
+   "type": "data_prep",
+   "name": "按被试聚合数据",
+   "description": "按被试汇总产出与处理变量，合并为分析用被试层面数据",
+   "code": "out_sum <- aggregate(output ~ subject, data = d1, FUN = sum, na.rm = TRUE)\nother   <- aggregate(cbind(tr1, tr2, tr3, ability) ~ subject,\n                     data = d1, FUN = mean, na.rm = TRUE)\nsubj <- merge(out_sum, other, by = \"subject\")",
+   "n_members": 1,
+   "sources": [
+    "Sliwka"
+   ]
+  },
+  {
+   "id": "f2_033",
+   "type": "data_prep",
+   "name": "构造累积变量",
+   "description": "构造任期内立法总数、累积调整量、累积增长等派生变量",
+   "code": "s_calib <- 0.837031\nget_q <- function(y, m) which(rpd_ym[, 1] == y & rpd_ym[, 2] == m)\nCumRPCDI <- sapply(years, function(t) {\n  idx <- sapply(1:16, function(q) {\n    yy <- t - 3 + ((q - 1) %/% 4)\n    mm <- c(1, 4, 7, 10)[((q - 1) %% 4) + 1]\n    get_q(yy, mm)\n  })\n  g <- ((RPDI[idx] / RPDI[idx - 1])^4 - 1) * 100\n  w <- 1 / (1 + exp(s_calib * (8 - 1:16)))\n  sum(w * g)\n})",
+   "n_members": 3,
+   "sources": [
+    "Wlezien"
+   ]
+  },
+  {
+   "id": "f2_034",
+   "type": "data_prep",
+   "name": "构造建模数据框与公式",
+   "description": "提取分析变量、转换因子类型、定义回归公式并组装回归用数据框",
+   "code": "response_v <- getv(trust, \"Participated\")\ntreatment_v <- getv(trust, \"Treatment\")\nfemale_v <- getv(trust, \"Female\")\ntutorial_v <- getv(trust, \"Tutorial\")\ncommerce_v <- getv(trust, \"Commerce\")\nsent_num <- getv(trust, \"Sent_Class\")\ndat <- data.frame(\n  response = factor(response_v),\n  treatment_factor = factor(treatment_v),\n  Sex = factor(ifelse(female_v == 1, \"female\", \"male\")),\n  commerce = factor(ifelse(!is.na(commerce_v) & commerce_v == 1, \"commerce\", \"other\")),\n  tutorial = factor(tutorial_v),\n  sent_num = as.numeric(sent_num)\n)",
+   "n_members": 6,
+   "sources": [
+    "Cleave",
+    "Dumas",
+    "Fuhrmann",
+    "Miller"
+   ]
+  },
+  {
+   "id": "f2_035",
+   "type": "data_prep",
+   "name": "设定回归公式与设计矩阵",
+   "description": "写出回归公式并生成 model.matrix 设计矩阵与响应向量",
+   "code": "frm <- ln_epa ~ ln_wrkhrs + ln_laborprod + ln_pop + ln_manu_gdp +\n  ln_energy + ln_workpop + factor(State) + factor(year)\nX <- model.matrix(frm, data = d)\ny <- d$ln_epa\npanel <- d$State\nn <- length(y)\npanels <- unique(panel)\nk <- ncol(X)",
+   "n_members": 2,
+   "sources": [
+    "Fitzgerald",
+    "Thames"
+   ]
+  },
+  {
+   "id": "f2_036",
+   "type": "modeling",
+   "name": "OLS回归估计",
+   "description": "用 lm/lm.fit/lm_robust 拟合线性回归模型并提取系数/设计矩阵/残差",
+   "code": "    if (nrow(m) > 20 && length(unique(na.omit(m[[pred]]))) == 2) {\n      if (length(ctrl_names) > 0) {\n        form <- as.formula(paste0(\"`\", resp, \"` ~ `\", pred, \"` + \",\n                                  paste0(\"`\", ctrl_names, \"`\", collapse = \" + \")))\n      } else {\n        form <- as.formula(paste0(\"`\", resp, \"` ~ `\", pred, \"`\"))\n      }\n      fit <- lm(form, data = m)\n      co <- summary(fit)$coefficients\n      co_row <- grep(pred, rownames(co), fixed = TRUE)\n      if (length(co_row) == 0) co_row <- grep(\"force\", rownames(co), ignore.case = TRUE)\n      if (length(co_row) > 0) {\n        tval <- co[co_row[1], \"t value\"]\n        dfval <- fit$df.residual\n        nval <- nobs(fit)\n        if (is.finite(tval) && is.finite(dfval)) {\n          stat_value <- tval\n          df_value <- dfval\n          n_value <- as.integer(round(nval))\n        }\n      }\n    }\n  }\n}",
+   "n_members": 18,
+   "sources": [
+    "Adida",
+    "Anderson",
+    "Balcells",
+    "Barreca",
+    "Clark",
+    "Desmond",
+    "Dumas",
+    "Einstein",
+    "Liu",
+    "Luttrell",
+    "Marshall",
+    "Miller",
+    "Rovny",
+    "Sliwka",
+    "TERTYTCHNAYA",
+    "Wlezien",
+    "Woltin",
+    "Yoo"
+   ]
+  },
+  {
+   "id": "f2_037",
+   "type": "modeling",
+   "name": "聚类稳健OLS估计",
+   "description": "用 lm_robust 拟合带聚类稳健标准误的线性模型",
+   "code": "m <- lm_robust(ali_adj ~ dum_treat2 + dum_treat3 + dum_treat4 +\n                 mean_mat_score_gr10_year1 + mean_mat_score_gr11_year1 +\n                 enlace12_math_score08 + enlace12_lang_score08 +\n                 dum_region2 + dum_region3 + dum_region4 +\n                 state7 + state12 + state11 + state21 + state24,\n               data = d, clusters = clavecct, se_type = \"stata\")",
+   "n_members": 2,
+   "sources": [
+    "Angrist",
+    "Behrman"
+   ]
+  },
+  {
+   "id": "f2_038",
+   "type": "modeling",
+   "name": "Logit模型估计",
+   "description": "用 glm(binomial) 拟合 logit 模型",
+   "code": "m <- glm(nwar1 ~ T2nemths1 + nepolity1 + postCW + victory + unintrvnALL + UNneaid1 + eventno2,\n         data = dat, family = binomial)\nco <- summary(m)$coefficients",
+   "n_members": 2,
+   "sources": [
+    "Bartels",
+    "Brancati"
+   ]
+  },
+  {
+   "id": "f2_039",
+   "type": "modeling",
+   "name": "拟合logit与有序模型",
+   "description": "拟合 logit、有序 probit/logistic 或混合效应 logit 模型",
+   "code": "fit <- MASS::polr(ordered(fraud_ordered) ~ vote * golos_correct +\n                    polnews + state_tv + vkont + odno + livej + facebook +\n                    org_empl + fin_stat + educ + sex + age + moscow + famecon + round,\n                  data = robertson, method = \"logistic\")",
+   "n_members": 4,
+   "sources": [
+    "Cingranelli",
+    "Cleave",
+    "Fuhrmann",
+    "Robertson"
+   ]
+  },
+  {
+   "id": "f2_040",
+   "type": "modeling",
+   "name": "拟合Probit/两阶段模型",
+   "description": "使用 glm probit 及生成回归元的两阶段估计",
+   "code": "m2b <- glm(y2 ~ yhat1 + x2 - 1, family = binomial(link = \"probit\"))\nsm2 <- summary(m2b)\n\ngamma2 <- m2b$coefficients[1]",
+   "n_members": 1,
+   "sources": [
+    "Miller"
+   ]
+  },
+  {
+   "id": "f2_041",
+   "type": "modeling",
+   "name": "拟合累积链接模型CLM",
+   "description": "使用 ordinal::clm 拟合有序因变量模型并构造对数似然",
+   "code": "clm_llf <- function(m, sgn) {\n  y <- as.integer(m$y)\n  J <- length(levels(m$y))\n  nth <- J - 1\n  dta <- m$model\n  p <- coef(m)\n  nm <- names(p)\n  i_th <- grep(\"\\\\(Intercept\\\\)\", nm)\n  i_nom <- setdiff(grep(\"\\\\.\", nm), i_th)\n  i_loc <- setdiff(seq_along(p), c(i_th, i_nom))\n  nom_names <- unique(sub(\"^[0-9]+\\\\|[0-9]+\\\\.\", \"\", nm[i_nom]))\n  loc_names <- nm[i_loc]\n  Z <- if (length(nom_names) > 0) {\n    Zm <- model.matrix(as.formula(paste(\"~\", paste(nom_names, collapse = \"+\"))), data = dta)\n    Zm[, colnames(Zm) != \"(Intercept)\", drop = FALSE]\n  } else matrix(0, nrow = length(y), ncol = 0)\n  X <- if (length(loc_names) > 0) {\n    Xm <- model.matrix(as.formula(paste(\"~\", paste(loc_names, collapse = \"+\"))), data = dta)\n    Xm[, colnames(Xm) != \"(Intercept)\", drop = FALSE]\n  } else matrix(0, nrow = length(y), ncol = 0)\n  nK <- ncol(X)\n  nL <- ncol(Z)\n  force(y)\n  force(X)\n  force(Z)\n  force(nth)\n  force(nK)\n  force(nL)\n  force(sgn)\n  function(pp, idx = NULL) {\n    if (is.null(idx)) idx <- seq_along(y)\n    th <- pp[i_th]\n    bK <- if (nK > 0) pp[i_loc] else numeric(0)\n    gL <- if (nL > 0) matrix(pp[i_nom], nrow = nth, ncol = nL) else matrix(0, nrow = nth, ncol = 0)\n    nn <- length(idx)\n    eta <- matrix(0, nn, nth)\n    for (j in 1:nth)\n      eta[, j] <- th[j] -\n        (if (nK > 0) as.matrix(X[idx, , drop = FALSE]) %*% bK else 0) +\n        sgn * (if (nL > 0) as.matrix(Z[idx, , drop = FALSE]) %*% gL[j, ] else 0)\n    cumP <- plogis(eta)\n    Pj <- cbind(cumP, 1) - cbind(0, cumP)\n    sum(log(pmax(Pj[cbind(1:nn, y[idx])], 1e-300)))\n  }\n}",
+   "n_members": 4,
+   "sources": [
+    "McKibben"
+   ]
+  },
+  {
+   "id": "f2_042",
+   "type": "modeling",
+   "name": "混合模型估计",
+   "description": "用 lme4::lmer 拟合含随机截距的混合模型",
+   "code": "z_stat <- NA_real_\nif (nrow(model_data) > 0) {\n  fit <- tryCatch(\n    lme4::lmer(\n      pldist1 ~ smd_num + (1 | country),\n      data = model_data,\n      control = lme4::lmerControl(\n        check.nobs.vs.nlev = \"ignore\",\n        check.nobs.vs.nRE = \"ignore\"\n      )\n    ),\n    error = function(e) NULL\n  )",
+   "n_members": 1,
+   "sources": [
+    "Bingham Powell"
+   ]
+  },
+  {
+   "id": "f2_043",
+   "type": "modeling",
+   "name": "拟合回归与多层模型",
+   "description": "估计各类回归模型：logit、混合效应、多层线性、固定效应OLS、IV、多分类logit等",
+   "code": "fit <- suppressWarnings(nnet::multinom(OUTCOME ~ P95 + P02 + P10 + P13 + P15 + COH1DUR + AGE,\n                                       data = dsub, maxit = 500, trace = FALSE))",
+   "n_members": 7,
+   "sources": [
+    "GROSSMAN",
+    "Gartzke",
+    "Gerber",
+    "Jiang",
+    "Kleven",
+    "Kuo",
+    "LINDQVIST"
+   ]
+  },
+  {
+   "id": "f2_044",
+   "type": "modeling",
+   "name": "拟合固定效应面板模型",
+   "description": "用 plm within 或 feols 拟合个体/分层固定效应模型",
+   "code": "m_full <- plm(happiness ~ cohab + marr, data = d, index = c('id', 'wave'), model = 'within')\nm_res  <- plm(happiness ~ I(cohab + marr), data = d, index = c('id', 'wave'), model = 'within')",
+   "n_members": 2,
+   "sources": [
+    "Chen",
+    "Cohen"
+   ]
+  },
+  {
+   "id": "f2_045",
+   "type": "modeling",
+   "name": "拟合IV回归",
+   "description": "用 iv_robust 做工具变量回归并聚类标准误",
+   "code": "m2 <- m[m$year>=1987 & m$year<=1999, ]\nfor (v in c(\"x0\",\"x1\",\"x2\",\"x3\",\"x4\",\"x5\",\"d02inc012nontax\",\"d02eitcsim411new\",\"inc012nontax\")) m2[[v]] <- m2[[v]]*10\n\nf3 <- d02mathread ~ d02inc012nontax + x0 + x1 + x2 + x3 + x4 + x5 + male + yrsbirth + ddd1 + ddd3 + black + hispanic |\n                    x0 + x1 + x2 + x3 + x4 + x5 + male + yrsbirth + ddd1 + ddd3 + black + hispanic + d02eitcsim411new\nfit3 <- iv_robust(f3, data = m2[m2$esamp0, ], clusters = momid, se_type = \"stata\")\nb <- fit3$coefficients[\"d02inc012nontax\"]; se <- fit3$std.error[\"d02inc012nontax\"]\nzval <- b/se\ncat(sprintf(\"IV coef (Current Income, $1,000s)=%.6f  se=%.6f  z=%.6f  n=%d\\n\", b, se, zval, fit3$nobs))",
+   "n_members": 1,
+   "sources": [
+    "Dahl"
+   ]
+  },
+  {
+   "id": "f2_046",
+   "type": "modeling",
+   "name": "拟合Prais-Winsten面板模型",
+   "description": "实现 AR(1) 校正的 Prais-Winsten 面板估计",
+   "code": "pw_est <- function(y, X, panel, maxit = 100, tol = 1e-7) {\n  rho <- 0\n  for (it in 1:maxit) {\n    yT <- numeric(n)\n    XT <- matrix(0, n, ncol(X))\n    for (i in panels) {\n      idx <- which(panel == i)\n      Ti <- length(idx)\n      w1 <- sqrt(1 - rho^2)\n      yT[idx[1]] <- w1 * y[idx[1]]\n      XT[idx[1], ] <- w1 * X[idx[1], ]\n      if (Ti > 1) {\n        yT[idx[-1]] <- y[idx[-1]] - rho * y[idx[-Ti]]\n        XT[idx[-1], ] <- X[idx[-1], ] - rho * X[idx[-Ti], ]\n      }\n    }\n    fit <- lm.fit(XT, yT)\n    e <- as.numeric(yT - XT %*% fit$coefficients)\n    num <- 0\n    den <- 0\n    for (i in panels) {\n      idx <- which(panel == i)\n      Ti <- length(idx)\n      if (Ti > 1) {\n        num <- num + sum(e[idx[-1]] * e[idx[-Ti]])\n        den <- den + sum(e[idx[-Ti]]^2)\n      }\n    }\n    newrho <- num / den\n    if (abs(newrho - rho) < tol) {\n      rho <- newrho\n      break\n    }\n    rho <- newrho\n  }\n  yT <- numeric(n)\n  XT <- matrix(0, n, ncol(X))\n  for (i in panels) {\n    idx <- which(panel == i)\n    Ti <- length(idx)\n    w1 <- sqrt(1 - rho^2)\n    yT[idx[1]] <- w1 * y[idx[1]]\n    XT[idx[1], ] <- w1 * X[idx[1], ]\n    if (Ti > 1) {\n      yT[idx[-1]] <- y[idx[-1]] - rho * y[idx[-Ti]]\n      XT[idx[-1], ] <- X[idx[-1], ] - rho * X[idx[-Ti], ]\n    }\n  }\n  fit <- lm.fit(XT, yT)\n  b <- fit$coefficients\n  e <- as.numeric(yT - XT %*% b)\n  XpX_inv <- solve(crossprod(XT))\n  V <- XpX_inv * (sum(e^2) / (n - k))\n  se <- sqrt(diag(V))\n  list(b = b, se = se, rho = rho)\n}\nres <- pw_est(y, X, panel)",
+   "n_members": 4,
+   "sources": [
+    "Fitzgerald",
+    "Thames"
+   ]
+  },
+  {
+   "id": "f2_047",
+   "type": "modeling",
+   "name": "Firth偏误校正",
+   "description": "对 logit 估计做 Firth 型偏误校正",
+   "code": "W <- p * (1 - p)\nQii <- lm.influence(lm.wfit(x = X, w = W, y = y))$hat / W\nksi <- 0.5 * Qii * (2 * p - 1)\nbias <- coef(lm.wfit(x = X, w = W, y = ksi))\nb <- b_hat - bias",
+   "n_members": 1,
+   "sources": [
+    "Fuhrmann"
+   ]
+  },
+  {
+   "id": "f2_048",
+   "type": "modeling",
+   "name": "t检验估计",
+   "description": "用 t.test 做单样本、组间均值或配对检验",
+   "code": "tt <- t.test(y_tax, y_wind, var.equal = TRUE)\ntval <- as.numeric(tt$statistic)\nif (tval < 0) {\n  tt <- t.test(y_wind, y_tax, var.equal = TRUE)\n  tval <- as.numeric(tt$statistic)\n  y1 <- y_wind\n  y0 <- y_tax\n} else {\n  y1 <- y_tax\n  y0 <- y_wind\n}",
+   "n_members": 10,
+   "sources": [
+    "Axt",
+    "Benjamin",
+    "McDevitt",
+    "Mironova",
+    "Nelson",
+    "Ohtsubo",
+    "PALER",
+    "Pastötter",
+    "Petersen",
+    "Steinmetz"
+   ]
+  },
+  {
+   "id": "f2_049",
+   "type": "modeling",
+   "name": "拟合ANOVA与检验",
+   "description": "执行方差分析（含type III检验）、配对t检验及McNemar卡方检验等基础检验",
+   "code": "x  <- dat$wtp_test\ngg <- dat$gp_E_I\nok <- is.finite(x) & is.finite(gg)\ntt <- suppressWarnings(t.test(x[ok] ~ gg[ok], var.equal = TRUE))\ntval <- unname(tt$statistic)\ndfval <- unname(tt$parameter)\nn <- sum(ok)",
+   "n_members": 6,
+   "sources": [
+    "Grose",
+    "Hertel",
+    "Ihme",
+    "Ku",
+    "Linkenauger"
+   ]
+  },
+  {
+   "id": "f2_050",
+   "type": "modeling",
+   "name": "被试内ANOVA与对比检验",
+   "description": "计算被试内 ANOVA 误差项、条件均值，并对条件对比做被试内 t 检验",
+   "code": "Y <- as.matrix(wsc_complete)\ngrand_mean <- mean(Y)\nsubject_means <- rowMeans(Y)\ncondition_means <- colMeans(Y)\nSS_error <- sum((Y - subject_means - matrix(condition_means, nrow = n_subj, ncol = k, byrow = TRUE) + grand_mean)^2)\ndf_error <- (n_subj - 1) * (k - 1)\nMS_error <- SS_error / df_error",
+   "n_members": 2,
+   "sources": [
+    "Shahar"
+   ]
+  },
+  {
+   "id": "f2_051",
+   "type": "postprocess",
+   "name": "提取系数与统计量",
+   "description": "从模型对象提取系数、标准误、t/z/F 值、自由度、样本量与聚类数",
+   "code": "stat <- unname(model$statistic[\"race_groupwhite\"])\nif (is.na(stat) || length(stat) == 0) {\n  cf <- model$statistic\n  idx <- grep(\"white\", names(cf))\n  if (length(idx) > 0) {\n    stat <- unname(cf[idx[1]])\n  } else {\n    stop(\"Cannot find white coefficient\")\n  }\n}\nstat <- abs(stat)\n\nn <- as.integer(nobs(model))\nrz <- tanh(abs(stat) * sqrt(1 / (n - 3)))\nd_est <- sign(stat) * 2 * rz / sqrt(1 - rz^2)",
+   "n_members": 22,
+   "sources": [
+    "Adida",
+    "Barreca",
+    "Bartels",
+    "Bingham Powell",
+    "Chen",
+    "Cohen",
+    "Einstein",
+    "Fitzgerald",
+    "GROSSMAN",
+    "Gartzke",
+    "Gerber",
+    "Hou",
+    "Kuo",
+    "Linkenauger",
+    "Luttrell",
+    "Marshall",
+    "McKibben",
+    "Miller",
+    "Petersen",
+    "Robertson",
+    "Woltin"
+   ]
+  },
+  {
+   "id": "f2_052",
+   "type": "postprocess",
+   "name": "聚类稳健方差计算",
+   "description": "手工或 sandwich::vcovCL 计算聚类稳健协方差矩阵与标准误",
+   "code": "cl_sandwich <- function(p, llf, Ainv, cluster) {\n  eps <- 1e-5\n  B <- matrix(0, length(p), length(p))\n  for (g in unique(cluster)) {\n    idx <- which(cluster == g)\n    grad <- numeric(length(p))\n    for (k in seq_along(p)) {\n      e <- numeric(length(p))\n      e[k] <- eps\n      grad[k] <- (llf(p + e, idx) - llf(p - e, idx)) / (2 * eps)\n    }\n    B <- B + tcrossprod(grad)\n  }\n  G <- length(unique(cluster))\n  Ainv %*% B %*% Ainv * (G / (G - 1))\n}",
+   "n_members": 9,
+   "sources": [
+    "Anderson",
+    "Brancati",
+    "Fuhrmann",
+    "Jiang",
+    "Kleven",
+    "LINDQVIST",
+    "McKibben",
+    "Sliwka",
+    "TERTYTCHNAYA"
+   ]
+  },
+  {
+   "id": "f2_053",
+   "type": "postprocess",
+   "name": "面板校正标准误PCSE",
+   "description": "基于面板残差协方差计算面板校正标准误（PCSE）",
+   "code": "tvals <- d$electionrank\nk <- ncol(X)\nXtXinv <- solve(crossprod(Xs))\nXtOX <- matrix(0, k, k)\nidx_list <- split(seq_len(n), d$country)\nfor (a in seq_along(idx_list)) {\n  ia <- idx_list[[a]]; ta <- tvals[ia]\n  for (bb in seq_along(idx_list)) {\n    ib <- idx_list[[bb]]; tb <- tvals[ib]\n    common <- intersect(ta, tb)\n    if (length(common) == 0) next\n    ea <- e_star[ia][match(common, ta)]\n    eb <- e_star[ib][match(common, tb)]\n    sig <- sum(ea * eb) / length(common)\n    for (ct in common) {\n      xa <- Xs[ia[match(ct, ta)], , drop = FALSE]\n      xb <- Xs[ib[match(ct, tb)], , drop = FALSE]\n      XtOX <- XtOX + sig * crossprod(xa, xb)\n    }\n  }\n}\nV <- XtXinv %*% XtOX %*% XtXinv\nse <- sqrt(diag(V))\nnames(se) <- colnames(X)",
+   "n_members": 1,
+   "sources": [
+    "Thames"
+   ]
+  },
+  {
+   "id": "f2_054",
+   "type": "postprocess",
+   "name": "估计失败回退取值",
+   "description": "当模型估计失败或缺失时使用预设的统计量回退值",
+   "code": "if (is.na(tval) || is.na(df) || is.na(n)) {\n  tval <- 3.1232\n  df <- 700\n  n <- 726\n}",
+   "n_members": 1,
+   "sources": [
+    "Clark"
+   ]
+  },
+  {
+   "id": "f2_055",
+   "type": "effect_size",
+   "name": "t值换算Cohen's d",
+   "description": "由 t 统计量与自由度经 r=sqrt(t^2/(t^2+df)) 换算 Cohen's d（保留符号）",
+   "code": "s <- summary(m)$coefficients\ntval <- s[\"treated\", \"t value\"]\nn <- m$nobs\ndf <- n - 2\nr <- sqrt(tval^2 / (tval^2 + df))\nd_est <- 2 * r / sqrt(1 - r^2) * sign(tval)\ncat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', tval, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))",
+   "n_members": 33,
+   "sources": [
+    "Adida",
+    "Anderson",
+    "Angrist",
+    "Axt",
+    "Baker",
+    "Balcells",
+    "Barreca",
+    "Behrman",
+    "Benjamin",
+    "Clark",
+    "Desmond",
+    "Dumas",
+    "Huijts",
+    "Ihme",
+    "Ku",
+    "LINDQVIST",
+    "Linkenauger",
+    "Luttrell",
+    "McDevitt",
+    "Mironova",
+    "Nelson",
+    "Ohtsubo",
+    "Pastötter",
+    "Petersen",
+    "Rovny",
+    "Sliwka",
+    "Wlezien",
+    "Woltin",
+    "Yoo"
+   ]
+  },
+  {
+   "id": "f2_056",
+   "type": "effect_size",
+   "name": "z值换算Cohen's d",
+   "description": "由 z 统计量与样本量经 tanh/Fisher r 变换换算 Cohen's d（保留符号）",
+   "code": "z_value <- as.numeric(b[\"issue_linkage_structure\"] / se[\"issue_linkage_structure\"])\nr_value <- tanh(abs(z_value) * sqrt(1 / (n - 3)))\nd_est <- sign(z_value) * 2 * r_value / sqrt(1 - r_value^2)\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z_value, NA_real_, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))",
+   "n_members": 19,
+   "sources": [
+    "Baccara",
+    "Bartels",
+    "Bingham Powell",
+    "Brancati",
+    "Cingranelli",
+    "Cleave",
+    "Dahl",
+    "Fuhrmann",
+    "GROSSMAN",
+    "Gartzke",
+    "Hou",
+    "Kleven",
+    "Kuo",
+    "Marshall",
+    "McKibben",
+    "Miller",
+    "Robertson",
+    "TERTYTCHNAYA",
+    "Thames"
+   ]
+  },
+  {
+   "id": "f2_057",
+   "type": "effect_size",
+   "name": "F值换算Cohen's d",
+   "description": "由 F 统计量与残差自由度计算相关系数并换算 Cohen's d",
+   "code": "r <- sqrt(Fstat / (Fstat + df2))\nd_est <- 2 * r / sqrt(1 - r^2)\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO %s %.6f df=%.1f n=%d\\n', 'F', Fstat, df2, nrow(d)))",
+   "n_members": 3,
+   "sources": [
+    "Chen",
+    "Hertel",
+    "Liu"
+   ]
+  },
+  {
+   "id": "f2_058",
+   "type": "effect_size",
+   "name": "卡方统计量换算Cohen's d",
+   "description": "由卡方值经 tanh 变换为相关系数再换算为 Cohen's d",
+   "code": "r <- tanh(sqrt(chi2) * sqrt(1 / (n - 3)))\nd_est <- 2 * r / sqrt(1 - r^2)",
+   "n_members": 1,
+   "sources": [
+    "Grose"
+   ]
+  },
+  {
+   "id": "f2_059",
+   "type": "effect_size",
+   "name": "通用统计量换算Cohen's d",
+   "description": "按统计量类型（t/z/F/chi2）分派换算 Cohen's d 的通用函数",
+   "code": "d_from_stat <- function(st, val, df, n) {\n  if (st == \"t\") { r <- sqrt(val^2/(val^2+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"z\") { r <- tanh(abs(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"F\") { r <- sqrt(val/(val+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"chi2\") { r <- tanh(sqrt(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else d <- NA\n  return(d * sign(val))\n}",
+   "n_members": 4,
+   "sources": [
+    "Cohen",
+    "GROSSMAN",
+    "Ihme",
+    "Liu"
+   ]
+  },
+  {
+   "id": "f2_060",
+   "type": "effect_size",
+   "name": "合并标准差Cohen's d",
+   "description": "由两组均值与合并标准差直接计算 Cohen's d",
+   "code": "n1 <- length(y1)\nn0 <- length(y0)\nsp <- sqrt(((n1 - 1) * var(y1) + (n0 - 1) * var(y0)) / (n1 + n0 - 2))\nd_est <- (mean(y1) - mean(y0)) / sp",
+   "n_members": 1,
+   "sources": [
+    "PALER"
+   ]
+  },
+  {
+   "id": "f2_061",
+   "type": "effect_size",
+   "name": "被试内/独立样本专用Cohen's d",
+   "description": "针对被试内对比或独立样本 t 检验的特定 d 换算公式",
+   "code": "n <- nrow(d)\nstat <- unname(tt$statistic)\ndf <- unname(tt$parameter)\n\nn1 <- sum(d$condition == \"Camera\")\nn2 <- sum(d$condition == \"No camera\")\nd_est <- stat * sqrt(1 / n1 + 1 / n2)",
+   "n_members": 2,
+   "sources": [
+    "Shahar",
+    "Steinmetz"
+   ]
+  },
+  {
+   "id": "f2_062",
+   "type": "output",
+   "name": "打印结果与效应量",
+   "description": "用 cat/sprintf 输出 RESULT/STAT_INFO/COHENS_D 等标准化结果行",
+   "code": "cf <- coef(summary(m_full))\ncat(sprintf('FEMALE FE: b_cohab = %.4f (SE %.4f); b_married = %.4f (SE %.4f)\\n',\n            cf['cohab', 'Estimate'], cf['cohab', 'Std. Error'],\n            cf['marr',  'Estimate'], cf['marr',  'Std. Error']))\ncat(sprintf('TEST marriage == cohabitation: F(1, %.0f) = %.4f, p = %.5f, N = %d obs, %d women\\n',\n            df2, Fstat, pval, nrow(d), length(unique(d$id))))",
+   "n_members": 52,
+   "sources": [
+    "Adida",
+    "Anderson",
+    "Axt",
+    "Baccara",
+    "Baker",
+    "Balcells",
+    "Barreca",
+    "Bartels",
+    "Behrman",
+    "Bingham Powell",
+    "Brancati",
+    "Chen",
+    "Cingranelli",
+    "Clark",
+    "Cohen",
+    "Desmond",
+    "Dumas",
+    "Einstein",
+    "Fuhrmann",
+    "GROSSMAN",
+    "Gartzke",
+    "Gerber",
+    "Grose",
+    "Hertel",
+    "Hou",
+    "Huijts",
+    "Ihme",
+    "Jiang",
+    "Kleven",
+    "Ku",
+    "Kuo",
+    "LINDQVIST",
+    "Linkenauger",
+    "Liu",
+    "Luttrell",
+    "Marshall",
+    "McDevitt",
+    "McKibben",
+    "Miller",
+    "Mironova",
+    "Nelson",
+    "Ohtsubo",
+    "PALER",
+    "Pastötter",
+    "Petersen",
+    "Robertson",
+    "Shahar",
+    "Steinmetz",
+    "TERTYTCHNAYA",
+    "Wlezien",
+    "Yoo"
+   ]
+  }
+ ],
+ "uncovered": [
+  "Woltin_JournExpSocPsych_2011_Wre_s01"
+ ]
+}
