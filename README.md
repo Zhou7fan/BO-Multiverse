@@ -6,7 +6,7 @@
 
 | 目录 | 内容 |
 |---|---|
-| `papers/` | **70 篇真复现论文**。每篇含 `clean.R`（复现代码）+ `manifest.json`（目标 d、原始统计量、数据文件清单）+ `codebook.json`（数据集全部列 + 每列解释）|
+| `papers/` | **70 篇真复现论文**。每篇含 `clean.R`（复现代码）+ `manifest.json`（目标 d、原始统计量、数据文件清单）+ `codebook.json`（数据集全部列 + 每列解释）+ `effect_description.txt`（目标效应一句话描述）|
 | `skills/` | paper2agent 思路从 clean.R **逐字**切出的 **389 个 skill**（原始版，带具体变量名）|
 | `skills_rewrite/` | 用**我们的改写**口径重写的 **389 个 skill**（论文无关、id 为 s01，代码完全不变）|
 | `paper2agent/` | Paper2Agent 架构摘要 + 论文 PDF + 官方仓库完整 prompt（`repo_skills/`）|
