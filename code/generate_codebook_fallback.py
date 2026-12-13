@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """Fallback codebook for papers whose clean.R read pattern wasn't auto-detected.
 Hardcodes the primary data file per paper (verified from the directory listing),
-reuses codebook_all's column enumeration + LLM meaning generation.
+reuses generate_codebook's column enumeration + LLM meaning generation.
 Papers with no tabular data (hardcoded statistic / empty clean.R) get a note.
 """
 import json
 from pathlib import Path
 
-import codebook_all as cb
-from common10 import log
+import generate_codebook as cb
+from pipeline_common import log
 
 OUT = Path("/home/zhouqifan/solid1/codebooks")
 

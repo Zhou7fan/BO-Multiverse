@@ -3,8 +3,8 @@
 "skill"), NO usage restrictions, coarse effect description, codebook, data.
 
 CLI:
-  python3 eval_fragment.py --menu M1 --paper PID --subset f1,f2 --out path/result.json [--max-repairs 5]
-  python3 eval_fragment.py --menu M1 --paper PID --all --out path/result.json   (backtest: all fragments)
+  python3 evaluator.py --menu M1 --paper PID --subset f1,f2 --out path/result.json [--max-repairs 5]
+  python3 evaluator.py --menu M1 --paper PID --all --out path/result.json   (backtest: all fragments)
 """
 import argparse
 import json
@@ -12,8 +12,8 @@ import re
 import time
 from pathlib import Path
 
-import common10 as c
-from common10 import log, flash, strip_fence, r_run, extract_d, data_files, r_inspect, descs
+import pipeline_common as c
+from pipeline_common import log, flash, strip_fence, r_run, extract_d, data_files, r_inspect, descs
 
 SYSTEM = """你是统计分析师。任务：为给定论文的数据写一份完整可运行的 R 脚本，
 复现该论文报告的效应量（cohen's d）。

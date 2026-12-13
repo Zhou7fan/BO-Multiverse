@@ -7,8 +7,8 @@ import json
 import sys
 from pathlib import Path
 
-import common10 as c
-from common10 import flash, extract_json, r_run, DATA
+import pipeline_common as c
+from pipeline_common import flash, extract_json, r_run, DATA
 
 TEST = {
     "Wright_JournConflictRes_2016_W0GN": ["Wright_Diehl_2014_JCR_1816-2001.tab"],

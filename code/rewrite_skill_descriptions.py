@@ -12,8 +12,8 @@ import json
 import sys
 from pathlib import Path
 
-import common10 as c
-from common10 import flash, extract_json, log
+import pipeline_common as c
+from pipeline_common import flash, extract_json, log
 
 SKILLS_DIR = Path("/home/zhouqifan/solid1/skills")
 

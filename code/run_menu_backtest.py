@@ -9,8 +9,8 @@ import json
 import sys
 from pathlib import Path
 
-import common10 as c
-from common10 import log
+import pipeline_common as c
+from pipeline_common import log
 
 TEST = ["Wright_JournConflictRes_2016_W0GN", "Zunick_JournExpSocPsych_2017_zlw",
         "Altmann_JournLabEco_2012_WLkV", "Hurst_EvoHumanBehavior_2017_yypJ",
@@ -31,7 +31,7 @@ def main():
                 if out.exists() and not force:
                     continue
                 log("backtest %s %s rep=%d (fragments=%d)" % (menu, pid, rep, len(frags)))
-                cmd = ["/home/zhouqifan/miniconda3/bin/python", "eval_fragment.py",
+                cmd = ["/home/zhouqifan/miniconda3/bin/python", "evaluator.py",
                        "--menu", menu, "--paper", pid,
                        "--out", str(out), "--all", "--retry-wrong",
                        "--ctx-spec", "specs9/blindA_%s.json" % pid]

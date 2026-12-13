@@ -8,8 +8,8 @@ import json
 import re
 from pathlib import Path
 
-import common10 as c
-from common10 import flash, extract_json, log, r_run, DATA
+import pipeline_common as c
+from pipeline_common import flash, extract_json, log, r_run, DATA
 
 PAPERS = Path("/home/zhouqifan/solid1/papers")
 OUT = Path("/home/zhouqifan/solid1/codebooks")

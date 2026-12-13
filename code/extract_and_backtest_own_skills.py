@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """Self-skills backtest (exp10 round): for each test paper, cut its own clean.R
 into skills (verbatim coverage of clean.R), then backtest the paper using its
-OWN skills as "参考分析片段" — same protocol as eval_fragment.py (no "skill"
+OWN skills as "参考分析片段" — same protocol as evaluator.py (no "skill"
 word in the backtest prompt, full-column codebook via ctx-spec).
 
 Outputs (under ~/exp10/selfskills/):
   <pid>/skills.json   extracted skills (id/type/name/description/code)
-  <pid>/r1..r3.json   backtest runs (eval_fragment.run_eval result)
+  <pid>/r1..r3.json   backtest runs (evaluator.run_eval result)
   summary.json        per-paper d/y/pass
   prompt.json         {system, examples:{pid: user_msg}} for prompt HTML
 """
@@ -15,9 +15,9 @@ import re
 import collections
 from pathlib import Path
 
-import common10 as c
-import eval_fragment as ev
-from common10 import flash, extract_json, log, data_files, DATA
+import pipeline_common as c
+import evaluator as ev
+from pipeline_common import flash, extract_json, log, data_files, DATA
 
 TEST = ["Wright_JournConflictRes_2016_W0GN", "Zunick_JournExpSocPsych_2017_zlw",
         "Altmann_JournLabEco_2012_WLkV", "Hurst_EvoHumanBehavior_2017_yypJ",
