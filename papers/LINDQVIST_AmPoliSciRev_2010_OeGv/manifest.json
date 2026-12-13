@@ -1,0 +1,15 @@
+{
+ "paper_id": "LINDQVIST_AmPoliSciRev_2010_OeGv",
+ "target_d": -1.2829,
+ "original_statistic_report": "-3.5133",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Final Data.sav",
+  "allcontrols.xls",
+  "allcontrols2.xls",
+  "nocontrols.xls",
+  "polarizationdata.csv"
+ ],
+ "status": "todo"
+}

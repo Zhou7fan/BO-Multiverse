@@ -1,0 +1,11 @@
+{
+ "paper_id": "Miller_JournConflictRes_2011_zV1O",
+ "target_d": 0.1388,
+ "original_statistic_report": "1.9556",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "scamerica5_PFQSU.dta"
+ ],
+ "status": "todo"
+}

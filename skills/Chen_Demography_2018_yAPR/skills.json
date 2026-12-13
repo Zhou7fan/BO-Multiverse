@@ -1,0 +1,124 @@
+{
+ "paper_id": "Chen_Demography_2018_yAPR",
+ "reference_d": 0.0497,
+ "target_definition": "女性样本中，在固定效应模型下，已婚（相对于同居）对主观幸福感（happiness）的效应，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Chen_Demography_2018_yAPR_s01",
+   "type": "data_loading",
+   "name": "读取性别与分波数据并合并",
+   "description": "读取性别文件 data-gender.csv（分号分隔，NA 为 'NA' 或空串），仅保留 nomem_encr 与 geslacht 并去重；读取 data-wave1-6.csv 与 data-wave7-13.csv 并按 nomem_encr 左连接合并为宽表 data。适用于复现开始时加载原始数据。输入：三个 CSV 文件；输出：宽表 data（含性别列 geslacht 与各波变量列）。",
+   "input": "data-gender.csv, data-wave1-6.csv, data-wave7-13.csv",
+   "output": "宽表 data（含 geslacht 与各波变量列）",
+   "code": "suppressMessages({library(dplyr); library(tidyr); library(plm)})\n\ngender <- read.csv('data-gender.csv', sep = ';', na.strings = c('NA', '')) %>%\n  select(nomem_encr, geslacht) %>%\n  distinct()\n\ndata <- read.csv('data-wave1-6.csv', sep = ';', na.strings = c('NA', '')) %>%\n  left_join(read.csv('data-wave7-13.csv', sep = ';', na.strings = c('NA', '')),\n            by = 'nomem_encr')"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s02",
+   "type": "variable_construction",
+   "name": "重命名宽表列并转为长表",
+   "description": "将宽表第 2:53 列按 4/1/3 字符切分为 questionnaire_wave_question 形式重命名，然后用 pivot_longer 转为长表，重命名首列为 id，把 question 转为数值并按编号映射为 happiness(10)、satisfaction(16)、cohabiting(25)、married(30)，丢弃其他问题，再 pivot_wider 把各问题展开为列。适用于把多波宽表整理为 id-wave-question 长表再转回分析用宽表。输入：宽表 data；输出：长表 long（id, wave, happiness, satisfaction, cohabiting, married）。",
+   "input": "宽表 data",
+   "output": "长表 long（id, wave, happiness, satisfaction, cohabiting, married）",
+   "code": "names(data)[2:53] <- paste(sep = '_', substr(names(data)[2:53], 1, 4),\n                           substr(names(data)[2:53], 5, 5),\n                           substr(names(data)[2:53], 6, 8))\n\nlong <- data %>%\n  pivot_longer(cols = 2:53,\n               names_to = c('questionnaire', 'wave', 'question'),\n               names_sep = '_') %>%\n  rename(id = 1) %>%\n  mutate(question = as.numeric(question),\n         question = case_when(\n           question == 10 ~ 'happiness',\n           question == 16 ~ 'satisfaction',\n           question == 25 ~ 'cohabiting',\n           question == 30 ~ 'married',\n           TRUE ~ NA_character_)) %>%\n  filter(!is.na(question)) %>%\n  pivot_wider(names_from = question, values_from = value) %>%"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s03",
+   "type": "variable_construction",
+   "name": "编码婚姻/同居状态并聚合到 id-wave",
+   "description": "把 married 与 cohabiting 的取值 2 重编码为 0，按 id 与 wave 分组对 happiness、satisfaction、cohabiting、married 取均值（na.rm=TRUE）聚合到人-波层面，并把 happiness/satisfaction 中的缺失码 -9、999 及 NaN 设为 NA，最后按 id=nomem_encr 左连接性别。适用于把长表整理为个体-波分析单元并清洗幸福感缺失码。输入：长表 long 与 gender；输出：含 geslacht 的 id-wave 层面数据 long。",
+   "input": "长表 long, gender",
+   "output": "id-wave 层面数据 long（含 geslacht）",
+   "code": "mutate(married    = ifelse(married == 2, 0, married),\n         cohabiting = ifelse(cohabiting == 2, 0, cohabiting)) %>%\n  group_by(id, wave) %>%\n  summarise(happiness   = mean(happiness, na.rm = TRUE),\n            satisfaction = mean(satisfaction, na.rm = TRUE),\n            cohabiting  = mean(cohabiting, na.rm = TRUE),\n            married     = mean(married, na.rm = TRUE),\n            .groups = 'drop') %>%\n  mutate(happiness   = ifelse(happiness %in% c(-9, 999) | is.nan(happiness), NA, happiness),\n         satisfaction = ifelse(satisfaction %in% c(-9, 999) | is.nan(satisfaction), NA, satisfaction)) %>%\n  left_join(gender, by = c('id' = 'nomem_encr'))"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s04",
+   "type": "variable_construction",
+   "name": "构造伴侣状态变量 ps",
+   "description": "根据 married 与 cohabiting 的组合构造三分类伴侣状态 ps：已婚且同居=2，未婚但同居=1，未婚且不同居=0，其余为 NA。适用于需要把婚姻/同居状态合并为单一有序状态变量的面板分析。输入：id-wave 数据 long；输出：新增 ps 列的 long。",
+   "input": "id-wave 数据 long",
+   "output": "新增 ps 列的 long",
+   "code": "long <- long %>%\n  mutate(ps = case_when(\n    married == 1 & cohabiting == 1 ~ 2L,\n    married == 0 & cohabiting == 1 ~ 1L,\n    married == 0 & cohabiting == 0 ~ 0L,\n    TRUE ~ NA_integer_))"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s05",
+   "type": "sample_restriction",
+   "name": "筛选女性样本并保留至少两波观测",
+   "description": "仅保留女性（geslacht == 2）、happiness 与 ps 均非缺失的观测，并按 id 分组只保留至少有 2 波观测的个体。适用于固定效应面板估计前的样本限制。输入：含 ps 的 long；输出：分析样本 d（女性、非缺失、至少两波）。",
+   "input": "含 ps 的 long",
+   "output": "分析样本 d",
+   "code": "d <- long %>%\n  filter(geslacht == 2, !is.na(happiness), !is.na(ps)) %>%\n  group_by(id) %>%\n  filter(n() >= 2) %>%\n  ungroup()"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s06",
+   "type": "sample_restriction",
+   "name": "保留曾经历同居或婚姻的个体",
+   "description": "按 id 分组，仅保留在其观测期内至少有一波 ps 为 1（同居）或 2（已婚）的个体，再要求每人至少 2 波观测。适用于识别伴侣状态发生变化的个体以支持组内估计。输入：分析样本 d；输出：进一步限制后的 d。",
+   "input": "分析样本 d",
+   "output": "限制后的分析样本 d",
+   "code": "d <- d %>%\n  group_by(id) %>%\n  filter(any(ps %in% c(1L, 2L))) %>%\n  ungroup() %>%\n  group_by(id) %>%\n  filter(n() >= 2) %>%\n  ungroup()"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s07",
+   "type": "variable_construction",
+   "name": "构造同居与已婚虚拟变量",
+   "description": "基于 ps 构造两个 0/1 虚拟变量：cohab（ps==1 表示同居）与 marr（ps==2 表示已婚），作为固定效应回归的解释变量。适用于以同居者为参照组比较婚姻效应的设定。输入：限制后的 d；输出：新增 cohab、marr 列的 d。",
+   "input": "限制后的分析样本 d",
+   "output": "新增 cohab、marr 列的 d",
+   "code": "d <- d %>% mutate(cohab = as.numeric(ps == 1), marr = as.numeric(ps == 2))"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s08",
+   "type": "estimator",
+   "name": "拟合个体固定效应模型",
+   "description": "用 plm 以 id 为个体、wave 为时间索引拟合两个组内（within）固定效应模型：完整模型 happiness ~ cohab + marr，以及约束模型 happiness ~ I(cohab + marr)（假定婚姻与同居效应相等）。适用于面板数据中控制个体不随时间变化异质性的估计。输入：含 cohab、marr 的 d；输出：plm 模型对象 m_full 与 m_res。",
+   "input": "含 cohab、marr 的 d",
+   "output": "plm 模型对象 m_full, m_res",
+   "code": "m_full <- plm(happiness ~ cohab + marr, data = d, index = c('id', 'wave'), model = 'within')\nm_res  <- plm(happiness ~ I(cohab + marr), data = d, index = c('id', 'wave'), model = 'within')"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s09",
+   "type": "estimator+se_adjustment",
+   "name": "婚姻与同居效应相等的 F 检验",
+   "description": "由两个模型的残差平方和构造 F 统计量，检验约束模型（婚姻效应=同居效应）是否成立，并用 F(1, df2) 分布计算 p 值。适用于比较两个嵌套固定效应模型、检验单个线性约束。输入：m_full、m_res；输出：Fstat、df2、pval。",
+   "input": "m_full, m_res",
+   "output": "Fstat, df2, pval",
+   "code": "rss_full <- sum(residuals(m_full)^2)\nrss_res  <- sum(residuals(m_res)^2)\ndf2      <- m_full$df.residual\nFstat    <- ((rss_res - rss_full) / 1) / (rss_full / df2)\npval     <- pf(Fstat, 1, df2, lower.tail = FALSE)"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s10",
+   "type": "reporting",
+   "name": "报告固定效应系数与检验结果",
+   "description": "从完整模型的系数摘要中提取 cohab 与 marr 的估计值和标准误，打印女性固定效应回归结果，并打印婚姻=同居约束检验的 F 值、p 值、观测数与女性人数。适用于结果汇报阶段。输入：m_full、Fstat、df2、pval、d；输出：控制台文本输出。",
+   "input": "m_full, Fstat, df2, pval, d",
+   "output": "控制台文本输出",
+   "code": "cf <- coef(summary(m_full))\ncat(sprintf('FEMALE FE: b_cohab = %.4f (SE %.4f); b_married = %.4f (SE %.4f)\\n',\n            cf['cohab', 'Estimate'], cf['cohab', 'Std. Error'],\n            cf['marr',  'Estimate'], cf['marr',  'Std. Error']))\ncat(sprintf('TEST marriage == cohabitation: F(1, %.0f) = %.4f, p = %.5f, N = %d obs, %d women\\n',\n            df2, Fstat, pval, nrow(d), length(unique(d$id))))"
+  },
+  {
+   "id": "Chen_Demography_2018_yAPR_s11",
+   "type": "effect_size_conversion",
+   "name": "F 值换算为 cohen's d 并输出",
+   "description": "由 F 统计量与残差自由度计算偏相关 r = sqrt(F/(F+df))，再换算为 cohen's d = 2r/sqrt(1-r^2)，打印 COHENS_D 与 STAT_INFO（F、df、n）供 multi100 汇总。适用于把固定效应约束检验的 F 值统一换算为标准化效应量。输入：Fstat、df2、d；输出：d_est 及控制台 COHENS_D/STAT_INFO 行。",
+   "input": "Fstat, df2, d",
+   "output": "d_est 及控制台输出",
+   "code": "r <- sqrt(Fstat / (Fstat + df2))\nd_est <- 2 * r / sqrt(1 - r^2)\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO %s %.6f df=%.1f n=%d\\n', 'F', Fstat, df2, nrow(d)))"
+  }
+ ],
+ "pipeline_order": [
+  "Chen_Demography_2018_yAPR_s01",
+  "Chen_Demography_2018_yAPR_s02",
+  "Chen_Demography_2018_yAPR_s03",
+  "Chen_Demography_2018_yAPR_s04",
+  "Chen_Demography_2018_yAPR_s05",
+  "Chen_Demography_2018_yAPR_s06",
+  "Chen_Demography_2018_yAPR_s07",
+  "Chen_Demography_2018_yAPR_s08",
+  "Chen_Demography_2018_yAPR_s09",
+  "Chen_Demography_2018_yAPR_s10",
+  "Chen_Demography_2018_yAPR_s11"
+ ],
+ "target_d": 0.0539,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

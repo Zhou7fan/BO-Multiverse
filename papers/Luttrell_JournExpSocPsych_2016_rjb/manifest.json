@@ -1,0 +1,12 @@
+{
+ "paper_id": "Luttrell_JournExpSocPsych_2016_rjb",
+ "target_d": 0.3511,
+ "original_statistic_report": "2.2823",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Study1Data.csv",
+  "Study2Data.csv"
+ ],
+ "status": "todo"
+}

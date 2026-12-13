@@ -1,0 +1,74 @@
+{
+ "paper_id": "Ihme_JournExpPoliSci_2018_xYbO",
+ "reference_d": 0.4234,
+ "target_definition": "在政治兴趣控制下，女性参与者中未激活刻板印象条件（Stereotypaktivierung=0）与激活刻板印象条件（Stereotypaktivierung=2）之间政治知识得分的差异，换算为 Cohen's d（符号保留，正值表示未激活条件得分更高）。",
+ "skills": [
+  {
+   "id": "Ihme_JournExpPoliSci_2018_xYbO_s01",
+   "type": "effect_size_conversion",
+   "name": "由 t 统计量换算 Cohen's d",
+   "description": "定义一个辅助函数 d_from_stat，将检验统计量（t 或 z）及其自由度/样本量转换为 Cohen's d。适用于只有汇总统计量（t 值、df）而没有原始分组数据的情形；t 分支先由 t 与 df 计算点二列相关 r，再由 r 换算 d；z 分支用 Fisher z 反变换得到 r 再换算 d；其他统计量返回 NA。输出带符号的 d（符号取自统计量本身）。",
+   "input": "统计量类型字符串 st、统计量数值 val、自由度 df、样本量 n",
+   "output": "数值型 Cohen's d（带符号）",
+   "code": "d_from_stat <- function(st, val, df, n) {\n  if (st == \"t\") {\n    r <- sqrt(val^2 / (val^2 + df))\n    d <- 2 * r / sqrt(1 - r^2)\n  } else if (st == \"z\") {\n    r <- tanh(abs(val) * sqrt(1 / (n - 3)))\n    d <- 2 * r / sqrt(1 - r^2)\n  } else {\n    d <- NA_real_\n  }\n  d * sign(val)\n}"
+  },
+  {
+   "id": "Ihme_JournExpPoliSci_2018_xYbO_s02",
+   "type": "data_loading",
+   "name": "读入 SPSS 数据",
+   "description": "加载 haven 包并读取论文 Study 2 的 SPSS 数据文件（相对路径 data_project_207487_2015_06_08 Study 2.sav，脚本须在论文目录内运行）。适用于复现起点：需要原始被试级数据。输出为包含 Filter、gender、Stereotypaktivierung、PolWis_score 等变量的数据框 dat。",
+   "input": "无（依赖工作目录下的 .sav 文件）",
+   "output": "数据框 dat",
+   "code": "suppressMessages(library(haven))\ndat <- read_sav(\"data_project_207487_2015_06_08 Study 2.sav\")"
+  },
+  {
+   "id": "Ihme_JournExpPoliSci_2018_xYbO_s03",
+   "type": "sample_restriction",
+   "name": "筛选女性、有效样本与两个实验条件",
+   "description": "从完整数据中保留分析样本：Filter==1（通过筛选/有效被试）、gender==1（女性）、Stereotypaktivierung 属于 {0, 2}（未激活刻板印象 vs 由性别差异陈述激活刻板印象两个条件），并剔除政治知识得分 PolWis_score 缺失的记录。适用于在估计性别×刻板印象交互的简单效应（女性内部两条件比较）之前构造分析样本。输出为筛选后的数据框 d。",
+   "input": "数据框 dat",
+   "output": "筛选后的数据框 d",
+   "code": "d <- dat[dat$Filter == 1 & dat$gender == 1 & dat$Stereotypaktivierung %in% c(0, 2) & !is.na(dat$PolWis_score), ]"
+  },
+  {
+   "id": "Ihme_JournExpPoliSci_2018_xYbO_s04",
+   "type": "estimator",
+   "name": "两条件政治知识得分的等方差 t 检验",
+   "description": "在筛选后的女性样本中，以 PolWis_score 为因变量、Stereotypaktivierung（0 vs 2）为分组变量做独立样本 t 检验，假定方差齐性（var.equal = TRUE）。适用于检验未激活 vs 激活刻板印象条件下女性政治知识得分的均值差异。输出 t 检验对象 tt（含 statistic、parameter、p.value 等）。",
+   "input": "筛选后的数据框 d",
+   "output": "t 检验结果对象 tt",
+   "code": "tt <- t.test(PolWis_score ~ Stereotypaktivierung, data = d, var.equal = TRUE)"
+  },
+  {
+   "id": "Ihme_JournExpPoliSci_2018_xYbO_s05",
+   "type": "effect_size_conversion",
+   "name": "由 t 检验结果计算 Cohen's d",
+   "description": "调用 d_from_stat，用 t 检验的统计量与自由度把两条件均值差异换算为 Cohen's d，样本量取分析样本行数。适用于需要把 t 检验结果报告为标准化效应量的情形。输出数值 d_est。",
+   "input": "t 检验对象 tt、分析样本行数 nrow(d)",
+   "output": "数值型 Cohen's d（d_est）",
+   "code": "d_est <- d_from_stat(\"t\", tt$statistic, tt$parameter, nrow(d))"
+  },
+  {
+   "id": "Ihme_JournExpPoliSci_2018_xYbO_s06",
+   "type": "reporting",
+   "name": "打印 t 检验与 Cohen's d 结果",
+   "description": "格式化输出合并方差 t 检验的 t 值与自由度，并以固定标签 COHENS_D 打印换算得到的 Cohen's d（保留 4 位小数），供与论文报告值（t = 2.46, df = 141, p = 0.01, d = 0.41）比对。适用于复现流程末尾的结果汇报。输出为控制台文本。",
+   "input": "t 检验对象 tt、效应量 d_est",
+   "output": "控制台打印的 t/df 行与 COHENS_D 行",
+   "code": "cat(sprintf(\"pooled t=%.4f df=%.1f\\n\", tt$statistic, tt$parameter))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Ihme_JournExpPoliSci_2018_xYbO_s01",
+  "Ihme_JournExpPoliSci_2018_xYbO_s02",
+  "Ihme_JournExpPoliSci_2018_xYbO_s03",
+  "Ihme_JournExpPoliSci_2018_xYbO_s04",
+  "Ihme_JournExpPoliSci_2018_xYbO_s05",
+  "Ihme_JournExpPoliSci_2018_xYbO_s06"
+ ],
+ "target_d": 0.4143,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

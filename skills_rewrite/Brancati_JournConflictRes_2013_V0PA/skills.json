@@ -1,0 +1,84 @@
+{
+ "paper_id": "Brancati_JournConflictRes_2013_V0PA",
+ "reference_d": -0.3869,
+ "target_definition": "内战后选举时机（T2nemths1，距内战结束的月数）对重新爆发战争（nwar1）的效应，以 logit 系数经聚类稳健 z 统计量换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "载入包与数据",
+   "description": "静默加载数据处理与稳健方差所需的 R 包，并读取本地二进制数据文件为数据框。适用于分析前的环境准备与数据载入，输出为原始数据框。",
+   "input": "BS09_DATA_main.dta（工作目录内）",
+   "output": "df：原始数据框",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(dplyr)\n  library(sandwich)\n})\ndf <- read_dta(\"BS09_DATA_main.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "限定分析样本",
+   "description": "按给定条件筛选观测并剔除因变量缺失的行，得到分析子样本。适用于估计前的样本限制，输入为原始数据框，输出为行数减少的子数据框。",
+   "input": "df",
+   "output": "df.nat：仅全国选举且 nwar1 非缺失的样本",
+   "code": "df.nat <- df %>%\n  filter(nENDinWAR1 != 1) %>%\n  filter(!is.na(nwar1))"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "选变量并删缺失",
+   "description": "从数据框中选取因变量、自变量、控制变量与聚类变量，并做完整案例删除。适用于建模前的变量整理，输出为无缺失的建模数据框。",
+   "input": "df.nat",
+   "output": "dat：估计用完整案例数据框",
+   "code": "dat <- df.nat %>%\n  select(nwar1, T2nemths1, nepolity1, postCW, victory, unintrvnALL, UNneaid1, eventno2, countryname) %>%\n  na.omit()"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "拟合逻辑回归",
+   "description": "以二项逻辑回归(logit)拟合因变量对自变量及控制变量的模型，并提取系数表。适用于二分类结局的回归估计，输入为建模数据框，输出为系数估计与标准误表。",
+   "input": "dat",
+   "output": "m：glm 二项模型；co：summary(m)$coefficients",
+   "code": "m <- glm(nwar1 ~ T2nemths1 + nepolity1 + postCW + victory + unintrvnALL + UNneaid1 + eventno2,\n         data = dat, family = binomial)\nco <- summary(m)$coefficients"
+  },
+  {
+   "id": "s05",
+   "type": "se_adjustment",
+   "name": "聚类稳健方差",
+   "description": "按聚类变量计算 HC0 型聚类稳健协方差矩阵，用于修正模型系数的标准误。适用于观测在聚类内相关的场景，输入为拟合模型与数据，输出为稳健协方差矩阵。",
+   "input": "m, dat",
+   "output": "vc：聚类稳健 vcov 矩阵",
+   "code": "vc <- vcovCL(m, cluster = ~ countryname, data = dat, type = \"HC0\")"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "换算效应量",
+   "description": "由系数与稳健标准误构造 z 统计量，经 r = tanh(|z|·√(1/(n−3))) 换算为相关系数，再以 d = 2r/√(1−r²) 并保留 z 的符号得到 Cohen's d。适用于将回归系数转换为标准化效应量，输入为系数、标准误与样本量，输出为 d 值。",
+   "input": "co, vc, dat",
+   "output": "z：聚类稳健 z 统计量；n：样本量；d_est：cohen's d",
+   "code": "z <- co[\"T2nemths1\", \"Estimate\"] / sqrt(vc[\"T2nemths1\", \"T2nemths1\"])\nn <- nrow(dat)\nr <- tanh(abs(z) * sqrt(1 / (n - 3)))\nd_est <- sign(z) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "输出结果",
+   "description": "按约定格式打印检验统计量、自由度、样本量与 Cohen's d 效应量。适用于分析结果的标准化汇报，输入为统计量与效应量数值，输出为文本行。",
+   "input": "z, n, d_est",
+   "output": "控制台 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z, 0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": -0.3869,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "paper_id": "Grose_AmJourPoliSci_2015_E0Q3",
+ "target_d": 0.5911,
+ "original_statistic_report": "4.5000",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "study1replication071414final.tab"
+ ],
+ "status": "todo"
+}

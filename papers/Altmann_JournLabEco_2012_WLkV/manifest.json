@@ -1,0 +1,18 @@
+{
+ "paper_id": "Altmann_JournLabEco_2012_WLkV",
+ "target_d": -0.4653,
+ "original_statistic_report": "-2.5365",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Altmann_JournLabEco_2012_WLkV-YU64K-analysisready.csv",
+  "Altmann_JournLabEco_2012_WLkV-YU64K.RData",
+  "Altmann_JournLabEco_2012_WLkV-YU64K.csv",
+  "Data_complete_JOLE_110527.dta",
+  "Task2_Altmann_JournLabEco_2012_WLkV-YU64K-analysisready.csv",
+  "Task2_Altmann_JournLabEco_2012_WLkV-YU64K.RData",
+  "Task2_Altmann_JournLabEco_2012_WLkV-YU64K.csv",
+  "data.csv"
+ ],
+ "status": "todo"
+}

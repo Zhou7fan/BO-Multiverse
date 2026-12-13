@@ -1,0 +1,74 @@
+{
+ "paper_id": "Gerber_BritJournPoliSci_2018_3WmY",
+ "reference_d": 0.3013,
+ "target_definition": "审议质量（群体层面理性论证水平 RationalJustification）对移民议题观点变化幅度（change_w3w2_log）的效应，以多层模型系数 z 值换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Gerber_BritJournPoliSci_2018_3WmY_s01",
+   "type": "data_loading",
+   "name": "加载依赖包并读入 EuroPolis 复制数据、构造观点变化与二次项变量",
+   "description": "先静默加载分析所需包（haven 读 dta、lme4 拟合多层模型、dplyr 数据操作），再用 haven::read_dta 读入论文目录下的 SANDERS_Replication.dta，并立即构造分析所需变量：change_w3w2 = |w3pro - w2pro|（第三波与第二波移民立场之差的绝对值，即观点变化幅度）、w2pro2 = w2pro^2（第二波立场的平方），同时把群体层面审议质量 DQ_jlev 重命名为 RationalJustification、小组标识 small_gr 重命名为 Group。适用于任何需要在该数据上复现审议质量对观点变化效应的分析起点。输入：SANDERS_Replication.dta；输出：含 change_w3w2、w2pro2、RationalJustification、Group 等变量的数据框 d。",
+   "input": "SANDERS_Replication.dta（论文目录下相对路径）",
+   "output": "数据框 d，含 change_w3w2、w2pro2、RationalJustification、Group 等变量",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(lme4)\n  library(dplyr)\n})\n\nd <- read_dta(\"SANDERS_Replication.dta\") %>%\n  mutate(change_w3w2 = abs(w3pro - w2pro),\n         w2pro2 = w2pro^2) %>%\n  rename(RationalJustification = DQ_jlev,\n         Group = small_gr)"
+  },
+  {
+   "id": "Gerber_BritJournPoliSci_2018_3WmY_s02",
+   "type": "variable_construction",
+   "name": "定义控制变量集合与模型变量清单",
+   "description": "定义回归中使用的控制变量向量 controls（人口学：female、age、education、workingclass、catholic、protestant、religios；政治态度：leftrigh、leftrigh2、leftparty2、rightparty2；调查波次/知识：v3q65_2 至 v3q65_5、know_change；压力变量：pressure_above_w2_pro、pressure_below_w2_pro），并据此组装完整案例筛选所需的变量清单 vars（因变量 change_w3w2_log、核心自变量 RationalJustification、随机效应分组 Group 及全部控制变量）。适用于在估计前固定模型设定、保证各模型控制变量一致。输入：数据框 d；输出：字符向量 controls 与 vars。",
+   "input": "数据框 d（来自 s01）",
+   "output": "字符向量 controls、vars",
+   "code": "controls <- c(\"female\", \"age\", \"education\", \"workingclass\", \"catholic\", \"protestant\",\n              \"religios\", \"leftrigh\", \"leftrigh2\", \"leftparty2\", \"rightparty2\",\n              \"v3q65_2\", \"v3q65_3\", \"v3q65_4\", \"v3q65_5\", \"know_change\",\n              \"pressure_above_w2_pro\", \"pressure_below_w2_pro\")\n\nvars <- c(\"change_w3w2_log\", \"RationalJustification\", \"Group\", controls)"
+  },
+  {
+   "id": "Gerber_BritJournPoliSci_2018_3WmY_s03",
+   "type": "sample_restriction",
+   "name": "按模型变量做完整案例筛选",
+   "description": "对数据框 d 按 vars 中所有变量（因变量、核心自变量、分组变量与全部控制变量）做 complete.cases 筛选，得到用于多层模型估计的分析样本 d_complete。适用于需要保证 lmer 估计时各变量无缺失、样本在各模型间一致的场景。输入：数据框 d 与变量清单 vars；输出：完整案例数据框 d_complete。",
+   "input": "数据框 d、字符向量 vars",
+   "output": "完整案例数据框 d_complete",
+   "code": "d_complete <- d %>% filter(complete.cases(.[vars]))"
+  },
+  {
+   "id": "Gerber_BritJournPoliSci_2018_3WmY_s04",
+   "type": "variable_construction",
+   "name": "构建多层模型公式",
+   "description": "用 as.formula 以字符串拼接方式构建多层线性模型公式：因变量 change_w3w2_log，核心自变量 RationalJustification，加上 controls 中全部控制变量，并含小组层面的随机截距 (1 | Group)。适用于需要在 lme4::lmer 中拟合该设定、且控制变量集合可能变化的场景。输入：字符向量 controls；输出：公式对象 form。",
+   "input": "字符向量 controls",
+   "output": "公式对象 form",
+   "code": "form <- as.formula(paste(\"change_w3w2_log ~ RationalJustification +\",\n                         paste(controls, collapse = \" + \"),\n                         \"+ (1 | Group)\"))"
+  },
+  {
+   "id": "Gerber_BritJournPoliSci_2018_3WmY_s05",
+   "type": "estimator",
+   "name": "拟合含小组随机截距的多层线性模型",
+   "description": "在完整案例样本 d_complete 上用 lme4::lmer 拟合 REML 多层线性模型，使用 bobyqa 优化器并以 suppressMessages/suppressWarnings 静默输出。模型对应论文 Model 2b：审议质量（群体层面理性论证水平）对观点变化幅度的效应，控制人口学、政治态度与压力变量，并按讨论小组设随机截距。适用于复现该论文核心估计。输入：公式 form、数据框 d_complete；输出：lmer 模型对象 m。",
+   "input": "公式 form、数据框 d_complete",
+   "output": "lmer 模型对象 m",
+   "code": "m <- suppressMessages(suppressWarnings(\n  lmer(form, data = d_complete, REML = TRUE,\n       control = lmerControl(optimizer = \"bobyqa\"))\n))"
+  },
+  {
+   "id": "Gerber_BritJournPoliSci_2018_3WmY_s06",
+   "type": "effect_size_conversion",
+   "name": "提取系数 z 值与样本量并换算 cohen's d",
+   "description": "从模型摘要中提取 RationalJustification 系数的 t 值（在 lmer 中即 z 值）与 nobs(m) 样本量，按 d = 2*z/sqrt(n-4) 换算为 multi100 口径的 cohen's d，并打印 RESULT 行（stat=z、df=0、n）与 COHENS_D 行（保留四位小数）。适用于需要把多层模型系数检验统计量统一换算为标准化效应量的报告场景。输入：lmer 模型对象 m；输出：控制台打印 RESULT 与 COHENS_D 行，变量 z、n、d_est。",
+   "input": "lmer 模型对象 m",
+   "output": "打印 RESULT 与 COHENS_D 行；变量 z、n、d_est",
+   "code": "coefs <- summary(m)$coefficients\nz <- coefs[\"RationalJustification\", \"t value\"]\nn <- nobs(m)\nd_est <- 2 * z / sqrt(n - 4)\n\ncat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z, 0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Gerber_BritJournPoliSci_2018_3WmY_s01",
+  "Gerber_BritJournPoliSci_2018_3WmY_s02",
+  "Gerber_BritJournPoliSci_2018_3WmY_s03",
+  "Gerber_BritJournPoliSci_2018_3WmY_s04",
+  "Gerber_BritJournPoliSci_2018_3WmY_s05",
+  "Gerber_BritJournPoliSci_2018_3WmY_s06"
+ ],
+ "target_d": 0.3016,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

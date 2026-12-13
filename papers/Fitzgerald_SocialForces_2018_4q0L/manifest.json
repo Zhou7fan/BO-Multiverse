@@ -1,0 +1,13 @@
+{
+ "paper_id": "Fitzgerald_SocialForces_2018_4q0L",
+ "target_d": 0.4413,
+ "original_statistic_report": "3.7318",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "prereg.txt",
+  "sagdp1.xlsx",
+  "score_report.txt"
+ ],
+ "status": "todo"
+}

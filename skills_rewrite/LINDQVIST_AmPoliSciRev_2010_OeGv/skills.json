@@ -1,0 +1,74 @@
+{
+ "paper_id": "LINDQVIST_AmPoliSciRev_2010_OeGv",
+ "reference_d": -1.2829,
+ "target_definition": "在强民主国家子样本中，政治极化（SD_GOV，'Private' 极化度量）对政府消费（GOVCONS）的效应，以 HC1 异方差稳健标准误做推断，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取表格数据",
+   "description": "从指定路径读取分隔符表格文件并返回数据框，采用 readr 的自动类型推断解析各列。适用于后续统计分析前的数据载入，输入为文件路径，输出为数据框对象。",
+   "input": "polarizationdata.csv（脚本工作目录内）",
+   "output": "数据框 d",
+   "code": "suppressPackageStartupMessages(library(readr))\n\nd <- read_csv(\"polarizationdata.csv\", show_col_types = FALSE)"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "筛选分析子样本",
+   "description": "按分类条件对数据框做行子集筛选，并剔除关键变量存在缺失值的观测。适用于构建完整案例样本，输入为数据框与筛选条件，输出为保留行构成的数据框。",
+   "input": "数据框 d",
+   "output": "子样本数据框 sub",
+   "code": "sub <- d[!is.na(d$DEMO) & d$DEMO == 1 &\n         !is.na(d$GOVCONS) & !is.na(d$SD_GOV) & !is.na(d$M_GOV), , drop = FALSE]"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "拟合线性回归",
+   "description": "在给定数据上拟合含两个自变量的普通最小二乘线性回归模型。适用于连续因变量与连续预测变量的关联估计，输入为数据框与模型公式，输出为包含系数、残差与自由度的拟合对象。",
+   "input": "子样本数据框 sub",
+   "output": "lm 对象 m",
+   "code": "m <- lm(GOVCONS ~ SD_GOV + M_GOV, data = sub)"
+  },
+  {
+   "id": "s04",
+   "type": "se_adjustment",
+   "name": "计算稳健标准误",
+   "description": "基于设计矩阵与残差构造 HC1 异方差稳健协方差矩阵，即残差平方乘以 n/(n−k) 后按三明治形式计算，并提取目标系数的标准误。适用于线性回归系数的异方差稳健推断，输入为拟合模型，输出为系数估计值与稳健标准误。",
+   "input": "lm 对象 m",
+   "output": "标量 b、se_rob",
+   "code": "X <- model.matrix(m)\nn <- nrow(X)\nk <- ncol(X)\ne <- resid(m)\nw <- e^2 * n / (n - k)\nvcov_hc1 <- solve(crossprod(X)) %*% crossprod(X * w, X) %*% solve(crossprod(X))\nse_rob <- sqrt(vcov_hc1[\"SD_GOV\", \"SD_GOV\"])\nb <- coef(m)[\"SD_GOV\"]"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "换算效应量",
+   "description": "由系数与其稳健标准误得到 t 统计量，按 r = √(t²/(t²+df))·sign(t) 换算为相关系数效应量，再按 d = 2r/√(1−r²) 转换为 Cohen's d。适用于线性回归系数的效应量标准化，输入为系数、标准误与残差自由度，输出为 r 与 d。",
+   "input": "标量 b、se_rob，lm 对象 m",
+   "output": "tval、df、d_est",
+   "code": "tval <- b / se_rob\ndf <- m$df.residual\n\nr <- sqrt(tval^2 / (tval^2 + df))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "输出统计结果",
+   "description": "以格式化文本打印检验统计量、残差自由度、样本量与标准化效应量估计值。适用于分析结果的日志式汇报，输入为统计量与效应量数值，输出为控制台文本。",
+   "input": "tval、df、n、d_est",
+   "output": "控制台文本（STAT_INFO、COHENS_D）",
+   "code": "cat(sprintf('STAT_INFO t %.6f df=%.1f n=%d\\n', tval, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": -1.2829,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

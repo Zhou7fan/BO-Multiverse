@@ -1,0 +1,84 @@
+{
+ "paper_id": "GROSSMAN_AmPoliSciRev_2014_LyWB",
+ "reference_d": -0.3913,
+ "target_definition": "县级单位更边缘化（DEC 份额更高）是否更可能脱离原行政单元而组建新 district：以 glmer 二项混合模型中 DEC_rep 的系数（z 值）换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "GROSSMAN_AmPoliSciRev_2014_LyWB_s01",
+   "type": "effect_size_conversion",
+   "name": "由检验统计量换算 Cohen's d",
+   "description": "定义辅助函数 d_from_stat(st, val, df, n)：给定检验类型（t/z/F/chi2）、统计量取值、自由度与样本量，先换算为相关系数 r（t: r=sqrt(val^2/(val^2+df))；z: r=tanh(|val|*sqrt(1/(n-3)))；F: r=sqrt(val/(val+df))；chi2: r=tanh(sqrt(val)*sqrt(1/(n-3))))，再由 r 换算 d=2r/sqrt(1-r^2)，最后乘以 sign(val) 保留方向；未知类型返回 NA。适用于任何需要把回归/检验统计量统一到 cohen's d 口径的场合。输入：检验类型字符串、统计量、自由度、样本量；输出：带符号的 d 值。",
+   "input": "检验类型字符串 st、统计量 val、自由度 df、样本量 n",
+   "output": "带符号的 Cohen's d 数值（或 NA）",
+   "code": "d_from_stat <- function(st, val, df, n) {\n  if (st == \"t\") { r <- sqrt(val^2/(val^2+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"z\") { r <- tanh(abs(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"F\") { r <- sqrt(val/(val+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"chi2\") { r <- tanh(sqrt(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else d <- NA\n  return(d * sign(val))\n}"
+  },
+  {
+   "id": "GROSSMAN_AmPoliSciRev_2014_LyWB_s02",
+   "type": "data_loading",
+   "name": "载入依赖包与 district 形成数据",
+   "description": "加载 haven（读取 Stata .dta）与 lme4（拟合广义线性混合模型），并从论文目录读取 DistrictFormation.dta 为数据框 d。适用于复现分析的起点：拿到原始县级面板数据。输入：工作目录下的 DistrictFormation.dta；输出：数据框 d。",
+   "input": "DistrictFormation.dta（论文目录内相对路径）",
+   "output": "数据框 d（含 splinter、DEC_rep、margA、ethdiff、ncounties、region2-4、period3-4、id 等变量）",
+   "code": "suppressMessages(library(haven)); suppressMessages(library(lme4))\nd <- read_dta(\"DistrictFormation.dta\")"
+  },
+  {
+   "id": "GROSSMAN_AmPoliSciRev_2014_LyWB_s03",
+   "type": "sample_restriction",
+   "name": "剔除仅含单一 county 的观测",
+   "description": "从全样本 d 中筛除 ncounties == 1 的观测，得到分析样本 d2：只有存在多个 county 的行政单元才可能发生 county 脱离（splinter），单 county 单元无脱离风险，故不进入模型。输入：数据框 d；输出：限制后的数据框 d2。",
+   "input": "数据框 d",
+   "output": "数据框 d2（ncounties != 1 的子样本）",
+   "code": "d2 <- subset(d, ncounties != 1)"
+  },
+  {
+   "id": "GROSSMAN_AmPoliSciRev_2014_LyWB_s04",
+   "type": "estimator",
+   "name": "拟合 county 脱离的 logit 混合模型",
+   "description": "在 d2 上拟合二项广义线性混合模型（logit 链接）：因变量 splinter，自变量 DEC_rep（DEC 份额比）、margA、ethdiff、ncounties、region2-4、period3-4，并按行政单元 id 设随机截距 (1|id)，以吸收单元层面的未观测异质性。适用于检验边缘化程度对脱离概率的影响。输入：数据框 d2；输出：glmer 模型对象 m。",
+   "input": "数据框 d2",
+   "output": "glmer 模型对象 m（family = binomial）",
+   "code": "m <- glmer(splinter ~ DEC_rep + margA + ethdiff + ncounties + region2 + region3 + region4 + period3 + period4 + (1|id), data = d2, family = binomial)"
+  },
+  {
+   "id": "GROSSMAN_AmPoliSciRev_2014_LyWB_s05",
+   "type": "estimator+se_adjustment",
+   "name": "提取 DEC_rep 的 z 统计量",
+   "description": "从模型 m 的系数摘要表中取出 DEC_rep 行的 \"z value\"（系数除以其标准误，即 Wald z），作为后续换算效应量的输入；该 z 值已隐含标准误调整。输入：模型对象 m；输出：标量 z。",
+   "input": "glmer 模型对象 m",
+   "output": "标量 z（DEC_rep 的 z 统计量）",
+   "code": "z <- coef(summary(m))[\"DEC_rep\", \"z value\"]"
+  },
+  {
+   "id": "GROSSMAN_AmPoliSciRev_2014_LyWB_s06",
+   "type": "effect_size_conversion",
+   "name": "将 z 统计量换算为 Cohen's d",
+   "description": "调用 d_from_stat 以 \"z\" 类型、模型样本量 nobs(m) 把 DEC_rep 的 z 值换算为 Cohen's d（d_est），符号保留（负值表示 DEC 份额越高越不倾向脱离）。适用于把混合模型 Wald z 统一到 multi100 的 d 口径。输入：z、模型 m 的样本量；输出：标量 d_est。",
+   "input": "标量 z、模型对象 m（用于 nobs(m)）",
+   "output": "标量 d_est（Cohen's d）",
+   "code": "d_est <- d_from_stat(\"z\", z, NA, nobs(m))"
+  },
+  {
+   "id": "GROSSMAN_AmPoliSciRev_2014_LyWB_s07",
+   "type": "reporting",
+   "name": "打印 z 值与 COHENS_D",
+   "description": "输出 DEC_rep 的 z 值与换算后的 Cohen's d（保留 4/6 位小数），并按 multi100 约定在末行打印 \"COHENS_D <值>\" 供自动采集。适用于复现脚本的结果汇报环节。输入：z、d_est；输出：控制台文本（含 COHENS_D 行）。",
+   "input": "标量 z、标量 d_est",
+   "output": "控制台打印的 z 值与 COHENS_D 行",
+   "code": "cat(sprintf(\"DEC_rep z=%.4f  d=%.6f\\n\", z, d_est))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "GROSSMAN_AmPoliSciRev_2014_LyWB_s01",
+  "GROSSMAN_AmPoliSciRev_2014_LyWB_s02",
+  "GROSSMAN_AmPoliSciRev_2014_LyWB_s03",
+  "GROSSMAN_AmPoliSciRev_2014_LyWB_s04",
+  "GROSSMAN_AmPoliSciRev_2014_LyWB_s05",
+  "GROSSMAN_AmPoliSciRev_2014_LyWB_s06",
+  "GROSSMAN_AmPoliSciRev_2014_LyWB_s07"
+ ],
+ "target_d": -0.3857,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

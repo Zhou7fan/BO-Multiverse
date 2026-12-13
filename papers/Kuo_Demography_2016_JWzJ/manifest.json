@@ -1,0 +1,13 @@
+{
+ "paper_id": "Kuo_Demography_2016_JWzJ",
+ "target_d": -0.0419,
+ "original_statistic_report": "-4.8786",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Data.csv",
+  "Estimation Data - Kuo (JWzJ).csv",
+  "estimates.csv"
+ ],
+ "status": "todo"
+}

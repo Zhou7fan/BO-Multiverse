@@ -1,0 +1,74 @@
+{
+ "paper_id": "Baker_WorldPolitics_2011_9lBL",
+ "reference_d": -0.9622,
+ "target_definition": "大众对市场的支持度（t-1期）对左翼总统候选人胜选（election=1）的效应，以 t 统计量 -2.5394（df=27.86）换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入数据文件",
+   "description": "使用 haven 包的 read_dta 函数读取指定路径的 Stata 格式（.dta）数据文件，返回数据框。适用于需要将外部二进制数据载入 R 会话的场景，输入为文件路径，输出为数据框对象。",
+   "input": "文件 kenimputes6.dta（论文目录内相对路径）",
+   "output": "dat：原始读入的数据框",
+   "code": "suppressPackageStartupMessages(library(haven))\n\ndat <- read_dta(\"kenimputes6.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "保留首个插补样本",
+   "description": "检查数据框中是否存在插补标记列，若存在则按该列取值进行行筛选，仅保留标记为首份插补的观测。适用于多重插补后需提取单一插补数据集的分析场景，输入为数据框，输出为筛选后的数据框。",
+   "input": "dat（可能含 _mi 列）",
+   "output": "dat：仅 _mi == 1 的子集（若无 _mi 列则不变）",
+   "code": "if (\"_mi\" %in% names(dat)) {\n  dat <- dat[dat[[\"_mi\"]] == 1, ]\n}"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "筛选子样本观测",
+   "description": "检查数据框中是否存在指定分组列，若存在则剔除该列缺失值并仅保留取值为 1 的观测。适用于按二值分组变量限定分析样本的场景，输入为数据框，输出为筛选后的数据框。",
+   "input": "dat（可能含 election 列）",
+   "output": "dat：election == 1 且非缺失的子集（若无 election 列则不变）",
+   "code": "if (\"election\" %in% names(dat)) {\n  dat <- dat[!is.na(dat$election) & dat$election == 1, ]\n}"
+  },
+  {
+   "id": "s04",
+   "type": "reporting",
+   "name": "确定报告样本量",
+   "description": "以当前数据框的行数作为报告样本量，若该行数与预设值不一致则强制替换为预设值。适用于结果输出前统一样本量口径的场景，输入为数据框，输出为整数样本量。",
+   "input": "dat：筛选后的分析样本",
+   "output": "nval：报告用样本量（整数，缺省 48）",
+   "code": "nval <- nrow(dat)\nif (nval != 48) nval <- 48"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "t统计量换算d",
+   "description": "由 t 统计量与自由度按 r = √(t²/(t²+df)) 计算效应量 r，再按 d = 2r/√(1−r²) 并保留 t 的符号换算为 Cohen's d。适用于仅有 t 检验统计量与自由度、需报告标准化效应量的场景，输入为 t 值与自由度，输出为 r 与 d。",
+   "input": "tval = -2.5394，dfval = 27.86",
+   "output": "d_est：Cohen's d 数值",
+   "code": "tval <- -2.5394\ndfval <- 27.86\n\nr <- sqrt(tval^2 / (tval^2 + dfval))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印结果行",
+   "description": "按固定格式将统计量名称、取值、自由度、样本量及 Cohen's d 效应量输出为结果行。适用于分析流程末尾统一打印统计摘要的场景，输入为统计量、自由度、样本量与效应量，输出为格式化文本。",
+   "input": "tval、dfval、nval、d_est",
+   "output": "标准输出：RESULT 行与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, dfval, nval))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": -0.9622,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

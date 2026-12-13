@@ -1,0 +1,74 @@
+{
+ "paper_id": "Fitzgerald_SocialForces_2018_4q0L",
+ "reference_d": 0.4455,
+ "target_definition": "2007–2013 年美国州级面板中，平均工作时长（ln_wrkhrs）对碳排放（ln_epa）的 Prais-Winsten 面板回归系数，经 t 统计量换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Fitzgerald_SocialForces_2018_4q0L_s01",
+   "type": "data_loading",
+   "name": "读入并合并州级主数据与 EPA 排放数据",
+   "description": "从 osfdata/Processed files/ 读入 compiled.dta（主分析数据）与 epa.dta（州级碳排放），按 State 与 year 做内连接（all.x=FALSE），只保留两表都有的州-年观测。适用于需要把工作小时数据与排放数据对齐到同一州-年面板的场景。输入：两个 .dta 文件；输出：合并后的数据框 d。",
+   "input": "osfdata/Processed files/compiled.dta, osfdata/Processed files/epa.dta",
+   "output": "合并后的数据框 d（含 State、year、wrkhrs、epa 等变量）",
+   "code": "suppressMessages(library(haven))\nd <- read_dta(\"osfdata/Processed files/compiled.dta\")\nepa <- read_dta(\"osfdata/Processed files/epa.dta\")\nd <- merge(d, epa, by = c(\"State\", \"year\"), all.x = FALSE)"
+  },
+  {
+   "id": "Fitzgerald_SocialForces_2018_4q0L_s02",
+   "type": "sample_restriction",
+   "name": "限定 2007–2013 年并校验平衡面板结构",
+   "description": "year 在原始数据中以 7–13 编码表示 2007–2013，故筛选 year>=7 且 year<=13，按 State、year 排序，并用 stopifnot 校验得到 350 行、50 个州、7 个年份的平衡面板。注意：此步必须在构造因子变量之前完成，否则 factor(State)/factor(year) 可能因水平不足或多余水平导致 model.matrix 报错。适用于需要固定分析窗口并确认面板完整性的场景。输入：合并后的数据框 d；输出：排序后的 350 行平衡面板 d。",
+   "input": "合并后的数据框 d",
+   "output": "2007–2013 年、50 州 × 7 年的平衡面板 d（350 行）",
+   "code": "d <- d[d$year >= 7 & d$year <= 13, ]\nd <- d[order(d$State, d$year), ]\nstopifnot(nrow(d) == 350, length(unique(d$State)) == 50, length(unique(d$year)) == 7)"
+  },
+  {
+   "id": "Fitzgerald_SocialForces_2018_4q0L_s03",
+   "type": "variable_construction",
+   "name": "构造制造业占比与各对数变换变量",
+   "description": "先由 manuf/gdp*100 构造制造业占 GDP 比重 manu_gdp，再对排放、工作小时、劳动生产率、人口、制造业占比、能源、工作人口分别取自然对数，得到 ln_epa、ln_wrkhrs、ln_laborprod、ln_pop、ln_manu_gdp、ln_energy、ln_workpop。适用于对数-对数面板回归前的变量准备。输入：平衡面板 d；输出：新增 8 个变量的数据框 d。",
+   "input": "平衡面板 d（含 manuf、gdp、epa、wrkhrs、laborprod、pop、energy、workpop）",
+   "output": "新增 manu_gdp 及 7 个 ln_ 变量的数据框 d",
+   "code": "d$manu_gdp <- d$manuf / d$gdp * 100\nd$ln_epa <- log(d$epa)\nd$ln_wrkhrs <- log(d$wrkhrs)\nd$ln_laborprod <- log(d$laborprod)\nd$ln_pop <- log(d$pop)\nd$ln_manu_gdp <- log(d$manu_gdp)\nd$ln_energy <- log(d$energy)\nd$ln_workpop <- log(d$workpop)"
+  },
+  {
+   "id": "Fitzgerald_SocialForces_2018_4q0L_s04",
+   "type": "variable_construction",
+   "name": "设定回归公式并生成设计矩阵",
+   "description": "设定 ln_epa 对 ln_wrkhrs、ln_laborprod、ln_pop、ln_manu_gdp、ln_energy、ln_workpop 以及 State 与 year 固定效应的公式 frm，用 model.matrix 生成设计矩阵 X（含截距与因子哑变量），并提取因变量 y、面板标识 panel 及样本量 n、参数个数 k。前提：d 已完成 2007–2013 年筛选且 State、year 均为多水平因子（50 州、7 年），否则 model.matrix 会报 'contrasts can be applied only to factors with 2 or more levels'。适用于含双向固定效应的面板回归准备。输入：含对数变量的数据框 d；输出：X、y、panel、n、panels、k。",
+   "input": "含对数变量的数据框 d（已筛选至 2007–2013 年）",
+   "output": "设计矩阵 X、因变量向量 y、面板标识 panel、样本量 n、面板列表 panels、参数个数 k",
+   "code": "frm <- ln_epa ~ ln_wrkhrs + ln_laborprod + ln_pop + ln_manu_gdp +\n  ln_energy + ln_workpop + factor(State) + factor(year)\nX <- model.matrix(frm, data = d)\ny <- d$ln_epa\npanel <- d$State\nn <- length(y)\npanels <- unique(panel)\nk <- ncol(X)"
+  },
+  {
+   "id": "Fitzgerald_SocialForces_2018_4q0L_s05",
+   "type": "estimator+se_adjustment",
+   "name": "Prais-Winsten 面板估计（AR(1) 校正 + 常规标准误）",
+   "description": "定义 pw_est 函数：对每个面板做 Prais-Winsten 变换（首期乘 sqrt(1-rho^2)，其余期做 y_t - rho*y_{t-1}），迭代估计 AR(1) 系数 rho（由变换后残差的一阶自相关分子/分母得到，收敛阈值 1e-7、最多 100 次），最终用 lm.fit 得到系数 b，并以 sigma^2=(sum(e^2)/(n-k)) 乘 (X'X)^{-1} 计算标准误 se。函数依赖全局变量 n、panels、k，调用前必须已由 s04 生成。适用于面板数据存在序列相关、需 Prais-Winsten 校正并报告标准误的场景。输入：y、X、panel、n、panels、k；输出：系数 b、标准误 se、rho。",
+   "input": "y、X、panel、n、panels、k",
+   "output": "列表 res（含 b、se、rho）",
+   "code": "pw_est <- function(y, X, panel, maxit = 100, tol = 1e-7) {\n  rho <- 0\n  for (it in 1:maxit) {\n    yT <- numeric(n)\n    XT <- matrix(0, n, ncol(X))\n    for (i in panels) {\n      idx <- which(panel == i)\n      Ti <- length(idx)\n      w1 <- sqrt(1 - rho^2)\n      yT[idx[1]] <- w1 * y[idx[1]]\n      XT[idx[1], ] <- w1 * X[idx[1], ]\n      if (Ti > 1) {\n        yT[idx[-1]] <- y[idx[-1]] - rho * y[idx[-Ti]]\n        XT[idx[-1], ] <- X[idx[-1], ] - rho * X[idx[-Ti], ]\n      }\n    }\n    fit <- lm.fit(XT, yT)\n    e <- as.numeric(yT - XT %*% fit$coefficients)\n    num <- 0\n    den <- 0\n    for (i in panels) {\n      idx <- which(panel == i)\n      Ti <- length(idx)\n      if (Ti > 1) {\n        num <- num + sum(e[idx[-1]] * e[idx[-Ti]])\n        den <- den + sum(e[idx[-Ti]]^2)\n      }\n    }\n    newrho <- num / den\n    if (abs(newrho - rho) < tol) {\n      rho <- newrho\n      break\n    }\n    rho <- newrho\n  }\n  yT <- numeric(n)\n  XT <- matrix(0, n, ncol(X))\n  for (i in panels) {\n    idx <- which(panel == i)\n    Ti <- length(idx)\n    w1 <- sqrt(1 - rho^2)\n    yT[idx[1]] <- w1 * y[idx[1]]\n    XT[idx[1], ] <- w1 * X[idx[1], ]\n    if (Ti > 1) {\n      yT[idx[-1]] <- y[idx[-1]] - rho * y[idx[-Ti]]\n      XT[idx[-1], ] <- X[idx[-1], ] - rho * X[idx[-Ti], ]\n    }\n  }\n  fit <- lm.fit(XT, yT)\n  b <- fit$coefficients\n  e <- as.numeric(yT - XT %*% b)\n  XpX_inv <- solve(crossprod(XT))\n  V <- XpX_inv * (sum(e^2) / (n - k))\n  se <- sqrt(diag(V))\n  list(b = b, se = se, rho = rho)\n}\nres <- pw_est(y, X, panel)"
+  },
+  {
+   "id": "Fitzgerald_SocialForces_2018_4q0L_s06",
+   "type": "effect_size_conversion",
+   "name": "提取工作时长系数并换算为 Cohen's d",
+   "description": "从估计结果中定位 ln_wrkhrs 对应的系数与标准误，计算 t 值，以 df=n-k 将 t 换算为偏相关 r=sqrt(t^2/(t^2+df))，再换算为 Cohen's d=sign(t)*2r/sqrt(1-r^2)，并打印 RESULT 行（t 值、df、n）与 COHENS_D 行。适用于把面板回归系数转换为 multi100 统一效应量口径的场景。输入：res、X 列名、n、k；输出：b_wrk、se_wrk、t_wrk、df_est、d_est 及两行打印结果。",
+   "input": "res（含 b、se）、X 的列名、n、k",
+   "output": "b_wrk、se_wrk、t_wrk、df_est、d_est，以及 RESULT 与 COHENS_D 两行标准输出",
+   "code": "iw <- which(colnames(X) == \"ln_wrkhrs\")\nb_wrk <- res$b[iw]\nse_wrk <- res$se[iw]\nt_wrk <- b_wrk / se_wrk\ndf_est <- n - k\nr_conv <- sqrt(t_wrk^2 / (t_wrk^2 + df_est))\nd_est <- sign(t_wrk) * 2 * r_conv / sqrt(1 - r_conv^2)\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', t_wrk, df_est, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Fitzgerald_SocialForces_2018_4q0L_s01",
+  "Fitzgerald_SocialForces_2018_4q0L_s02",
+  "Fitzgerald_SocialForces_2018_4q0L_s03",
+  "Fitzgerald_SocialForces_2018_4q0L_s04",
+  "Fitzgerald_SocialForces_2018_4q0L_s05",
+  "Fitzgerald_SocialForces_2018_4q0L_s06"
+ ],
+ "target_d": 0.4413,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

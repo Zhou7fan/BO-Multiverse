@@ -1,0 +1,456 @@
+{
+ "paper_id": "Wilfahrt_WorldPolitics_2018_k7wj",
+ "data_files": [
+  "VillageData.dta"
+ ],
+ "codebook": [
+  {
+   "var": "Km_toRoad",
+   "meaning": "连续变量；村庄到最近道路的距离（公里），数值越大表示越偏远。"
+  },
+  {
+   "var": "Region_09",
+   "meaning": "分类变量；2009年所属行政区划编码，取值为地区编号。"
+  },
+  {
+   "var": "Region_02",
+   "meaning": "分类变量；2002年所属行政区划编码，取值为地区编号。"
+  },
+  {
+   "var": "Village_Elevation",
+   "meaning": "连续变量；村庄海拔高度（米），取值随地形变化。"
+  },
+  {
+   "var": "WinningPercentVotes_09",
+   "meaning": "连续变量；2009年选举中胜出候选人所获选票百分比，取值0-100。"
+  },
+  {
+   "var": "Gap_parties2009",
+   "meaning": "连续变量；2009年选举中政党间得票差距（百分比或票数差），数值越大表示竞争越不激烈。"
+  },
+  {
+   "var": "WinningPercentVotes_02",
+   "meaning": "连续变量；2002年选举中胜出候选人所获选票百分比，取值0-100。"
+  },
+  {
+   "var": "Natl_Coalition_CR09",
+   "meaning": "二值变量；2009年该村是否属于全国执政联盟阵营，0/1编码。"
+  },
+  {
+   "var": "Natl_Coalition_CR02",
+   "meaning": "二值变量；2002年该村是否属于全国执政联盟阵营，0/1编码。"
+  },
+  {
+   "var": "Ferlo_Zone",
+   "meaning": "二值变量；村庄是否位于Ferlo地区，0/1编码。"
+  },
+  {
+   "var": "N_New_Schools_CR_T1",
+   "meaning": "计数变量；第一时点（T1）新建学校数量。"
+  },
+  {
+   "var": "ELF_Arr_02",
+   "meaning": "连续变量；2002年所属选区或行政区的族群语言碎片化指数（ELF），取值0-1。"
+  },
+  {
+   "var": "ELF_Arr_09",
+   "meaning": "连续变量；2009年所属选区或行政区的族群语言碎片化指数（ELF），取值0-1。"
+  },
+  {
+   "var": "N_New_Schools_CR_T2",
+   "meaning": "计数变量；第二时点（T2）新建学校数量。"
+  },
+  {
+   "var": "Student_Class_02",
+   "meaning": "计数变量；2002年学生或班级规模（人数或班级数）。"
+  },
+  {
+   "var": "Student_Class_09",
+   "meaning": "计数变量；2009年学生或班级规模（人数或班级数）。"
+  },
+  {
+   "var": "New_Classrooms_T1",
+   "meaning": "计数变量；第一时点（T1）新建教室数量。"
+  },
+  {
+   "var": "New_Classrooms_T2",
+   "meaning": "计数变量；第二时点（T2）新建教室数量。"
+  },
+  {
+   "var": "Pop_Dens_5km",
+   "meaning": "连续变量；村庄周边5公里范围内的人口密度。"
+  },
+  {
+   "var": "Pop_Dens_3km",
+   "meaning": "连续变量；村庄周边3公里范围内的人口密度。"
+  },
+  {
+   "var": "Congruence_20km_Regavg_T2",
+   "meaning": "连续变量；第二时点（T2）村庄20公里范围内与地区平均的一致性指标值。"
+  },
+  {
+   "var": "Avg_CG_Transfers",
+   "meaning": "连续变量；平均财政转移支付额（货币单位）。"
+  },
+  {
+   "var": "Congruence_20km_Regavg_T1",
+   "meaning": "连续变量；第一时点（T1）村庄20公里范围内与地区平均的一致性指标值。"
+  },
+  {
+   "var": "LL_Rainforest_grassland",
+   "meaning": "二值变量；村庄土地覆盖类型是否为雨林-草原过渡带，0/1编码。"
+  },
+  {
+   "var": "Sudanian_Woodland",
+   "meaning": "二值变量；村庄土地覆盖类型是否为苏丹式疏林，0/1编码。"
+  },
+  {
+   "var": "Sahel_Grassland_Bush",
+   "meaning": "分类变量，表示地点所属生态带类型（萨赫勒/草原/灌木地），取值为类别标签。"
+  },
+  {
+   "var": "Mangrove",
+   "meaning": "二值变量，表示该地是否位于红树林区域，0/1 编码。"
+  },
+  {
+   "var": "Gap_parties2002",
+   "meaning": "连续变量，表示2002年政党间差距（得票或席位差）的数值。"
+  },
+  {
+   "var": "Centr_DiscountRate_20km",
+   "meaning": "连续变量，表示以20公里范围为半径计算的中心贴现率数值。"
+  },
+  {
+   "var": "Student_Attendance_02_CR",
+   "meaning": "连续变量，表示2002年学生出勤率（CR口径）的数值。"
+  },
+  {
+   "var": "Student_Attendance_09_CR",
+   "meaning": "连续变量，表示2009年学生出勤率（CR口径）的数值。"
+  },
+  {
+   "var": "Perc_CR_Mouride_T1",
+   "meaning": "连续变量，表示第1时点穆里德教团（Mouride）占比（CR口径）的数值。"
+  },
+  {
+   "var": "Perc_CR_Mouride_T2",
+   "meaning": "连续变量，表示第2时点穆里德教团（Mouride）占比（CR口径）的数值。"
+  },
+  {
+   "var": "PopDens_1900",
+   "meaning": "连续变量，表示1900年的人口密度数值。"
+  },
+  {
+   "var": "UrbanCommune_1972",
+   "meaning": "二值变量，表示该地在1972年是否为城市公社，0/1 编码。"
+  },
+  {
+   "var": "UrbanCommune_1952",
+   "meaning": "二值变量，表示该地在1952年是否为城市公社，0/1 编码。"
+  },
+  {
+   "var": "UrbanCommune_1932",
+   "meaning": "二值变量，表示该地在1932年是否为城市公社，0/1 编码。"
+  },
+  {
+   "var": "UrbanCommune_1902",
+   "meaning": "二值变量，表示该地在1902年是否为城市公社，0/1 编码。"
+  },
+  {
+   "var": "LnD_SocService_1902_km",
+   "meaning": "连续变量，表示1902年社会服务设施距离（公里）的自然对数值。"
+  },
+  {
+   "var": "LnD_SocService_1912_km",
+   "meaning": "连续变量，表示1912年社会服务设施距离（公里）的自然对数值。"
+  },
+  {
+   "var": "LnD_SocService_1932_km",
+   "meaning": "连续变量，表示1932年社会服务设施距离（公里）的自然对数值。"
+  },
+  {
+   "var": "LnD_SocService_1952_km",
+   "meaning": "连续变量，表示1952年社会服务设施距离（公里）的自然对数值。"
+  },
+  {
+   "var": "LnD_SocService_1972_km",
+   "meaning": "连续变量，表示1972年社会服务设施距离（公里）的自然对数值。"
+  },
+  {
+   "var": "LnD_SocService_2002_km",
+   "meaning": "连续变量，表示2002年社会服务设施距离（公里）的自然对数值。"
+  },
+  {
+   "var": "New_SocService_1912",
+   "meaning": "二值变量，表示1912年该地是否新增社会服务设施，0/1 编码。"
+  },
+  {
+   "var": "New_SocService_1932",
+   "meaning": "二值变量，表示1932年该地是否新增社会服务设施，0/1 编码。"
+  },
+  {
+   "var": "New_SocService_1952",
+   "meaning": "二值变量，表示1952年该地是否新增社会服务设施，0/1 编码。"
+  },
+  {
+   "var": "New_SocService_1972",
+   "meaning": "二值变量，表示1972年该地是否新增社会服务设施，0/1 编码。"
+  },
+  {
+   "var": "New_SocService_2002",
+   "meaning": "二值变量，表示2002年该地是否新增社会服务设施，0/1 编码。"
+  },
+  {
+   "var": "New_Clinic_T2_3k",
+   "meaning": "二值变量，表示第2时点3公里范围内是否新增诊所，0/1 编码。"
+  },
+  {
+   "var": "New_SocService_2012",
+   "meaning": "2012年新增社会服务设施数量；计数变量，取值非负整数，数值越大表示新增社会服务设施越多。"
+  },
+  {
+   "var": "New_Clinic_T2_1k",
+   "meaning": "第2期每千人新增诊所数；连续变量，取值非负，表示按千人规模标准化的新增诊所密度。"
+  },
+  {
+   "var": "Department_09",
+   "meaning": "2009年所属行政区（省/Department）分类编码；分类变量，取值1-42，对应Bakel至Ziguinchor各行政区。"
+  },
+  {
+   "var": "Department_02",
+   "meaning": "2002年所属行政区（省/Department）分类编码；分类变量，取值对应各行政区编号。"
+  },
+  {
+   "var": "PercVillages_Schools_CR02",
+   "meaning": "2002年拥有学校的村庄百分比；连续变量，取值0-100，表示村庄中有学校的比例。"
+  },
+  {
+   "var": "PercVillages_Schools_CR09",
+   "meaning": "2009年拥有学校的村庄百分比；连续变量，取值0-100，表示村庄中有学校的比例。"
+  },
+  {
+   "var": "Village_1958",
+   "meaning": "1958年该地是否为村庄的标识；二值变量，0/1编码，1表示1958年为村庄。"
+  },
+  {
+   "var": "Regional_Wealth",
+   "meaning": "区域财富水平；连续变量，取值反映所在地区的财富程度，数值越高表示越富裕。"
+  },
+  {
+   "var": "New_Schools_T1",
+   "meaning": "第1期新增学校数量；计数变量，取值非负整数，数值越大表示新增学校越多。"
+  },
+  {
+   "var": "New_Schools_T2",
+   "meaning": "第2期新增学校数量；计数变量，取值非负整数，数值越大表示新增学校越多。"
+  },
+  {
+   "var": "New_Schools_T1_2km",
+   "meaning": "第1期2公里范围内新增学校数量；计数变量，取值非负整数，表示该半径内的新增学校数。"
+  },
+  {
+   "var": "New_Schools_T2_2km",
+   "meaning": "第2期2公里范围内新增学校数量；计数变量，取值非负整数，表示该半径内的新增学校数。"
+  },
+  {
+   "var": "New_Schools_T1_1km",
+   "meaning": "第1期1公里范围内新增学校数量；计数变量，取值非负整数，表示该半径内的新增学校数。"
+  },
+  {
+   "var": "New_Schools_T2_1km",
+   "meaning": "第2期1公里范围内新增学校数量；计数变量，取值非负整数，表示该半径内的新增学校数。"
+  },
+  {
+   "var": "LnD_waterway",
+   "meaning": "到水路距离的自然对数；连续变量，取值实数，表示到最近水路的距离取自然对数后的值。"
+  },
+  {
+   "var": "D_Clinic_09_sqrt",
+   "meaning": "2009年到诊所距离的平方根；连续变量，取值非负，表示到最近诊所距离开平方后的值。"
+  },
+  {
+   "var": "New_Clinic_T2",
+   "meaning": "第2期新增诊所数量；计数变量，取值非负整数，数值越大表示新增诊所越多。"
+  },
+  {
+   "var": "PercVillages_Clinics_CR09",
+   "meaning": "2009年拥有诊所的村庄百分比；连续变量，取值0-100，表示村庄中有诊所的比例。"
+  },
+  {
+   "var": "N_New_Clinics_CR_T2",
+   "meaning": "第2期新增诊所累计数量；计数变量，取值非负整数，表示新增诊所总数。"
+  },
+  {
+   "var": "LnPop_1958",
+   "meaning": "1958年人口数的自然对数；连续变量，取值实数，表示1958年人口取自然对数后的值。"
+  },
+  {
+   "var": "Ch_Teacher_Student_Ratio_T1",
+   "meaning": "第1期师生比变化；连续变量，取值实数，表示师生比的变动幅度。"
+  },
+  {
+   "var": "Ch_Teacher_Student_Ratio_T2",
+   "meaning": "第2期师生比变化；连续变量，取值实数，表示师生比的变动幅度。"
+  },
+  {
+   "var": "Perc_CR_1958_T1",
+   "meaning": "1958年至第1期某比例的变化；连续变量，取值实数，表示该比例的变动幅度。"
+  },
+  {
+   "var": "Perc_CR_1958_T2",
+   "meaning": "1958年至第2期某比例的变化；连续变量，取值实数，表示该比例的变动幅度。"
+  },
+  {
+   "var": "UrbanCommune_12",
+   "meaning": "2012年是否为城市公社的标识；二值变量，0/1编码，1表示城市公社。"
+  },
+  {
+   "var": "UrbanCommune_09",
+   "meaning": "二值变量，表示2009年该地是否为城市公社（1=是，0=否）。"
+  },
+  {
+   "var": "UrbanCommune_02",
+   "meaning": "二值变量，表示2002年该地是否为城市公社（1=是，0=否）。"
+  },
+  {
+   "var": "D_School_02_sqrt",
+   "meaning": "连续变量，为2002年学校相关距离指标的平方根变换值。"
+  },
+  {
+   "var": "D_School_09_sqrt",
+   "meaning": "连续变量，为2009年学校相关距离指标的平方根变换值。"
+  },
+  {
+   "var": "New_SocService_T2",
+   "meaning": "计数或连续变量，表示T2时点新增社会服务数量。"
+  },
+  {
+   "var": "N_SocServ_Built",
+   "meaning": "计数变量，表示已建成的社会服务设施数量。"
+  },
+  {
+   "var": "Congruence_20km_T1",
+   "meaning": "连续变量，表示T1时点20公里范围内的（空间/属性）一致性程度取值。"
+  },
+  {
+   "var": "Congruence_20km_T2",
+   "meaning": "连续变量，表示T2时点20公里范围内的一致性程度取值。"
+  },
+  {
+   "var": "Congruent_Dummy_2002",
+   "meaning": "二值变量，表示2002年20公里范围内是否达到一致性阈值（1=是，0=否）。"
+  },
+  {
+   "var": "Congruent_Dummy_2009",
+   "meaning": "二值变量，表示2009年20公里范围内是否达到一致性阈值（1=是，0=否）。"
+  },
+  {
+   "var": "Congruence_25km_T1",
+   "meaning": "连续变量，表示T1时点25公里范围内的一致性程度取值。"
+  },
+  {
+   "var": "Congruence_25km_T2",
+   "meaning": "连续变量，表示T2时点25公里范围内的一致性程度取值。"
+  },
+  {
+   "var": "Congruent_25_Dummy_T1",
+   "meaning": "二值变量，表示T1时点25公里范围内是否达到一致性阈值（1=是，0=否）。"
+  },
+  {
+   "var": "Congruent_25_Dummy_T2",
+   "meaning": "二值变量，表示T2时点25公里范围内是否达到一致性阈值（1=是，0=否）。"
+  },
+  {
+   "var": "Congruent_30_Dummy_T1",
+   "meaning": "二值变量，表示T1时点30公里范围内是否达到一致性阈值（1=是，0=否）。"
+  },
+  {
+   "var": "Congruent_30_Dummy_T2",
+   "meaning": "二值变量，表示T2时点30公里范围内是否达到一致性阈值（1=是，0=否）。"
+  },
+  {
+   "var": "Congruence_30km_T1",
+   "meaning": "连续变量，表示T1时点30公里范围内的一致性程度取值。"
+  },
+  {
+   "var": "Congruence_30km_T2",
+   "meaning": "连续变量，表示T2时点30公里范围内的一致性程度取值。"
+  },
+  {
+   "var": "Congruence_20km",
+   "meaning": "连续变量，表示20公里范围内的一致性程度取值（未区分时点）。"
+  },
+  {
+   "var": "Congruence_Index_20km",
+   "meaning": "连续变量，表示基于20公里范围构建的一致性综合指数。"
+  },
+  {
+   "var": "Congruence_Index_25km",
+   "meaning": "连续变量，表示基于25公里范围构建的一致性综合指数。"
+  },
+  {
+   "var": "Congruence_Index_30km",
+   "meaning": "连续变量，表示基于30公里范围构建的一致性综合指数。"
+  },
+  {
+   "var": "Village_1900",
+   "meaning": "标识或分类变量，表示1900年该地是否为村庄（1=是，0=否）。"
+  },
+  {
+   "var": "LnPop2011",
+   "meaning": "连续变量，表示2011年人口数的自然对数。"
+  },
+  {
+   "var": "Perc_CR_1900_T1",
+   "meaning": "连续变量，表示T1时点1900年（CR）相关比例的取值，通常以百分比或比例表示。"
+  },
+  {
+   "var": "Congruence_20km_CRavg_T1",
+   "meaning": "连续变量；表示 T1 时点 20 公里半径内 CR 平均值的吻合度指标，取值为数值型，数值越高表示吻合度越高。"
+  },
+  {
+   "var": "Perc_CR_1900_T2",
+   "meaning": "连续变量；表示 T2 时点对 1900 年 CR 的感知或百分比取值，为数值型。"
+  },
+  {
+   "var": "Congruence_20km_CRavg_T2",
+   "meaning": "连续变量；表示 T2 时点 20 公里半径内 CR 平均值的吻合度指标，取值为数值型，数值越高表示吻合度越高。"
+  },
+  {
+   "var": "Murdock_TribeName",
+   "meaning": "分类变量；表示 Murdock 民族志资料中记录的族群或部落名称，取值为文本标签。"
+  },
+  {
+   "var": "Murdock_Score",
+   "meaning": "连续或有序变量；表示 Murdock 资料对应的评分取值，为数值型。"
+  },
+  {
+   "var": "Touba",
+   "meaning": "二值或分类变量；表示该观测是否属于 Touba 地点，取值按数据编码（如 0/1）。"
+  },
+  {
+   "var": "Village_ID",
+   "meaning": "标识变量；表示村庄的唯一编号或代码。"
+  },
+  {
+   "var": "CR_2002_num",
+   "meaning": "连续或计数变量；表示 2002 年 CR 的数值取值。"
+  },
+  {
+   "var": "CR_2009_num",
+   "meaning": "连续或计数变量；表示 2009 年 CR 的数值取值。"
+  },
+  {
+   "var": "CR_2012_num",
+   "meaning": "连续或计数变量；表示 2012 年 CR 的数值取值。"
+  },
+  {
+   "var": "Latitude",
+   "meaning": "连续变量；表示观测地点的纬度，单位为度。"
+  },
+  {
+   "var": "Longitude",
+   "meaning": "连续变量；表示观测地点的经度，单位为度。"
+  }
+ ]
+}

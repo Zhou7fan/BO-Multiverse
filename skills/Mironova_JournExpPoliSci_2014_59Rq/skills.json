@@ -1,0 +1,64 @@
+{
+ "paper_id": "Mironova_JournExpPoliSci_2014_59Rq",
+ "reference_d": 0.9193,
+ "target_definition": "Kosovo 样本中（排除 regions==1 的混合地区）主要塞族地区居民（serbregion）与主要阿族地区居民在 d12outgroup（对 out-group 的利他/规范行为）上的均值差异，换算为 Cohen's d（符号保留：正值表示塞族地区更高）。",
+ "skills": [
+  {
+   "id": "Mironova_JournExpPoliSci_2014_59Rq_s01",
+   "type": "data_loading",
+   "name": "读入 Stata 数据并统一关键变量为数值型",
+   "description": "使用 haven::read_dta 读取论文复现数据 JEPS_replication_data.dta（脚本在论文目录内运行，使用相对路径）。随后对可能以 labelled/字符形式存储的分类与结果变量（borderregion, albregion, serbregion, regions, serb, d12outgroup）逐个检查是否存在，若存在则强制转为 numeric，保证后续 subset 与 t.test 按数值处理。输入：无（依赖工作目录下的 dta 文件）；输出：名为 data 的数据框，关键变量为数值型。",
+   "input": "JEPS_replication_data.dta（论文目录内相对路径）",
+   "output": "data：数据框，关键变量已转为 numeric",
+   "code": "library(haven)\n\ndata <- read_dta(\"JEPS_replication_data.dta\")\n\nfor (v in c(\"borderregion\", \"albregion\", \"serbregion\", \"regions\", \"serb\", \"d12outgroup\")) {\n  if (v %in% names(data)) data[[v]] <- as.numeric(data[[v]])\n}"
+  },
+  {
+   "id": "Mironova_JournExpPoliSci_2014_59Rq_s02",
+   "type": "sample_restriction",
+   "name": "排除 regions==1 的混合地区样本",
+   "description": "从 data 中筛选出 regions != 1 的观测，得到分析样本 d。适用于需要比较单一族群主导地区（主要阿族 vs 主要塞族）而非混合地区的情形；这是构造 serbregion 对比的前提。输入：data；输出：d（受限样本数据框）。",
+   "input": "data",
+   "output": "d：regions != 1 的子样本",
+   "code": "d <- subset(data, regions != 1)"
+  },
+  {
+   "id": "Mironova_JournExpPoliSci_2014_59Rq_s03",
+   "type": "estimator",
+   "name": "两组均值差异的 Welch t 检验",
+   "description": "在受限样本 d 上对 d12outgroup 按 serbregion 分组做不假设方差齐性的双样本 t 检验（var.equal = FALSE），提取 t 统计量与 Welch 自由度，并基于 model.frame(na.action = na.omit) 计算实际参与检验的样本量 n。适用于两独立组均值比较、且不假定等方差的情形。输入：d；输出：tval（t 统计量）、dfval（自由度）、n（有效样本量）。",
+   "input": "d",
+   "output": "tval, dfval, n",
+   "code": "res <- t.test(d12outgroup ~ serbregion, data = d, var.equal = FALSE)\ntval <- unname(res$statistic)\ndfval <- unname(res$parameter)\nmf <- model.frame(d12outgroup ~ serbregion, data = d, na.action = na.omit)\nn <- nrow(mf)"
+  },
+  {
+   "id": "Mironova_JournExpPoliSci_2014_59Rq_s04",
+   "type": "effect_size_conversion",
+   "name": "由 t 统计量与自由度换算 Cohen's d（保留符号）",
+   "description": "将双样本 t 检验结果换算为标准化均值差 Cohen's d：先由 r = sqrt(t^2/(t^2+df)) 得到点二列相关，再由 d = 2r/sqrt(1-r^2) 转换，并乘以 sign(t) 保留方向（正值表示 serbregion=1 组均值更高）。适用于只有 t 值与自由度、需要 multi100 口径 Cohen's d 的情形。输入：tval, dfval；输出：d_est（Cohen's d）。",
+   "input": "tval, dfval",
+   "output": "d_est：Cohen's d（带符号）",
+   "code": "r <- sqrt(tval^2 / (tval^2 + dfval))\nd_est <- 2 * r / sqrt(1 - r^2) * sign(tval)"
+  },
+  {
+   "id": "Mironova_JournExpPoliSci_2014_59Rq_s05",
+   "type": "reporting",
+   "name": "打印检验统计量与 COHENS_D 结果行",
+   "description": "按固定格式输出复现结果：一行 RESULT 给出 t 值（6 位小数）、自由度（1 位小数）与样本量 n；一行 COHENS_D 给出换算后的 Cohen's d（4 位小数），供自动比对脚本解析。输入：tval, dfval, n, d_est；输出：标准输出文本。",
+   "input": "tval, dfval, n, d_est",
+   "output": "控制台文本：RESULT 行与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', tval, dfval, n))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Mironova_JournExpPoliSci_2014_59Rq_s01",
+  "Mironova_JournExpPoliSci_2014_59Rq_s02",
+  "Mironova_JournExpPoliSci_2014_59Rq_s03",
+  "Mironova_JournExpPoliSci_2014_59Rq_s04",
+  "Mironova_JournExpPoliSci_2014_59Rq_s05"
+ ],
+ "target_d": 0.9255,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

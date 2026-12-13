@@ -1,0 +1,11 @@
+{
+ "paper_id": "Axt_JournExpSocPsych_2018_zK2",
+ "target_d": -0.3958,
+ "original_statistic_report": "-5.7872",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Study1Data.csv"
+ ],
+ "status": "todo"
+}

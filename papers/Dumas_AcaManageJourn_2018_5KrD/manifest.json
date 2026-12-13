@@ -1,0 +1,11 @@
+{
+ "paper_id": "Dumas_AcaManageJourn_2018_5KrD",
+ "target_d": -0.2532,
+ "original_statistic_report": "-2.3614",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Dumas Perry-Smith AMJ 2018 vars.sav"
+ ],
+ "status": "todo"
+}

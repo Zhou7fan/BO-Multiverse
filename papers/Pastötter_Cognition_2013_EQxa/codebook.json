@@ -1,0 +1,44 @@
+{
+ "paper_id": "Pastötter_Cognition_2013_EQxa",
+ "data_files": [
+  "Data_Exp1.csv"
+ ],
+ "codebook": [
+  {
+   "var": "sex",
+   "meaning": "分类变量，表示性别，编码为 1=男、2=女（或类似二分类编码）。"
+  },
+  {
+   "var": "age",
+   "meaning": "连续变量，表示年龄，单位为岁。"
+  },
+  {
+   "var": "mood",
+   "meaning": "分类变量，表示情绪状态或情绪条件，取值为若干类别标签。"
+  },
+  {
+   "var": "frame",
+   "meaning": "分类变量，表示框架条件（如收益框架/损失框架），取值为若干类别标签。"
+  },
+  {
+   "var": "autobio_memory",
+   "meaning": "分类变量，表示自传体记忆条件或自传体记忆类型，取值为若干类别标签。"
+  },
+  {
+   "var": "yes_option",
+   "meaning": "二值变量，表示是否选择“是”选项，编码为 0/1。"
+  },
+  {
+   "var": "decision",
+   "meaning": "分类变量，表示决策结果或决策选项，取值为若干类别标签。"
+  },
+  {
+   "var": "affect_grid_valence",
+   "meaning": "连续变量，表示情感网格评定的效价维度得分，数值越高表示效价越正。"
+  },
+  {
+   "var": "affect_grid_arousal",
+   "meaning": "连续变量，表示情感网格评定的唤醒度维度得分，数值越高表示唤醒度越强。"
+  }
+ ]
+}

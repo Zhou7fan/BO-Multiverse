@@ -1,0 +1,94 @@
+{
+ "paper_id": "Fuhrmann_JournConflictRes_2010_8Wy0",
+ "reference_d": 0.0773,
+ "target_definition": "hostileMID（先前暴力 militarized 冲突）对 attack1（核项目遭攻击）的效应，以 logit 系数经 z 值换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据文件",
+   "description": "从指定路径读入二进制数据文件并返回数据框。使用 haven 包的 read_dta 读取 Stata 格式文件，适用于本地已有 .dta 数据文件的场景，输出为数据框对象。",
+   "input": "targeting.dta",
+   "output": "数据框 d",
+   "code": "suppressPackageStartupMessages(library(haven))\n\nd <- read_dta(\"targeting.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "筛选分析样本",
+   "description": "按某分类变量的取值与年份区间对数据框进行行子集筛选。使用逻辑条件组合（分类变量等于指定值且年份落在闭区间内）保留符合条件的观测，输入为数据框，输出为筛选后的子集。",
+   "input": "数据框 d",
+   "output": "子集数据框 s",
+   "code": "s <- subset(d, polrel == 1 & year >= 1941 & year <= 2000)"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "定义公式与完整案例",
+   "description": "构造回归公式并按公式涉及的全部变量剔除含缺失值的观测。使用 complete.cases 对公式中所有变量做完整案例筛选，输入为数据框与公式对象，输出为无缺失的完整案例数据。",
+   "input": "子集数据框 s",
+   "output": "公式 f5、数据框 dat",
+   "code": "f5 <- attack1 ~ hostileMID + polity2 + s_un_reg + cap_2 + pwrratio + postArt56 +\n  postCW + prgmyrs + NCAnosafetodate + cap_1 + contig + noattackyrs +\n  `_spline1a` + `_spline2a` + `_spline3a`\n\ncc <- complete.cases(s[, all.vars(f5)])\ndat <- s[cc, ]"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "拟合二项逻辑回归",
+   "description": "用二项逻辑回归（logit 连接）拟合给定公式。通过 glm 以 binomial 族估计系数，并提取设计矩阵、响应向量、拟合概率、系数向量、样本量与参数个数，输入为公式与数据，输出为拟合对象及各组成元素。",
+   "input": "公式 f5、数据框 dat",
+   "output": "fit 对象及 X、y、p、b_hat、N、k",
+   "code": "fit <- glm(f5, data = dat, family = binomial())\nX <- model.matrix(fit)\ny <- fit$y\np <- fit$fitted.values\nb_hat <- coef(fit)\nN <- nobs(fit)\nk <- length(b_hat)"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "偏误校正系数",
+   "description": "对逻辑回归系数做偏误校正。由拟合概率构造权重 p(1−p) 与影响量，通过加权最小二乘回归估计偏误项并从原始系数中扣除，输入为设计矩阵、响应与拟合概率，输出为校正后的系数向量。",
+   "input": "X、y、p、b_hat",
+   "output": "校正系数向量 b",
+   "code": "W <- p * (1 - p)\nQii <- lm.influence(lm.wfit(x = X, w = W, y = y))$hat / W\nksi <- 0.5 * Qii * (2 * p - 1)\nbias <- coef(lm.wfit(x = X, w = W, y = ksi))\nb <- b_hat - bias"
+  },
+  {
+   "id": "s06",
+   "type": "se_adjustment",
+   "name": "聚类稳健标准误",
+   "description": "按分组计算聚类稳健三明治方差并开方得到标准误。以得分残差按组求和构造 meat 矩阵、以加权信息矩阵构造 bread，做 G/(G−1) 与 N/(N+k) 小样本校正后取对角平方根，输入为设计矩阵、残差与分组变量，输出为标准误向量。",
+   "input": "X、y、p、dat$dyadid、N、k",
+   "output": "聚类稳健标准误 se",
+   "code": "s_i <- (y - p) * X\ng <- rowsum(s_i, group = dat$dyadid)\nG <- nrow(g)\nmeat <- crossprod(g)\nH <- crossprod(X, W * X)\nV <- solve(H) %*% meat %*% solve(H)\nV <- V * (G / (G - 1))\nV <- V * (N / (N + k))^2\nse <- sqrt(diag(V))"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion",
+   "name": "换算效应量",
+   "description": "由系数与标准误得到 z 统计量并换算为 Cohen's d。先按 r = tanh(|z|·√(1/(n−3))) 得到相关系数，再按 d = 2r/√(1−r²) 换算并保留 z 的符号，输入为系数、标准误与样本量，输出为效应量。",
+   "input": "b、se、N",
+   "output": "z_val、n_used、d_val",
+   "code": "z_val <- as.numeric(b[\"hostileMID\"] / se[\"hostileMID\"])\nn_used <- N\n\nr_val <- tanh(abs(z_val) * sqrt(1 / (n_used - 3)))\nd_val <- 2 * r_val / sqrt(1 - r_val^2)\nd_val <- d_val * sign(z_val)"
+  },
+  {
+   "id": "s08",
+   "type": "reporting",
+   "name": "输出估计结果",
+   "description": "格式化打印回归估计与效应量结果。输出系数、稳健标准误、z 统计量、双侧 p 值（2·pnorm(−|z|)）、样本量以及 Cohen's d，并附带统计信息行，输入为估计量与样本量，输出为控制台文本。",
+   "input": "b、se、z_val、n_used、d_val",
+   "output": "控制台报告文本",
+   "code": "cat(sprintf(\"hostileMID: b=%.4f se=%.4f z=%.4f p=%.4f n=%d\\n\",\n            b[\"hostileMID\"], se[\"hostileMID\"], z_val,\n            2 * pnorm(-abs(z_val)), n_used))\ncat(sprintf('COHENS_D %.4f\\n', d_val))\ncat(sprintf('STAT_INFO %s %.6f df=%.1f n=%d\\n', \"z\", z_val, NA, n_used))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08"
+ ],
+ "target_d": 0.0773,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

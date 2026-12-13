@@ -1,0 +1,104 @@
+{
+ "paper_id": "McKibben_AmJourPoliSci_2013_P8az",
+ "data_files": [
+  "data.tab"
+ ],
+ "codebook": [
+  {
+   "var": "state",
+   "meaning": "国家/成员国标识，取值为国家名称或国家代码。"
+  },
+  {
+   "var": "i_country",
+   "meaning": "国家数值型标识，取值为整数编号。"
+  },
+  {
+   "var": "bargain",
+   "meaning": "谈判/讨价还价强度指标，连续取值，数值越大表示谈判强度越高。"
+  },
+  {
+   "var": "i_bargain",
+   "meaning": "谈判强度指标的另一种编码或变换形式，连续取值。"
+  },
+  {
+   "var": "dv",
+   "meaning": "结果变量，连续取值，表示所测量的结果水平。"
+  },
+  {
+   "var": "lag_dv",
+   "meaning": "结果变量滞后一期值，连续取值。"
+  },
+  {
+   "var": "lag_dv_alt0",
+   "meaning": "结果变量滞后值的替代定义 0，连续取值。"
+  },
+  {
+   "var": "lag_dv_alt1",
+   "meaning": "结果变量滞后值的替代定义 1，连续取值。"
+  },
+  {
+   "var": "lag_dv_alt2",
+   "meaning": "结果变量滞后值的替代定义 2，连续取值。"
+  },
+  {
+   "var": "lag_dv_alt3",
+   "meaning": "结果变量滞后值的替代定义 3，连续取值。"
+  },
+  {
+   "var": "agreement_importance",
+   "meaning": "协议/议题重要性评分，连续或有序取值，数值越大表示越重要。"
+  },
+  {
+   "var": "voting_power",
+   "meaning": "投票权力指标，连续取值，数值越大表示投票影响力越强。"
+  },
+  {
+   "var": "foreignpolicy",
+   "meaning": "外交政策偏好或立场指标，连续或有序取值。"
+  },
+  {
+   "var": "new_ms",
+   "meaning": "新成员国二值标识，1 表示新加入成员国，0 表示其他。"
+  },
+  {
+   "var": "qmv",
+   "meaning": "特定多数表决适用性二值标识，1 表示适用特定多数表决，0 表示不适用。"
+  },
+  {
+   "var": "euro",
+   "meaning": "欧元区成员二值标识，1 表示属于欧元区，0 表示不属于。"
+  },
+  {
+   "var": "publicity",
+   "meaning": "公开性/透明度指标，连续或有序取值，数值越大表示越公开。"
+  },
+  {
+   "var": "presidency",
+   "meaning": "轮值主席国二值标识，1 表示担任主席国，0 表示未担任。"
+  },
+  {
+   "var": "lngdp",
+   "meaning": "国内生产总值的自然对数，连续取值。"
+  },
+  {
+   "var": "pillari",
+   "meaning": "第一支柱（pillar I）相关指标，连续或有序取值。"
+  },
+  {
+   "var": "pillarii",
+   "meaning": "第二支柱（pillar II）相关指标，连续或有序取值。"
+  },
+  {
+   "var": "pillariii",
+   "meaning": "第三支柱（pillar III）相关指标，连续或有序取值。"
+  },
+  {
+   "var": "parl_scrut",
+   "meaning": "议会审查强度指标，连续或有序取值，数值越大表示审查越强。"
+  },
+  {
+   "var": "issue_linkage_structure",
+   "meaning": "议题关联结构指标，连续或分类取值，表示议题之间的关联程度或类型。"
+  }
+ ]
+}

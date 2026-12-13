@@ -1,0 +1,11 @@
+{
+ "paper_id": "Nyhan_JournExpPoliSci_2015_DEqr",
+ "target_d": -0.3672,
+ "original_statistic_report": "-5.0652",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "causal-replication.dta"
+ ],
+ "status": "todo"
+}

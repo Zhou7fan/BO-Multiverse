@@ -1,0 +1,11 @@
+{
+ "paper_id": "Ihme_JournExpPoliSci_2018_xYbO",
+ "target_d": 0.4143,
+ "original_statistic_report": "2.4600",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "data_project_207487_2015_06_08 Study 2.sav"
+ ],
+ "status": "todo"
+}

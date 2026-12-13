@@ -1,0 +1,74 @@
+{
+ "paper_id": "Gerber_BritJournPoliSci_2018_3WmY",
+ "reference_d": 0.3013,
+ "target_definition": "审议质量（群体层面理性论证水平 RationalJustification）对移民议题观点变化幅度（change_w3w2_log）的效应，以多层模型系数 z 值换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入并构造变量",
+   "description": "读入 Stata 格式数据，按行计算两期测量值之差的绝对值并构造平方项，同时重命名分组变量与质量评分变量。适用于需要为后续多层模型准备因变量、分组标识与调节变量的数据准备阶段，输出为含新增与重命名变量的数据框。",
+   "input": "SANDERS_Replication.dta（论文目录下相对路径）",
+   "output": "数据框 d，含 change_w3w2、w2pro2、RationalJustification、Group 等变量",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(lme4)\n  library(dplyr)\n})\n\nd <- read_dta(\"SANDERS_Replication.dta\") %>%\n  mutate(change_w3w2 = abs(w3pro - w2pro),\n         w2pro2 = w2pro^2) %>%\n  rename(RationalJustification = DQ_jlev,\n         Group = small_gr)"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "定义控制变量清单",
+   "description": "以字符向量形式集中定义人口学、宗教、政治态度、政党倾向、知识水平与压力方向等控制变量集合，并与核心自变量、分组变量合并为完整建模变量清单。适用于模型公式构建与完整案例筛选前的变量登记，输出为可复用的变量名向量。",
+   "input": "数据框 d（来自 s01）",
+   "output": "字符向量 controls、vars",
+   "code": "controls <- c(\"female\", \"age\", \"education\", \"workingclass\", \"catholic\", \"protestant\",\n              \"religios\", \"leftrigh\", \"leftrigh2\", \"leftparty2\", \"rightparty2\",\n              \"v3q65_2\", \"v3q65_3\", \"v3q65_4\", \"v3q65_5\", \"know_change\",\n              \"pressure_above_w2_pro\", \"pressure_below_w2_pro\")\n\nvars <- c(\"change_w3w2_log\", \"RationalJustification\", \"Group\", controls)"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "完整案例筛选",
+   "description": "按预先定义的变量清单对数据执行完整案例（complete.cases）筛选，剔除任一变量缺失的观测。适用于多层线性模型拟合前的样本限定，输出为无缺失的分析样本数据框。",
+   "input": "数据框 d、字符向量 vars",
+   "output": "完整案例数据框 d_complete",
+   "code": "d_complete <- d %>% filter(complete.cases(.[vars]))"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "构建模型公式",
+   "description": "通过字符串拼接将因变量、核心自变量、控制变量与分组随机截距组合为 as.formula 公式对象，构建含随机截距的多层线性模型设定。适用于估计前的模型设定阶段，输出为可供 lmer 调用的公式对象。",
+   "input": "字符向量 controls",
+   "output": "公式对象 form",
+   "code": "form <- as.formula(paste(\"change_w3w2_log ~ RationalJustification +\",\n                         paste(controls, collapse = \" + \"),\n                         \"+ (1 | Group)\"))"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "拟合多层线性模型",
+   "description": "在完整案例样本上以限制性极大似然（REML）拟合含分组随机截距的多层线性回归模型，并使用 bobyqa 优化器并抑制消息与警告输出。适用于嵌套结构数据的随机截距建模，输出为 lmer 模型对象，可提取系数表与样本量。",
+   "input": "公式 form、数据框 d_complete",
+   "output": "lmer 模型对象 m",
+   "code": "m <- suppressMessages(suppressWarnings(\n  lmer(form, data = d_complete, REML = TRUE,\n       control = lmerControl(optimizer = \"bobyqa\"))\n))"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "换算标准化效应量",
+   "description": "从多层模型系数表中提取核心自变量的检验统计量 t 值与模型样本量，按 d = 2t/√(n−4) 换算为标准化效应量（Cohen's d），并打印统计量与效应量结果。适用于随机截距模型中固定效应的效应量报告，输出为文本形式的统计量与效应量数值。",
+   "input": "lmer 模型对象 m",
+   "output": "打印 RESULT 与 COHENS_D 行；变量 z、n、d_est",
+   "code": "coefs <- summary(m)$coefficients\nz <- coefs[\"RationalJustification\", \"t value\"]\nn <- nobs(m)\nd_est <- 2 * z / sqrt(n - 4)\n\ncat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z, 0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.3016,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

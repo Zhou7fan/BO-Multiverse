@@ -1,0 +1,112 @@
+{
+ "paper_id": "Behrman_JournPoliEco_2015_G55r",
+ "data_files": [
+  "table_7_gr10_yr1.dta"
+ ],
+ "codebook": [
+  {
+   "var": "treatment",
+   "meaning": "分类变量，表示所接受的干预/处理条件，取值为处理组别编码。"
+  },
+  {
+   "var": "clavecct",
+   "meaning": "标识变量，为学校或班级的唯一识别码。"
+  },
+  {
+   "var": "folio_ali",
+   "meaning": "标识变量，为学生个体的唯一编号。"
+  },
+  {
+   "var": "mat_score_gr10",
+   "meaning": "连续变量，表示十年级数学成绩得分，数值越高成绩越好。"
+  },
+  {
+   "var": "ali_stdscore_gr10",
+   "meaning": "连续变量，表示十年级标准化数学成绩得分，数值越高成绩越好。"
+  },
+  {
+   "var": "dum_treat1",
+   "meaning": "二值变量，取 0/1，表示是否属于第 1 处理组。"
+  },
+  {
+   "var": "dum_treat2",
+   "meaning": "二值变量，取 0/1，表示是否属于第 2 处理组。"
+  },
+  {
+   "var": "dum_treat3",
+   "meaning": "二值变量，取 0/1，表示是否属于第 3 处理组。"
+  },
+  {
+   "var": "dum_treat4",
+   "meaning": "二值变量，取 0/1，表示是否属于第 4 处理组。"
+  },
+  {
+   "var": "enlace12_math_score08",
+   "meaning": "连续变量，表示 2008 年 ENLACE 测评的数学成绩得分，数值越高成绩越好。"
+  },
+  {
+   "var": "enlace12_lang_score08",
+   "meaning": "连续变量，表示 2008 年 ENLACE 测评的语言成绩得分，数值越高成绩越好。"
+  },
+  {
+   "var": "dum_region1",
+   "meaning": "二值变量，取 0/1，表示是否属于第 1 地区。"
+  },
+  {
+   "var": "dum_region2",
+   "meaning": "二值变量，取 0/1，表示是否属于第 2 地区。"
+  },
+  {
+   "var": "dum_region3",
+   "meaning": "二值变量，取 0/1，表示是否属于第 3 地区。"
+  },
+  {
+   "var": "dum_region4",
+   "meaning": "二值变量，取 0/1，表示是否属于第 4 地区。"
+  },
+  {
+   "var": "state7",
+   "meaning": "分类变量，表示州编码为 7 的所属州。"
+  },
+  {
+   "var": "state12",
+   "meaning": "分类变量，表示州编码为 12 的所属州。"
+  },
+  {
+   "var": "state11",
+   "meaning": "分类变量，表示州编码为 11 的所属州。"
+  },
+  {
+   "var": "state21",
+   "meaning": "分类变量，表示州编码为 21 的所属州。"
+  },
+  {
+   "var": "state24",
+   "meaning": "分类变量，表示州编码为 24 的所属州。"
+  },
+  {
+   "var": "mean_mat_score_gr10_year1",
+   "meaning": "连续变量，表示第一年十年级数学成绩的均值，数值越高成绩越好。"
+  },
+  {
+   "var": "mean_mat_score_gr11_year1",
+   "meaning": "连续变量，表示第一年十一年级数学成绩的均值，数值越高成绩越好。"
+  },
+  {
+   "var": "cheater",
+   "meaning": "二值变量，取 0/1，表示是否被标记为作弊行为。"
+  },
+  {
+   "var": "copier",
+   "meaning": "二值变量，取 0/1，表示是否被标记为抄袭行为。"
+  },
+  {
+   "var": "student_gender",
+   "meaning": "二值变量，取 0/1，0 表示女性，1 表示男性。"
+  },
+  {
+   "var": "mat_level",
+   "meaning": "分类变量，表示母亲受教育程度等级，按有序水平编码（如1=小学及以下、2=初中、3=高中/中专、4=大专及以上，具体以数据编码为准）。"
+  }
+ ]
+}

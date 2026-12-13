@@ -1,0 +1,55 @@
+{
+ "paper_id": "Nelson_JournConsRes_2009_eg1q",
+ "source": "human",
+ "reference_d": 0.4893,
+ "target_d": 0.4893,
+ "target_definition": "条件组对相对享乐程度的效应，换算为 multi100 口径 cohen's d，符号保留",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "加载表格读取包",
+   "description": "加载用于读取电子表格数据的程序包，为后续导入表格型数据提供读取函数。适用于需要从电子表格文件载入数据的场景，无输入，仅产生程序包加载的副作用。",
+   "input": "无",
+   "output": "无",
+   "code": "library(readxl)"
+  },
+  {
+   "id": "s02",
+   "type": "effect_size_conversion",
+   "name": "t统计量转效应量",
+   "description": "将t统计量与自由度换算为Cohen's d并保留符号。先由 r = √(t²/(t²+df))·sign(t) 得到相关系数，再用 d = 2r/√(1−r²) 换算为标准化均值差。输入为t统计量与自由度，输出带符号的效应量。",
+   "input": "t 值与自由度 df",
+   "output": "cohen's d",
+   "code": "d_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "等方差两样本t检验",
+   "description": "读入表格数据，将分组变量转为因子后，对连续变量做等方差两样本t检验（var.equal=TRUE）。适用于两组独立样本均值比较，输出t统计量、自由度与检验结果对象。",
+   "input": "study 2 data.xlsx",
+   "output": "t 检验结果 t_res",
+   "code": "dat <- read_excel(\"study 2 data.xlsx\")\ndat$condition <- factor(dat$condition, levels = c(\"good\", \"no\"))\nt_res <- t.test(enjoyrelativ ~ condition, data = dat, var.equal = TRUE)"
+  },
+  {
+   "id": "s04",
+   "type": "reporting",
+   "name": "换算并输出效应量",
+   "description": "从两样本t检验结果中提取t统计量、自由度与完整观测数，按 d = 2r/√(1−r²)（其中 r = √(t²/(t²+df))·sign(t)）换算Cohen's d，并以固定格式打印统计量与效应量。适用于检验完成后的结果汇总输出。",
+   "input": "t 检验结果 t_res",
+   "output": "COHENS_D 一行",
+   "code": "t_stat <- unname(t_res$statistic)\ndf <- unname(t_res$parameter)\nn <- sum(complete.cases(dat$enjoyrelativ, dat$condition))\n\nd_est <- d_t(t_stat, df)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', t_stat, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04"
+ ],
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

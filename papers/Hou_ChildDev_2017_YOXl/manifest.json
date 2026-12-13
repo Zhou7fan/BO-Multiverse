@@ -1,0 +1,15 @@
+{
+ "paper_id": "Hou_ChildDev_2017_YOXl",
+ "target_d": 0.1993,
+ "original_statistic_report": "2.0890",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Hou 2017 CD.sav",
+  "Hou2017.csv",
+  "model1_r.EST_BS.RData",
+  "model2.EST_BS.RData",
+  "reproduced.dat"
+ ],
+ "status": "todo"
+}

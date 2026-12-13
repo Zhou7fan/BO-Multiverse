@@ -1,0 +1,16 @@
+{
+ "paper_id": "Brough_JournConsRes_2016_9ey",
+ "target_d": 0.9624,
+ "original_statistic_report": "43.9976",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Broughreplication Task 1.sav",
+  "Broughreplication Task 2.sav",
+  "DataBrough.xlsx",
+  "Study 2 Data September 2015 (original dataset).csv",
+  "Study 2 Data September 2015.csv",
+  "Study 2 Data_transformed.csv"
+ ],
+ "status": "todo"
+}

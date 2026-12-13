@@ -1,0 +1,204 @@
+{
+ "paper_id": "Grose_AmJourPoliSci_2015_E0Q3",
+ "data_files": [
+  "study1replication071414final.tab"
+ ],
+ "codebook": [
+  {
+   "var": "state",
+   "meaning": "分类变量，表示参议员所属州的名称或代码。"
+  },
+  {
+   "var": "senator",
+   "meaning": "标识变量，表示参议员姓名或唯一标识。"
+  },
+  {
+   "var": "party",
+   "meaning": "分类变量，表示参议员所属政党（如民主党、共和党）。"
+  },
+  {
+   "var": "years",
+   "meaning": "连续变量，表示参议员在参议院任职的年数。"
+  },
+  {
+   "var": "firstterm",
+   "meaning": "二值变量，表示该参议员是否为第一任期（0/1）。"
+  },
+  {
+   "var": "kerry04",
+   "meaning": "连续变量，表示该州2004年总统选举中Kerry的得票率或相关得票份额。"
+  },
+  {
+   "var": "medianincome",
+   "meaning": "连续变量，表示该州家庭收入中位数。"
+  },
+  {
+   "var": "college",
+   "meaning": "连续变量，表示该州受过大学教育人口的比例。"
+  },
+  {
+   "var": "foreignborn",
+   "meaning": "连续变量，表示该州外国出生人口的比例。"
+  },
+  {
+   "var": "respond_anti",
+   "meaning": "计数变量，表示针对反方立场（anti）的回应数量。"
+  },
+  {
+   "var": "companti_anti",
+   "meaning": "计数变量，表示反方立场（anti）中竞争性（competing）回应的数量。"
+  },
+  {
+   "var": "comppro_anti",
+   "meaning": "计数变量，表示反方立场（anti）中支持对方（pro）的竞争性回应数量。"
+  },
+  {
+   "var": "respond_pro",
+   "meaning": "计数变量，表示针对正方立场（pro）的回应数量。"
+  },
+  {
+   "var": "companti_pro",
+   "meaning": "计数变量，表示正方立场（pro）中反方（anti）的竞争性回应数量。"
+  },
+  {
+   "var": "comppro_pro",
+   "meaning": "计数变量，表示正方立场（pro）中竞争性（competing）回应的数量。"
+  },
+  {
+   "var": "respond_agree",
+   "meaning": "计数变量，表示对同意（agree）立场的回应数量。"
+  },
+  {
+   "var": "respond_disagree",
+   "meaning": "计数变量，表示对不同意（disagree）立场的回应数量。"
+  },
+  {
+   "var": "cloture2_agree",
+   "meaning": "二值或计数变量，表示与同意（agree）立场相关的第二次 cloture 投票结果或票数。"
+  },
+  {
+   "var": "cloture2_disagree",
+   "meaning": "二值或计数变量，表示与不同意（disagree）立场相关的第二次 cloture 投票结果或票数。"
+  },
+  {
+   "var": "pro_balance",
+   "meaning": "连续变量，表示正方（pro）立场回应的平衡度指标。"
+  },
+  {
+   "var": "anti_balance",
+   "meaning": "连续变量，表示反方（anti）立场回应的平衡度指标。"
+  },
+  {
+   "var": "cloture2006",
+   "meaning": "二值或计数变量，表示2006年 cloture 投票的结果或票数。"
+  },
+  {
+   "var": "cloture2006_agree",
+   "meaning": "二值或计数变量，表示2006年 cloture 投票中同意（agree）立场的票数或结果。"
+  },
+  {
+   "var": "cloture2006_disagree",
+   "meaning": "二值或计数变量，表示2006年 cloture 投票中不同意（disagree）立场的票数或结果。"
+  },
+  {
+   "var": "mention_cloturevote_agreeoc",
+   "meaning": "计数变量，表示提及 cloture 投票且与同意（agree）立场相关的次数。"
+  },
+  {
+   "var": "mention_cloturevote_disagreeoc",
+   "meaning": "分类变量，表示是否提及终结辩论投票（cloture vote）中的反对意见；编码为 0/1，1 表示提及。"
+  },
+  {
+   "var": "nextelection",
+   "meaning": "计数变量，表示下一次选举的编号或序号；取值为整数。"
+  },
+  {
+   "var": "electioncycle",
+   "meaning": "分类变量，表示选举周期；取值为周期编号。"
+  },
+  {
+   "var": "retired_left",
+   "meaning": "二值变量，表示是否因退休而离任；编码为 0/1，1 表示因退休离任。"
+  },
+  {
+   "var": "population",
+   "meaning": "连续变量，表示人口数量；取值为非负实数。"
+  },
+  {
+   "var": "cloture2_agree_noresponse0",
+   "meaning": "二值变量，表示在终结辩论投票中是否同意且无回应；编码为 0/1，1 表示同意且无回应。"
+  },
+  {
+   "var": "cloture2_disagree_noresponse0",
+   "meaning": "二值变量，表示在终结辩论投票中是否反对且无回应；编码为 0/1，1 表示反对且无回应。"
+  },
+  {
+   "var": "noresponsetoboth",
+   "meaning": "二值变量，表示是否对两项均无回应；编码为 0/1，1 表示两项均无回应。"
+  },
+  {
+   "var": "zresp_two",
+   "meaning": "连续变量，表示标准化后的回应得分（two 版本）；取值为标准化实数。"
+  },
+  {
+   "var": "zresp_pro",
+   "meaning": "连续变量，表示标准化后的支持方回应得分；取值为标准化实数。"
+  },
+  {
+   "var": "zresp_anti",
+   "meaning": "连续变量，表示标准化后的反对方回应得分；取值为标准化实数。"
+  },
+  {
+   "var": "zresp_one",
+   "meaning": "连续变量，表示标准化后的回应得分（one 版本）；取值为标准化实数。"
+  },
+  {
+   "var": "zresp_zero",
+   "meaning": "连续变量，表示标准化后的回应得分（zero 版本）；取值为标准化实数。"
+  },
+  {
+   "var": "number_responded",
+   "meaning": "计数变量，表示作出回应的数量；取值为非负整数。"
+  },
+  {
+   "var": "cycle_08",
+   "meaning": "二值变量，表示是否属于 2008 年选举周期；编码为 0/1，1 表示属于该周期。"
+  },
+  {
+   "var": "cycle_10",
+   "meaning": "二值变量，表示是否属于 2010 年选举周期；编码为 0/1，1 表示属于该周期。"
+  },
+  {
+   "var": "cycle_12",
+   "meaning": "二值变量，表示是否属于 2012 年选举周期；编码为 0/1，1 表示属于该周期。"
+  },
+  {
+   "var": "medianincome_x",
+   "meaning": "连续变量，表示收入中位数；取值为非负实数。"
+  },
+  {
+   "var": "population_x",
+   "meaning": "连续变量，表示人口数量（另一版本）；取值为非负实数。"
+  },
+  {
+   "var": "retired_left2",
+   "meaning": "二值变量，表示是否因退休而离任（另一版本）；编码为 0/1，1 表示因退休离任。"
+  },
+  {
+   "var": "companti_pro_noresponse0",
+   "meaning": "二值变量，表示反对方比较中支持方且无回应；编码为 0/1，1 表示该情形。"
+  },
+  {
+   "var": "companti_anti_noresponse0",
+   "meaning": "二值变量，表示反对方比较中反对方且无回应；编码为 0/1，1 表示该情形。"
+  },
+  {
+   "var": "comppro_pro_noresponse0",
+   "meaning": "二值变量，表示支持方比较中支持方且无回应；编码为 0/1，1 表示该情形。"
+  },
+  {
+   "var": "comppro_anti_noresponse0",
+   "meaning": "二值变量，表示支持方比较中反对方且无回应；编码为 0/1，1 表示该情形。"
+  }
+ ]
+}

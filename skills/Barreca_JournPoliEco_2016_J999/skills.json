@@ -1,0 +1,124 @@
+{
+ "paper_id": "Barreca_JournPoliEco_2016_J999",
+ "reference_d": -1.1339,
+ "target_definition": "1960-2004 年间，滞后一期的 >90F 天数与住宅空调普及率交互项（L1i2_b10_10）对月度死亡率的效应，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s01",
+   "type": "data_loading",
+   "name": "载入依赖包与原始面板数据",
+   "description": "加载 haven（读取 Stata .dta）与 fixest（高维固定效应估计）两个包，并读入论文主面板 DATA_1900_2004.dta。适用于复现分析的起点；输入为工作目录下的 DATA_1900_2004.dta，输出为包含 year、month、stfips、sh_0000、sh_4564、sh_6599、lri、b10_*、i2_ac、devp25、devp75、lndrate、totalpop 等变量的数据框 d。",
+   "input": "DATA_1900_2004.dta（论文目录内相对路径）",
+   "output": "数据框 d（全样本原始面板）",
+   "code": "suppressMessages(library(haven))\nsuppressMessages(library(fixest))\n\nd <- read_dta(\"DATA_1900_2004.dta\")"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s02",
+   "type": "sample_restriction",
+   "name": "限定 1960-2004 年样本并构造年月/州月标识",
+   "description": "把样本限制在 1960-2004 年（论文 Table 6 的估计期），并构造 yearmo = year*1000+month 与 statemo = stfips*1000+month 两个整数时间标识，供后续固定效应与交互使用。适用于需要复现 1960-2004 空调扩散时期回归时；输入为全样本 d，输出为筛选后并新增 yearmo、statemo 两列的 d。",
+   "input": "数据框 d（全样本）",
+   "output": "数据框 d（1960-2004 子样本，新增 yearmo、statemo）",
+   "code": "d <- d[d$year >= 1960 & d$year <= 2004, ]\nd$yearmo <- d$year * 1000 + d$month\nd$statemo <- d$stfips * 1000 + d$month"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s03",
+   "type": "variable_construction",
+   "name": "构造月份交互的份额与低呼吸疾病率变量",
+   "description": "对 2-12 月逐月生成月份虚拟变量 mf，并与 sh_0000、sh_4564、sh_6599、lri 相乘，生成 sh_0000_m2..m12、sh_4564_m2..m12、sh_6599_m2..m12、lri_m2..m12 共 44 个变量，作为回归中随月份变化的控制变量（1 月为基准）。适用于需要控制季节内人口年龄结构与低呼吸疾病率差异时；输入为含 sh_0000、sh_4564、sh_6599、lri、month 的 d，输出为新增这些月份交互列的 d。",
+   "input": "数据框 d（含 month、sh_0000、sh_4564、sh_6599、lri）",
+   "output": "数据框 d（新增 sh_0000_m2..m12、sh_4564_m2..m12、sh_6599_m2..m12、lri_m2..m12）",
+   "code": "for (i in 2:12) {\n  mf <- as.numeric(d$month == i)\n  d[[paste0(\"sh_0000_m\", i)]] <- d$sh_0000 * mf\n  d[[paste0(\"sh_4564_m\", i)]] <- d$sh_4564 * mf\n  d[[paste0(\"sh_6599_m\", i)]] <- d$sh_6599 * mf\n  d[[paste0(\"lri_m\", i)]] <- d$lri * mf\n}"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s04",
+   "type": "variable_construction",
+   "name": "按州-年-月排序并合并高温天数分箱",
+   "description": "先按 stfips、year、month 排序，保证滞后算子按时间顺序作用；再把 b10_1、b10_2、b10_3 合并进 b10_4，得到 >90F 天数分箱变量 b10_4（b10_9、b10_10 保持不变）。适用于构造温度-死亡率回归的滞后项之前；输入为 d，输出为排序后且 b10_4 已合并的 d。",
+   "input": "数据框 d（含 stfips、year、month、b10_1..b10_4）",
+   "output": "数据框 d（按州-年-月排序，b10_4 为合并后的 >90F 天数）",
+   "code": "d <- d[order(d$stfips, d$year, d$month), ]\nd$b10_4 <- d$b10_4 + d$b10_3 + d$b10_2 + d$b10_1"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s05",
+   "type": "variable_construction",
+   "name": "定义州内滞后算子并构造温度变量的一阶差分与滞后",
+   "description": "定义 lag1(x, g)：在组 g（此处为 stfips）内取一阶滞后，组内首期置 NA。用它对 b10_4、b10_9、b10_10 生成 L1_ 滞后项，并构造 D1_ = 当期 - 滞后 的一阶差分项。适用于需要以州内滞后/差分形式进入温度-死亡率回归时；输入为排序后的 d，输出为新增 L1_b10_4/9/10 与 D1_b10_4/9/10 的 d。",
+   "input": "数据框 d（已按 stfips、year、month 排序，含 b10_4、b10_9、b10_10）",
+   "output": "数据框 d（新增 L1_b10_4、L1_b10_9、L1_b10_10、D1_b10_4、D1_b10_9、D1_b10_10）",
+   "code": "lag1 <- function(x, g) {\n  out <- c(NA, x[-length(x)])\n  out[!duplicated(g)] <- NA\n  out\n}\nd$L1_b10_4 <- lag1(d$b10_4, d$stfips)\nd$L1_b10_9 <- lag1(d$b10_9, d$stfips)\nd$L1_b10_10 <- lag1(d$b10_10, d$stfips)\nd$D1_b10_4 <- d$b10_4 - d$L1_b10_4\nd$D1_b10_9 <- d$b10_9 - d$L1_b10_9\nd$D1_b10_10 <- d$b10_10 - d$L1_b10_10"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s06",
+   "type": "variable_construction",
+   "name": "构造空调普及率与高温天数的交互项及其滞后/差分",
+   "description": "用 i2_ac（住宅空调普及率）分别乘 b10_4、b10_9、b10_10 得到交互项 i2_b10_4/9/10，再用州内 lag1 生成 L1i2_ 滞后项并构造 D1i2_ 一阶差分项。这是论文核心识别变量（>90F 天数 × 空调份额）的构造步骤；输入为含 i2_ac、b10_* 的 d，输出为新增 i2_b10_*、L1i2_b10_*、D1i2_b10_* 的 d。",
+   "input": "数据框 d（含 i2_ac、b10_4、b10_9、b10_10）",
+   "output": "数据框 d（新增 i2_b10_4/9/10、L1i2_b10_4/9/10、D1i2_b10_4/9/10）",
+   "code": "d$i2_b10_4 <- d$i2_ac * d$b10_4\nd$i2_b10_9 <- d$i2_ac * d$b10_9\nd$i2_b10_10 <- d$i2_ac * d$b10_10\nd$L1i2_b10_4 <- lag1(d$i2_b10_4, d$stfips)\nd$L1i2_b10_9 <- lag1(d$i2_b10_9, d$stfips)\nd$L1i2_b10_10 <- lag1(d$i2_b10_10, d$stfips)\nd$D1i2_b10_4 <- d$i2_b10_4 - d$L1i2_b10_4\nd$D1i2_b10_9 <- d$i2_b10_9 - d$L1i2_b10_9\nd$D1i2_b10_10 <- d$i2_b10_10 - d$L1i2_b10_10"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s07",
+   "type": "variable_construction",
+   "name": "构造年份平方与年月/州月固定效应因子",
+   "description": "生成 year2 = year^2，并把 yearmo、statemo 转为因子 yearmo_f、statemo_f，用于回归中的固定效应与州特定时间趋势。适用于估计前的设计矩阵准备；输入为含 year、yearmo、statemo 的 d，输出为新增 year2、yearmo_f、statemo_f 的 d。",
+   "input": "数据框 d（含 year、yearmo、statemo）",
+   "output": "数据框 d（新增 year2、yearmo_f、statemo_f）",
+   "code": "d$year2 <- d$year * d$year\nd$yearmo_f <- factor(d$yearmo)\nd$statemo_f <- factor(d$statemo)"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s08",
+   "type": "estimator",
+   "name": "设定回归公式并估计加权高维固定效应模型",
+   "description": "组装 Table 6 的回归：因变量 lndrate；解释变量为温度差分/滞后项、空调交互差分/滞后项、devp25、devp75、sh_0000、sh_4564、sh_6599、lri、i2_ac 以及 44 个月份交互控制；固定效应为 yearmo_f 与 statemo_f，并加入 statemo_f×year 与 statemo_f×year2 的州特定线性/二次时间趋势；以 totalpop 加权、按 stfips 聚类标准误，用 feols 估计。适用于复现论文核心回归（方程 2 的 Table 6 版本）；输入为构造完毕的 d，输出为 fixest 模型对象 m。",
+   "input": "数据框 d（含 lndrate、全部回归变量与因子）",
+   "output": "fixest 模型对象 m",
+   "code": "mfe <- c(paste0(\"sh_0000_m\", 2:12), paste0(\"sh_4564_m\", 2:12),\n         paste0(\"sh_6599_m\", 2:12), paste0(\"lri_m\", 2:12))\nrhs <- c(\"D1_b10_4\", \"D1_b10_9\", \"D1_b10_10\", \"L1_b10_4\", \"L1_b10_9\", \"L1_b10_10\",\n         \"D1i2_b10_4\", \"D1i2_b10_9\", \"D1i2_b10_10\", \"L1i2_b10_4\", \"L1i2_b10_9\", \"L1i2_b10_10\",\n         \"devp25\", \"devp75\", \"sh_0000\", \"sh_4564\", \"sh_6599\", \"lri\", \"i2_ac\", mfe)\nf <- as.formula(paste(\"lndrate ~\", paste(rhs, collapse = \" + \"),\n                      \"+ i(statemo_f, year) + i(statemo_f, year2)\",\n                      \"| yearmo_f + statemo_f\"))\n\nm <- feols(f, data = d, weights = ~totalpop, cluster = ~stfips)"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s09",
+   "type": "se_adjustment",
+   "name": "提取核心系数、聚类数与自由度",
+   "description": "从 feols 摘要的系数表中提取核心变量 L1i2_b10_10 的估计值、聚类稳健标准误与 t 值，并取样本量 nobs 与聚类数 G（唯一 stfips 数），按 G-1 计算 t 分布自由度 df_use。适用于把聚类稳健 t 统计量转换为效应量之前；输入为模型对象 m 与数据 d，输出为 bval、seval、tval、n、G、df_use。",
+   "input": "fixest 模型对象 m、数据框 d",
+   "output": "bval、seval、tval、n、G、df_use",
+   "code": "ct <- summary(m)$coeftable\ntval <- ct[\"L1i2_b10_10\", \"t value\"]\nbval <- ct[\"L1i2_b10_10\", \"Estimate\"]\nseval <- ct[\"L1i2_b10_10\", \"Std. Error\"]\nn <- summary(m)$nobs\nG <- length(unique(d$stfips))\ndf_use <- G - 1"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s10",
+   "type": "effect_size_conversion",
+   "name": "由 t 统计量换算 cohen's d",
+   "description": "用 r = sqrt(t^2/(t^2+df_use)) 把聚类稳健 t 统计量转为偏相关 r，再按 d = sign(t)*2r/sqrt(1-r^2) 换算为 cohen's d，符号保留。适用于已得到核心系数 t 值与自由度、需要 multi100 口径效应量时；输入为 tval、df_use，输出为 d_est。",
+   "input": "tval、df_use",
+   "output": "d_est（cohen's d）",
+   "code": "r <- sqrt(tval^2 / (tval^2 + df_use))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Barreca_JournPoliEco_2016_J999_s11",
+   "type": "reporting",
+   "name": "打印核心系数、COHENS_D 与统计信息",
+   "description": "输出核心变量 L1i2_b10_10 的系数、标准误、t 值、样本量与聚类数，并打印 COHENS_D（四位小数）与 STAT_INFO（t、df、n）供 multi100 汇总解析。适用于分析流程末尾的结果汇报；输入为 bval、seval、tval、n、G、df_use、d_est，输出为控制台文本。",
+   "input": "bval、seval、tval、n、G、df_use、d_est",
+   "output": "控制台打印的系数摘要、COHENS_D 与 STAT_INFO 行",
+   "code": "cat(sprintf(\"L1i2_b10_10: b=%.4f se=%.4f t=%.4f n=%d G=%d\\n\", bval, seval, tval, n, G))\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO t %.6f df=%.1f n=%d\\n', tval, df_use, n))"
+  }
+ ],
+ "pipeline_order": [
+  "Barreca_JournPoliEco_2016_J999_s01",
+  "Barreca_JournPoliEco_2016_J999_s02",
+  "Barreca_JournPoliEco_2016_J999_s03",
+  "Barreca_JournPoliEco_2016_J999_s04",
+  "Barreca_JournPoliEco_2016_J999_s05",
+  "Barreca_JournPoliEco_2016_J999_s06",
+  "Barreca_JournPoliEco_2016_J999_s07",
+  "Barreca_JournPoliEco_2016_J999_s08",
+  "Barreca_JournPoliEco_2016_J999_s09",
+  "Barreca_JournPoliEco_2016_J999_s10",
+  "Barreca_JournPoliEco_2016_J999_s11"
+ ],
+ "target_d": -1.1287,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "paper_id": "Thames_CompPolitStu_2010_l22v",
+ "target_d": 0.3133,
+ "original_statistic_report": "2.3607",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Women in Leg CPS Replication Data 1 19 2009_1.dta",
+  "Women in Leg CPS Replication Data 1 19 2009_1.tab"
+ ],
+ "status": "todo"
+}

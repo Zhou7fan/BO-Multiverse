@@ -1,0 +1,104 @@
+{
+ "paper_id": "Thames_CompPolitStu_2010_l22v",
+ "reference_d": 0.3085,
+ "target_definition": "政党中心化选票规则（avg_ballot_0）对女性在立法机构中占比（npctwomenlegsal）的效应，在 Polity2>=6 的国家-选举样本上以面板校正标准误估计，并将 z 统计量换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入Stata数据",
+   "description": "用 haven 包读取 Stata 格式（.dta）文件并转为数据框，保留全部原始变量与类型标签。适用于将外部 Stata 数据集载入 R 环境作为后续分析输入，输出为完整数据框。",
+   "input": "工作目录下的 Women in Leg CPS Replication Data 1 19 2009_1.dta",
+   "output": "数据框 d（原始变量全集）",
+   "code": "suppressMessages(library(haven))\n\nd <- read_dta(\"Women in Leg CPS Replication Data 1 19 2009_1.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "子样本筛选",
+   "description": "按关键变量非缺失与政体评分阈值条件对数据框做行子集筛选，保留满足条件的观测。适用于在回归分析前限定分析总体，输入为数据框，输出为筛选后的数据框。",
+   "input": "数据框 d",
+   "output": "满足非缺失与 polity2>=6 条件的 d 子集",
+   "code": "d <- d[!is.na(d$electionrank) & !is.na(d$polity2) & d$polity2 >= 6 & !is.na(d$npctwomenlegsal), ]"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "完整案例筛选排序",
+   "description": "对指定分析变量集合执行完整案例（complete.cases）筛选，剔除任一变量缺失的观测，并按分组标识与期次变量排序。适用于面板或分组数据的分析前预处理，输出为无缺失且有序的数据框。",
+   "input": "筛选后的数据框 d",
+   "output": "完整案例、按 country 与 electionrank 排序的 d",
+   "code": "vars <- c(\"npctwomenlegsal\", \"avg_ballot_0\", \"logm_dist\", \"yrssuffrage\", \"lnsgdppcuscon\", \"fempctlabor\",\n          \"country\", \"electionrank\")\nd <- d[complete.cases(d[, vars]), ]\nd <- d[order(d$country, d$electionrank), ]"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "构造矩阵与标识",
+   "description": "将因变量列转为矩阵，构造含截距列的数值设计矩阵，并提取分组唯一标识、样本量与列名。适用于为底层矩阵运算（如 lm.fit）准备输入，输出为因变量矩阵、设计矩阵及分组向量。",
+   "input": "有序完整案例数据框 d",
+   "output": "矩阵 y、矩阵 X、向量 ids、标量 n",
+   "code": "y <- as.matrix(d[, \"npctwomenlegsal\", drop = FALSE])\nX <- as.matrix(cbind(\"(Intercept)\" = 1,\n                     d[, c(\"avg_ballot_0\", \"logm_dist\", \"yrssuffrage\", \"lnsgdppcuscon\", \"fempctlabor\")]))\nids <- unique(d$country)\nn <- nrow(d)"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "OLS残差与AR系数",
+   "description": "用普通最小二乘（lm.fit）拟合后取残差，按组估计一阶自回归系数（残差滞后一期内积除以残差平方和），并将系数截断至 (−0.999, 0.999) 稳定区间。适用于面板数据自相关结构估计，输出为逐观测的 AR(1) 系数向量。",
+   "input": "y、X、ids、n、d$country",
+   "output": "残差向量 e、逐观测自回归系数 rho",
+   "code": "m0 <- lm.fit(X, y)\ne <- m0$residuals\nrho <- rep(0, n)\nfor (i in ids) {\n  idx <- which(d$country == i)\n  Ti <- length(idx)\n  if (Ti < 2) { rho[idx] <- 0; next }\n  num <- sum(e[idx[-1]] * e[idx[-Ti]])\n  den <- sum(e[idx]^2)\n  rho_i <- if (den != 0) num / den else 0\n  rho_i <- max(-0.999, min(0.999, rho_i))\n  rho[idx] <- rho_i\n}"
+  },
+  {
+   "id": "s06",
+   "type": "variable_construction",
+   "name": "准差分变换",
+   "description": "按组对因变量与设计矩阵做 Prais-Winsten 型准差分变换：首期乘以 √(1−ρ²) 缩放，后续期减去自回归系数乘以前一期取值。适用于校正组内一阶自相关，输入为原始矩阵与分组 AR 系数，输出为变换后矩阵。",
+   "input": "y、X、ids、rho",
+   "output": "准差分后的 ys、Xs",
+   "code": "ys <- numeric(n)\nXs <- matrix(0, n, ncol(X))\nfor (i in ids) {\n  idx <- which(d$country == i)\n  Ti <- length(idx)\n  f1 <- sqrt(1 - rho[idx[1]]^2)\n  ys[idx[1]] <- f1 * y[idx[1]]\n  Xs[idx[1], ] <- f1 * X[idx[1], ]\n  if (Ti >= 2) {\n    for (j in 2:Ti) {\n      ys[idx[j]] <- y[idx[j]] - rho[idx[j]] * y[idx[j - 1]]\n      Xs[idx[j], ] <- X[idx[j], ] - rho[idx[j]] * X[idx[j - 1], ]\n    }\n  }\n}"
+  },
+  {
+   "id": "s07",
+   "type": "estimator",
+   "name": "准差分后线性回归",
+   "description": "对经准差分变换后的因变量与设计矩阵执行普通最小二乘（lm.fit），得到系数与残差并按原列名命名。适用于自相关校正后的组内回归估计，输出为系数向量与残差向量。",
+   "input": "Xs、ys、X",
+   "output": "系数向量 b、残差 e_star",
+   "code": "m1 <- lm.fit(Xs, ys)\nb <- m1$coefficients\ne_star <- m1$residuals\nnames(b) <- colnames(X)"
+  },
+  {
+   "id": "s08",
+   "type": "se_adjustment",
+   "name": "面板校正标准误",
+   "description": "基于变换后设计矩阵与残差，按组及共同期次累加同期残差协方差构造夹心型方差矩阵 (X'X)⁻¹X'ΩX(X'X)⁻¹，取对角平方根得标准误。适用于面板数据中组间同期相关与组内自相关的稳健推断，输出为带列名的标准误向量。",
+   "input": "Xs、e_star、d$electionrank、d$country",
+   "output": "面板校正标准误向量 se",
+   "code": "tvals <- d$electionrank\nk <- ncol(X)\nXtXinv <- solve(crossprod(Xs))\nXtOX <- matrix(0, k, k)\nidx_list <- split(seq_len(n), d$country)\nfor (a in seq_along(idx_list)) {\n  ia <- idx_list[[a]]; ta <- tvals[ia]\n  for (bb in seq_along(idx_list)) {\n    ib <- idx_list[[bb]]; tb <- tvals[ib]\n    common <- intersect(ta, tb)\n    if (length(common) == 0) next\n    ea <- e_star[ia][match(common, ta)]\n    eb <- e_star[ib][match(common, tb)]\n    sig <- sum(ea * eb) / length(common)\n    for (ct in common) {\n      xa <- Xs[ia[match(ct, ta)], , drop = FALSE]\n      xb <- Xs[ib[match(ct, tb)], , drop = FALSE]\n      XtOX <- XtOX + sig * crossprod(xa, xb)\n    }\n  }\n}\nV <- XtXinv %*% XtOX %*% XtXinv\nse <- sqrt(diag(V))\nnames(se) <- colnames(X)"
+  },
+  {
+   "id": "s09",
+   "type": "effect_size_conversion+reporting",
+   "name": "系数换算效应量",
+   "description": "提取指定系数的估计值与标准误计算 z 统计量，经 r = tanh(|z|·√(1/(n−3)))·sign(z) 与 d = 2r/√(1−r²) 换算为 Cohen's d，并输出含统计量与效应量的结果行。适用于回归系数的标准化效应量报告，输入为系数、标准误与样本量。",
+   "input": "系数 b、标准误 se、样本量 n",
+   "output": "z 统计量、Cohen's d（d_est）及 RESULT/COHENS_D 打印输出",
+   "code": "b_ballot <- b[\"avg_ballot_0\"]\nse_ballot <- se[\"avg_ballot_0\"]\nz <- b_ballot / se_ballot\n\nr_val <- tanh(abs(z) * sqrt(1 / (n - 3))) * sign(z)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)\n\ncat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z, 0.0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09"
+ ],
+ "target_d": 0.3133,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "paper_id": "Fuhrmann_JournConflictRes_2010_8Wy0",
+ "data_files": [
+  "targeting.dta"
+ ],
+ "codebook": [
+  {
+   "var": "ccode1",
+   "meaning": "国家代码（COW 体系）标识变量，取值 1–999 的整数，表示二元组中的第一个国家。"
+  },
+  {
+   "var": "ccode2",
+   "meaning": "国家代码（COW 体系）标识变量，取值 1–999 的整数，表示二元组中的第二个国家。"
+  },
+  {
+   "var": "year",
+   "meaning": "年份，连续变量，表示观测所属的日历年。"
+  },
+  {
+   "var": "consider",
+   "meaning": "二元变量，取值 0/1，表示该国家二元组当年是否被纳入考虑（风险集）。"
+  },
+  {
+   "var": "consider1",
+   "meaning": "二元变量，取值 0/1，表示该国家二元组在滞后一期是否被纳入考虑（风险集）。"
+  },
+  {
+   "var": "attack",
+   "meaning": "二元变量，取值 0/1，表示该国家二元组当年是否发生攻击行为。"
+  },
+  {
+   "var": "attack1",
+   "meaning": "二元变量，取值 0/1，表示该国家二元组在滞后一期是否发生攻击行为。"
+  },
+  {
+   "var": "hostileMID",
+   "meaning": "二元变量，取值 0/1，表示该国家二元组当年是否发生敌对性军事化国际争端（MID）。"
+  },
+  {
+   "var": "polity2",
+   "meaning": "连续变量，Polity 项目修订后的政体民主—专制得分，取值范围约 -10 至 +10，分数越高越民主。"
+  },
+  {
+   "var": "polity2DUM",
+   "meaning": "二元变量，取值 0/1，表示 polity2 得分是否达到民主阈值（通常为 +6 及以上）。"
+  },
+  {
+   "var": "pol2corr",
+   "meaning": "连续变量，表示对 polity2 进行修正/插补后的政体得分，取值范围约 -10 至 +10。"
+  },
+  {
+   "var": "s_un_reg",
+   "meaning": "连续变量，表示国家在联合国大会中的理想点/投票位置得分（空间模型估计值）。"
+  },
+  {
+   "var": "s_un_regDUM",
+   "meaning": "二元变量，取值 0/1，表示 s_un_reg 是否超过某一阈值（如与某参照位置的接近程度）。"
+  },
+  {
+   "var": "cap_2",
+   "meaning": "连续变量，表示第二个国家（ccode2）的国家能力指数（COW CINC 得分），取值 0–1。"
+  },
+  {
+   "var": "pwrratio",
+   "meaning": "连续变量，表示二元组内两国国家能力之比（力量对比），取值大于 0。"
+  },
+  {
+   "var": "postArt56",
+   "meaning": "二元变量，取值 0/1，表示观测是否处于《联合国宪章》第 56 条相关时期之后。"
+  },
+  {
+   "var": "postCW",
+   "meaning": "二元变量，取值 0/1，表示观测是否处于冷战结束之后。"
+  },
+  {
+   "var": "prgmyrs",
+   "meaning": "计数变量，表示该国家二元组自上次争端/冲突以来经过的和平年数。"
+  },
+  {
+   "var": "NCAnosafetodate",
+   "meaning": "计数变量，表示截至当年未发生安全相关事件（无争端）的累计年数。"
+  },
+  {
+   "var": "cap_1",
+   "meaning": "连续变量，表示第一个国家（ccode1）的国家能力指数（COW CINC 得分），取值 0–1。"
+  },
+  {
+   "var": "contig",
+   "meaning": "二元变量，取值 0/1，表示两国是否地理相邻（接壤）。"
+  },
+  {
+   "var": "polrel",
+   "meaning": "分类变量，表示两国之间的政治关系类型/敌对—友好程度编码。"
+  },
+  {
+   "var": "pol2corrXhostileMID",
+   "meaning": "连续变量，表示 pol2corr 与 hostileMID 的交互项乘积。"
+  },
+  {
+   "var": "polity1",
+   "meaning": "连续变量，Polity 项目政体民主—专制得分（原始版），取值范围约 -10 至 +10，分数越高越民主。"
+  },
+  {
+   "var": "dyadid",
+   "meaning": "标识变量，表示国家二元组的唯一编号。"
+  },
+  {
+   "var": "noconsideryrs",
+   "meaning": "连续变量，表示未考虑（某事）的年数，取值范围为年数（非负）。"
+  },
+  {
+   "var": "_spline1",
+   "meaning": "连续变量，表示 noconsideryrs 的第一个样条基函数取值。"
+  },
+  {
+   "var": "_spline2",
+   "meaning": "连续变量，表示 noconsideryrs 的第二个样条基函数取值。"
+  },
+  {
+   "var": "_spline3",
+   "meaning": "连续变量，表示 noconsideryrs 的第三个样条基函数取值。"
+  },
+  {
+   "var": "noattackyrs",
+   "meaning": "连续变量，表示未发生（攻击）的年数，取值范围为年数（非负）。"
+  },
+  {
+   "var": "_spline1a",
+   "meaning": "连续变量，表示 noattackyrs 的第一个样条基函数取值。"
+  },
+  {
+   "var": "_spline2a",
+   "meaning": "连续变量，表示 noattackyrs 的第二个样条基函数取值。"
+  },
+  {
+   "var": "_spline3a",
+   "meaning": "连续变量，表示 noattackyrs 的第三个样条基函数取值。"
+  }
+ ]
+}

@@ -1,0 +1,536 @@
+{
+ "paper_id": "Brancati_JournConflictRes_2013_V0PA",
+ "data_files": [
+  "BS09_DATA_main.dta"
+ ],
+ "codebook": [
+  {
+   "var": "cwid",
+   "meaning": "标识：国家-年份观测的唯一编号，取值由数据编制规则确定。"
+  },
+  {
+   "var": "countryname",
+   "meaning": "分类：国家或政治实体的名称，为文本标签。"
+  },
+  {
+   "var": "conflict",
+   "meaning": "分类：该国家-年份所属冲突事件的名称或标识，为文本标签。"
+  },
+  {
+   "var": "yrbeg",
+   "meaning": "计数：冲突起始年份，四位年份数值。"
+  },
+  {
+   "var": "most",
+   "meaning": "计数：冲突起始月份，取值 1-12。"
+  },
+  {
+   "var": "yrend",
+   "meaning": "计数：冲突结束年份，四位年份数值。"
+  },
+  {
+   "var": "moend",
+   "meaning": "计数：冲突结束月份，取值 1-12。"
+  },
+  {
+   "var": "datasets",
+   "meaning": "分类：该观测所依据的数据集来源名称，为文本标签。"
+  },
+  {
+   "var": "cwsource",
+   "meaning": "分类：冲突-国家观测的来源文献或数据出处，为文本标签。"
+  },
+  {
+   "var": "endselect",
+   "meaning": "分类：冲突结束方式的选择类别编码。"
+  },
+  {
+   "var": "cselect",
+   "meaning": "分类：冲突结果或冲突终止类型的类别编码。"
+  },
+  {
+   "var": "cselectr1",
+   "meaning": "分类：冲突结果类别的第一备选编码。"
+  },
+  {
+   "var": "cselectr2",
+   "meaning": "分类：冲突结果类别的第二备选编码。"
+  },
+  {
+   "var": "incriterion",
+   "meaning": "分类：纳入标准或入选判据的类别编码。"
+  },
+  {
+   "var": "T2fpemths1",
+   "meaning": "计数：第一次战后正向和平事件距冲突结束的月数。"
+  },
+  {
+   "var": "fpedate1",
+   "meaning": "计数：第一次战后正向和平事件的日期，按年-月编码。"
+  },
+  {
+   "var": "fpelevel1",
+   "meaning": "分类：第一次战后正向和平事件的层级或级别编码。"
+  },
+  {
+   "var": "T2nemths1",
+   "meaning": "计数：第一次战后负向事件距冲突结束的月数。"
+  },
+  {
+   "var": "nedate1",
+   "meaning": "计数：第一次战后负向事件的日期，按年-月编码。"
+  },
+  {
+   "var": "netype1",
+   "meaning": "分类：第一次战后负向事件的类型编码。"
+  },
+  {
+   "var": "fpenatl1",
+   "meaning": "分类：第一次战后正向和平事件的国家层级类别编码。"
+  },
+  {
+   "var": "fpesubnatl1",
+   "meaning": "分类：第一次战后正向和平事件的次国家层级类别编码。"
+  },
+  {
+   "var": "fpeconrnt1",
+   "meaning": "分类：第一次战后正向和平事件所涉冲突方或行为体类别编码。"
+  },
+  {
+   "var": "snedate1",
+   "meaning": "计数：第一次后续负向事件的日期，按年-月编码。"
+  },
+  {
+   "var": "snrel1",
+   "meaning": "分类：第一次后续负向事件与前一事件的关系类别编码。"
+  },
+  {
+   "var": "pnedate1",
+   "meaning": "标识/日期型：政治体制存续期结束（pne）的日期，取值为具体日期或日期编码。"
+  },
+  {
+   "var": "nwar1",
+   "meaning": "计数：该政治体制存续期内发生的战争数量。"
+  },
+  {
+   "var": "eventno",
+   "meaning": "标识：事件（政治体制存续期）的唯一编号。"
+  },
+  {
+   "var": "eventno1",
+   "meaning": "标识：事件编号的另一种编码或配对编号。"
+  },
+  {
+   "var": "fENDinELECTION1",
+   "meaning": "二值：政治体制是否以选举方式终结，0/1 编码。"
+  },
+  {
+   "var": "fENDinWAR1",
+   "meaning": "二值：政治体制是否以战争方式终结，0/1 编码。"
+  },
+  {
+   "var": "fEND1",
+   "meaning": "二值：政治体制是否终结，0/1 编码。"
+  },
+  {
+   "var": "nENDinELECTION1",
+   "meaning": "二值：政治体制是否以非选举方式终结，0/1 编码。"
+  },
+  {
+   "var": "nENDinWAR1",
+   "meaning": "二值：政治体制是否以非战争方式终结，0/1 编码。"
+  },
+  {
+   "var": "nEND1",
+   "meaning": "二值：政治体制是否以非终结方式结束观察，0/1 编码。"
+  },
+  {
+   "var": "fpepolity1",
+   "meaning": "连续：政治体制终结时的政体（polity）得分，取值约 -10 至 10。"
+  },
+  {
+   "var": "nepolity1",
+   "meaning": "连续：政治体制非终结时的政体（polity）得分，取值约 -10 至 10。"
+  },
+  {
+   "var": "cwe1",
+   "meaning": "二值：是否处于内战/战争状态，0/1 编码。"
+  },
+  {
+   "var": "cycle",
+   "meaning": "分类：政治体制存续期所处的周期阶段编码。"
+  },
+  {
+   "var": "prv10yrs",
+   "meaning": "计数：此前 10 年内发生的相关事件数量。"
+  },
+  {
+   "var": "pn2polity1",
+   "meaning": "连续：前一政治体制的政体（polity）得分，取值约 -10 至 10。"
+  },
+  {
+   "var": "endPolity2",
+   "meaning": "连续：政治体制终结后的政体（polity）得分，取值约 -10 至 10。"
+  },
+  {
+   "var": "DIFFfpe1pne1",
+   "meaning": "连续：终结时政体得分与政治体制存续期政体得分之差。"
+  },
+  {
+   "var": "DIFFne1pne1",
+   "meaning": "连续：非终结时政体得分与政治体制存续期政体得分之差。"
+  },
+  {
+   "var": "negset",
+   "meaning": "二值：是否属于负向结果集合，0/1 编码。"
+  },
+  {
+   "var": "govwin",
+   "meaning": "二值：政府方是否在冲突中获胜，0/1 编码。"
+  },
+  {
+   "var": "rebwin",
+   "meaning": "二值：反叛方是否在冲突中获胜，0/1 编码。"
+  },
+  {
+   "var": "truce",
+   "meaning": "二值：冲突是否以停战/休战结束，0/1 编码。"
+  },
+  {
+   "var": "wardur",
+   "meaning": "连续/计数：战争持续时间，通常以月或年计。"
+  },
+  {
+   "var": "dead",
+   "meaning": "连续/计数：冲突中的死亡人数或死亡规模编码。"
+  },
+  {
+   "var": "ridp",
+   "meaning": "标识；受访者/个体的唯一记录编号。"
+  },
+  {
+   "var": "gdpend",
+   "meaning": "分类；访谈或数据收集结束状态的编码类别。"
+  },
+  {
+   "var": "unaid1",
+   "meaning": "二值；是否接受过某种援助（0/1）。"
+  },
+  {
+   "var": "unaidtype1",
+   "meaning": "分类；所接受援助类型的编码类别。"
+  },
+  {
+   "var": "unaidntype1",
+   "meaning": "计数；所接受援助类型的数量。"
+  },
+  {
+   "var": "unnaid1",
+   "meaning": "二值；是否未接受过某种援助（0/1）。"
+  },
+  {
+   "var": "USak100fpedate1",
+   "meaning": "日期；USak100 事件中联邦/政治执行方介入的日期。"
+  },
+  {
+   "var": "USak100nedate1",
+   "meaning": "日期；USak100 事件中谈判/协商结束的日期。"
+  },
+  {
+   "var": "USak110fpedate1",
+   "meaning": "日期；USak110 事件中联邦/政治执行方介入的日期。"
+  },
+  {
+   "var": "USak110nedate1",
+   "meaning": "日期；USak110 事件中谈判/协商结束的日期。"
+  },
+  {
+   "var": "USak120fpedate1",
+   "meaning": "日期；USak120 事件中联邦/政治执行方介入的日期。"
+  },
+  {
+   "var": "USak120nedate1",
+   "meaning": "日期；USak120 事件中谈判/协商结束的日期。"
+  },
+  {
+   "var": "USak130fpedate1",
+   "meaning": "日期；USak130 事件中联邦/政治执行方介入的日期。"
+  },
+  {
+   "var": "USak130nedate1",
+   "meaning": "日期；USak130 事件中谈判/协商结束的日期。"
+  },
+  {
+   "var": "USak131fpedate1",
+   "meaning": "日期；USak131 事件中联邦/政治执行方介入的日期。"
+  },
+  {
+   "var": "USak131nedate1",
+   "meaning": "日期；USak131 事件中谈判/协商结束的日期。"
+  },
+  {
+   "var": "USak140fpedate1",
+   "meaning": "日期；USak140 事件中联邦/政治执行方介入的日期。"
+  },
+  {
+   "var": "USak140nedate1",
+   "meaning": "日期；USak140 事件中谈判/协商结束的日期。"
+  },
+  {
+   "var": "postCW",
+   "meaning": "连续；冲突后状态的测量得分，取值依量表而定。"
+  },
+  {
+   "var": "victory",
+   "meaning": "分类或连续；冲突结果中胜利/胜负归属的编码或评分。"
+  },
+  {
+   "var": "negsetruce",
+   "meaning": "二值或分类；是否达成谈判停火/休战的编码。"
+  },
+  {
+   "var": "fintvngwar1",
+   "meaning": "计数或连续；外国/外部干预方介入战争的强度或数量。"
+  },
+  {
+   "var": "nintvngwar1",
+   "meaning": "计数或连续；非国家行为体介入战争的强度或数量。"
+  },
+  {
+   "var": "unintrvnALL",
+   "meaning": "计数或连续；所有类型干预的总量或总强度。"
+  },
+  {
+   "var": "unmandate",
+   "meaning": "分类；联合国任务授权类型，编码 0=None、1=Mediation、2=Observer、3=TradPKO、4=MultiPKO、5=Enforcement+。"
+  },
+  {
+   "var": "nonUN",
+   "meaning": "分类变量，表示非联合国（non-UN）相关类别的归属或标记，取值依数据编码而定。"
+  },
+  {
+   "var": "intrvnALL",
+   "meaning": "计数变量，表示全部干预（intervention）的总数或总次数。"
+  },
+  {
+   "var": "pkodur",
+   "meaning": "连续变量，表示维和行动（PKO）的持续时间，通常以月或年计。"
+  },
+  {
+   "var": "pkodurBS",
+   "meaning": "连续变量，表示维和行动持续时间的某种变换或分箱版本（如按 BS 口径），取值依数据编码而定。"
+  },
+  {
+   "var": "UNfpeaid1",
+   "meaning": "二值或分类变量，表示联合国是否提供某类外国援助（fpe aid）的标记，取值 0/1。"
+  },
+  {
+   "var": "UNneaid1",
+   "meaning": "二值或分类变量，表示联合国是否提供某类非经济援助（ne aid）的标记，取值 0/1。"
+  },
+  {
+   "var": "UNaidfpeTECH1",
+   "meaning": "二值变量，表示联合国外国援助中是否包含技术（TECH）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidfpeCOORD1",
+   "meaning": "二值变量，表示联合国外国援助中是否包含协调（COORD）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidfpeOBSV1",
+   "meaning": "二值变量，表示联合国外国援助中是否包含观察（OBSV）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidfpeORG1",
+   "meaning": "二值变量，表示联合国外国援助中是否包含组织（ORG）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidfpeSPV1",
+   "meaning": "二值变量，表示联合国外国援助中是否包含监督（SPV）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidfpeVER1",
+   "meaning": "二值变量，表示联合国外国援助中是否包含核查（VER）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidfpeNOBV1",
+   "meaning": "二值变量，表示联合国外国援助中是否包含非观察（NOBV）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidneTECH1",
+   "meaning": "二值变量，表示联合国非经济援助中是否包含技术（TECH）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidneCOORD1",
+   "meaning": "二值变量，表示联合国非经济援助中是否包含协调（COORD）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidneOBSV1",
+   "meaning": "二值变量，表示联合国非经济援助中是否包含观察（OBSV）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidneORG1",
+   "meaning": "二值变量，表示联合国非经济援助中是否包含组织（ORG）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidneSPV1",
+   "meaning": "二值变量，表示联合国非经济援助中是否包含监督（SPV）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidneVER1",
+   "meaning": "二值变量，表示联合国非经济援助中是否包含核查（VER）类援助，取值 0/1。"
+  },
+  {
+   "var": "UNaidneNOBV1",
+   "meaning": "二值变量，表示联合国非经济援助中是否包含非观察（NOBV）类援助，取值 0/1。"
+  },
+  {
+   "var": "executive",
+   "meaning": "分类或连续变量，表示行政（executive）相关属性或得分，取值依数据编码而定。"
+  },
+  {
+   "var": "esystem",
+   "meaning": "分类变量，表示某种制度或体系（system）类型，取值依数据编码而定。"
+  },
+  {
+   "var": "dcen",
+   "meaning": "连续或分类变量，表示去中心化（decentralization）程度或相关指标，取值依数据编码而定。"
+  },
+  {
+   "var": "dcenEVR",
+   "meaning": "连续或分类变量，表示去中心化指标的某种变换或版本（EVR），取值依数据编码而定。"
+  },
+  {
+   "var": "unexec",
+   "meaning": "分类或连续变量，表示联合国行政（UN executive）相关属性或得分，取值依数据编码而定。"
+  },
+  {
+   "var": "prop",
+   "meaning": "连续变量，表示比例或份额，取值范围通常在 0 到 1 之间。"
+  },
+  {
+   "var": "mixed",
+   "meaning": "二值变量，取值为 0/1，表示是否属于混合类型。"
+  },
+  {
+   "var": "majplr",
+   "meaning": "二值变量，取值为 0/1，表示是否属于多数票制或多数党类型。"
+  },
+  {
+   "var": "ELFred",
+   "meaning": "连续变量，表示选举自由度的度量值，数值越高表示选举自由度越大。"
+  },
+  {
+   "var": "FPEelectricity1",
+   "meaning": "连续变量，表示电力供应方面的固定政治执行（FPE）度量值。"
+  },
+  {
+   "var": "NEelectricity1",
+   "meaning": "连续变量，表示电力供应方面的非执行（NE）度量值。"
+  },
+  {
+   "var": "FPEroadstotal1",
+   "meaning": "连续变量，表示道路总里程方面的固定政治执行（FPE）度量值。"
+  },
+  {
+   "var": "NEroadstotal1",
+   "meaning": "连续变量，表示道路总里程方面的非执行（NE）度量值。"
+  },
+  {
+   "var": "FPEpavedroads1",
+   "meaning": "连续变量，表示铺装道路方面的固定政治执行（FPE）度量值。"
+  },
+  {
+   "var": "NEpavedroads1",
+   "meaning": "连续变量，表示铺装道路方面的非执行（NE）度量值。"
+  },
+  {
+   "var": "fDDR1",
+   "meaning": "分类变量，表示选举与 DDR 的时序关系，编码为 1=有选举但无 DDR，2=无选举且无 DDR，3=无选举但有 DDR，4=选举先于 DDR，5=选举后于 DDR，6=选举后于事实上的 DDR（胜利）。"
+  },
+  {
+   "var": "diDDRf1",
+   "meaning": "连续变量，表示 DDR 相关指标 f 的差分或变化值。"
+  },
+  {
+   "var": "diDDRn1",
+   "meaning": "连续变量，表示 DDR 相关指标 n 的差分或变化值。"
+  },
+  {
+   "var": "FPEbureacracy1",
+   "meaning": "连续变量，表示官僚机构方面的固定政治执行（FPE）度量值。"
+  },
+  {
+   "var": "NEbureacracy1",
+   "meaning": "连续变量，表示官僚机构方面的非执行（NE）度量值。"
+  },
+  {
+   "var": "FPEcorruption1",
+   "meaning": "连续变量，表示腐败方面的固定政治执行（FPE）度量值。"
+  },
+  {
+   "var": "NEcorruption1",
+   "meaning": "连续变量，表示腐败方面的非执行（NE）度量值。"
+  },
+  {
+   "var": "FPElaw_order1",
+   "meaning": "连续变量，表示法律与秩序方面的固定政治执行（FPE）度量值。"
+  },
+  {
+   "var": "NElaw_order1",
+   "meaning": "连续变量，表示法律与秩序方面的非执行（NE）度量值。"
+  },
+  {
+   "var": "event1",
+   "meaning": "二值变量，取值为 0/1，表示是否发生第 1 类事件。"
+  },
+  {
+   "var": "event2",
+   "meaning": "二值变量，取值为 0/1，表示是否发生第 2 类事件。"
+  },
+  {
+   "var": "event3",
+   "meaning": "二值变量，取值为 0/1，表示是否发生第 3 类事件。"
+  },
+  {
+   "var": "event4",
+   "meaning": "二值变量，取值为 0/1，表示是否发生第 4 类事件。"
+  },
+  {
+   "var": "event5",
+   "meaning": "二值变量，取值为 0/1，表示是否发生第 5 类事件。"
+  },
+  {
+   "var": "eventno2",
+   "meaning": "计数变量，表示第 2 类事件的发生次数。"
+  },
+  {
+   "var": "dec1",
+   "meaning": "分类变量，表示第1次决策选择，编码为选项类别（如0/1），中性记录该次决策结果。"
+  },
+  {
+   "var": "dec2",
+   "meaning": "分类变量，表示第2次决策选择，编码为选项类别（如0/1），中性记录该次决策结果。"
+  },
+  {
+   "var": "dec3",
+   "meaning": "分类变量，表示第3次决策选择，编码为选项类别（如0/1），中性记录该次决策结果。"
+  },
+  {
+   "var": "dec4",
+   "meaning": "分类变量，表示第4次决策选择，编码为选项类别（如0/1），中性记录该次决策结果。"
+  },
+  {
+   "var": "dec5",
+   "meaning": "分类变量，表示第5次决策选择，编码为选项类别（如0/1），中性记录该次决策结果。"
+  },
+  {
+   "var": "dec6",
+   "meaning": "分类变量，表示第6次决策选择，编码为选项类别（如0/1），中性记录该次决策结果。"
+  },
+  {
+   "var": "dec7",
+   "meaning": "分类变量，表示第7次决策选择，编码为选项类别（如0/1），中性记录该次决策结果。"
+  }
+ ]
+}

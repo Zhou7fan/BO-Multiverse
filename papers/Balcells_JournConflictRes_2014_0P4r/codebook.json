@@ -1,0 +1,232 @@
+{
+ "paper_id": "Balcells_JournConflictRes_2014_0P4r",
+ "data_files": [
+  "TRdataset_JCR2014_replication_final.dta"
+ ],
+ "codebook": [
+  {
+   "var": "id",
+   "meaning": "标识：每条冲突-国家-年份观测的唯一记录编号，取值由数据来源决定。"
+  },
+  {
+   "var": "ccode",
+   "meaning": "标识：国家代码（COW 国家编码），用于唯一识别国家。"
+  },
+  {
+   "var": "countryname",
+   "meaning": "分类：国家名称文本，标识该观测对应的国家。"
+  },
+  {
+   "var": "yrst",
+   "meaning": "计数：冲突起始年份，取值为四位年份。"
+  },
+  {
+   "var": "most",
+   "meaning": "计数：冲突起始月份，取值 1-12。"
+  },
+  {
+   "var": "yrend",
+   "meaning": "计数：冲突结束年份，取值为四位年份。"
+  },
+  {
+   "var": "moend",
+   "meaning": "计数：冲突结束月份，取值 1-12。"
+  },
+  {
+   "var": "conflict",
+   "meaning": "标识：冲突事件编号，用于唯一识别具体冲突。"
+  },
+  {
+   "var": "region",
+   "meaning": "分类：冲突所在地区编码，取值由数据来源的地区分类决定。"
+  },
+  {
+   "var": "technologyrebellion",
+   "meaning": "分类：技术性叛乱类型，编码 1=Conventional（常规）、2=Irregular（非常规）、3=SNC。"
+  },
+  {
+   "var": "conv",
+   "meaning": "二值：是否为常规（Conventional）冲突，0=否，1=是。"
+  },
+  {
+   "var": "snc",
+   "meaning": "二值：是否为 SNC 类型冲突，0=否，1=是。"
+  },
+  {
+   "var": "gdpcapita_fl",
+   "meaning": "连续：人均 GDP（取对数或标准化处理后的浮点值），数值越高经济水平越高。"
+  },
+  {
+   "var": "roughterrain",
+   "meaning": "连续：地形崎岖度指数，数值越高地形越崎岖。"
+  },
+  {
+   "var": "milper",
+   "meaning": "连续：军事人员规模指标（如每千人口军人数的对数），数值越高军事动员程度越高。"
+  },
+  {
+   "var": "marxist",
+   "meaning": "二值：冲突是否涉及马克思主义/共产主义性质，0=否，1=是。"
+  },
+  {
+   "var": "newpostcomm",
+   "meaning": "二值：是否为冷战后时期的冲突，0=否，1=是。"
+  },
+  {
+   "var": "ethnicwar",
+   "meaning": "二值：是否为族群性冲突，0=否，1=是。"
+  },
+  {
+   "var": "pop_thousands",
+   "meaning": "连续：总人口规模（以千人为单位），数值越大人口越多。"
+  },
+  {
+   "var": "lpop",
+   "meaning": "连续：总人口的对数值，数值越大人口规模越大。"
+  },
+  {
+   "var": "durationmonths",
+   "meaning": "计数：冲突持续月数，数值越大持续时间越长。"
+  },
+  {
+   "var": "oil_fl",
+   "meaning": "连续：石油资源指标（如石油出口占 GDP 比重或石油收入的对数），数值越高石油依赖越强。"
+  },
+  {
+   "var": "ethfrac_fl",
+   "meaning": "连续：族群分化指数（0-1），数值越高族群越分散。"
+  },
+  {
+   "var": "ef_fl",
+   "meaning": "连续：族群分化度（Elf 指数，0-1），数值越高族群越分散。"
+  },
+  {
+   "var": "deml_fl",
+   "meaning": "连续：民主水平指数（如 Polity 分数的对数或标准化值），数值越高民主程度越高。"
+  },
+  {
+   "var": "poscoldwar91",
+   "meaning": "二值变量，编码 0/1，0 表示 1991 年之前（pre-1991），1 表示 1990 年之后（post-1990）"
+  },
+  {
+   "var": "bdeadlow",
+   "meaning": "连续变量，表示冲突中死亡人数的低估计值"
+  },
+  {
+   "var": "bdeadhigh",
+   "meaning": "连续变量，表示冲突中死亡人数的高估计值"
+  },
+  {
+   "var": "bdeadbest",
+   "meaning": "连续变量，表示冲突中死亡人数的最佳估计值"
+  },
+  {
+   "var": "lyoutcome",
+   "meaning": "连续变量，表示冲突结局的某种连续测量值"
+  },
+  {
+   "var": "ldead",
+   "meaning": "连续变量，表示死亡人数的对数变换值"
+  },
+  {
+   "var": "regioncatdum1",
+   "meaning": "二值变量，编码 0/1，表示是否属于第 1 个地区类别"
+  },
+  {
+   "var": "regioncatdum2",
+   "meaning": "二值变量，编码 0/1，表示是否属于第 2 个地区类别"
+  },
+  {
+   "var": "regioncatdum3",
+   "meaning": "二值变量，编码 0/1，表示是否属于第 3 个地区类别"
+  },
+  {
+   "var": "regioncatdum4",
+   "meaning": "二值变量，编码 0/1，表示是否属于第 4 个地区类别"
+  },
+  {
+   "var": "regioncatdum5",
+   "meaning": "二值变量，编码 0/1，表示是否属于第 5 个地区类别"
+  },
+  {
+   "var": "Extsupp_gov_bi",
+   "meaning": "二值变量，编码 0/1，表示政府方是否获得外部支持"
+  },
+  {
+   "var": "Extsupp_reb_bi",
+   "meaning": "二值变量，编码 0/1，表示反叛方是否获得外部支持"
+  },
+  {
+   "var": "population",
+   "meaning": "连续变量，表示相关国家或地区的人口规模"
+  },
+  {
+   "var": "BKoutcome",
+   "meaning": "分类变量，表示冲突结局的类型编码"
+  },
+  {
+   "var": "incwon",
+   "meaning": "二值变量，编码 0/1，表示反叛方是否获胜"
+  },
+  {
+   "var": "inclost",
+   "meaning": "二值变量，编码 0/1，表示反叛方是否失败"
+  },
+  {
+   "var": "draw",
+   "meaning": "二值变量，编码 0/1，表示冲突是否以平局或僵局告终"
+  },
+  {
+   "var": "deathsmonth",
+   "meaning": "连续变量，表示每月死亡人数"
+  },
+  {
+   "var": "conv_f",
+   "meaning": "二值变量，编码 0/1，表示冲突是否以常规方式结束"
+  },
+  {
+   "var": "snc_f",
+   "meaning": "二值变量，编码 0/1，表示冲突是否以某种特定方式结束"
+  },
+  {
+   "var": "technologyrebellion_end",
+   "meaning": "连续或分类变量，表示技术型反叛的结束状态或时点"
+  },
+  {
+   "var": "nwstate",
+   "meaning": "二值变量，编码 0/1，表示是否为新建国家（new state）"
+  },
+  {
+   "var": "symm",
+   "meaning": "连续或分类变量，表示冲突双方力量或伤亡的对称程度"
+  },
+  {
+   "var": "rebelvict",
+   "meaning": "二值变量，编码 0/1，表示反叛方是否取得胜利"
+  },
+  {
+   "var": "western",
+   "meaning": "二值变量，取值为 0/1，表示该观测是否属于西方地区（1=是，0=否）。"
+  },
+  {
+   "var": "eeurop",
+   "meaning": "二值变量，取值为 0/1，表示该观测是否属于东欧地区（1=是，0=否）。"
+  },
+  {
+   "var": "lamerica",
+   "meaning": "二值变量，取值为 0/1，表示该观测是否属于拉丁美洲地区（1=是，0=否）。"
+  },
+  {
+   "var": "ssafrica",
+   "meaning": "二值变量，取值为 0/1，表示该观测是否属于撒哈拉以南非洲地区（1=是，0=否）。"
+  },
+  {
+   "var": "asia",
+   "meaning": "二值变量，取值为 0/1，表示该观测是否属于亚洲地区（1=是，0=否）。"
+  },
+  {
+   "var": "nafrme",
+   "meaning": "二值变量，取值为 0/1，表示该观测是否属于北非及中东地区（1=是，0=否）。"
+  }
+ ]
+}

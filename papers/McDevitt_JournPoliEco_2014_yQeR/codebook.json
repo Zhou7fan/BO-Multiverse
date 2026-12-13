@@ -1,0 +1,84 @@
+{
+ "paper_id": "McDevitt_JournPoliEco_2014_yQeR",
+ "data_files": [
+  "final_data.dta"
+ ],
+ "codebook": [
+  {
+   "var": "firm_id",
+   "meaning": "标识变量：每家律师事务所的唯一编号。"
+  },
+  {
+   "var": "chicago",
+   "meaning": "二值变量：1 表示该事务所位于芝加哥，0 表示不在芝加哥。"
+  },
+  {
+   "var": "complaints_2008",
+   "meaning": "计数变量：2008 年针对该事务所的投诉数量。"
+  },
+  {
+   "var": "num_names_2008",
+   "meaning": "计数变量：2008 年该事务所列出的律师姓名数量。"
+  },
+  {
+   "var": "emp_size",
+   "meaning": "分类变量：事务所员工规模等级，取值为类别编码。"
+  },
+  {
+   "var": "ad_spending",
+   "meaning": "连续变量：事务所广告支出金额。"
+  },
+  {
+   "var": "firm_age",
+   "meaning": "连续变量：事务所成立年数。"
+  },
+  {
+   "var": "fixedfee",
+   "meaning": "二值变量：1 表示事务所提供固定费用收费方式，0 表示不提供。"
+  },
+  {
+   "var": "hourlyrate",
+   "meaning": "连续变量：事务所按小时计费的小时费率。"
+  },
+  {
+   "var": "emergency",
+   "meaning": "二值变量：1 表示事务所提供紧急法律服务，0 表示不提供。"
+  },
+  {
+   "var": "multiple_names",
+   "meaning": "二值变量：1 表示事务所名称中包含多个律师姓名，0 表示否。"
+  },
+  {
+   "var": "ad_spend_k",
+   "meaning": "连续变量：以千为单位计的事务所广告支出金额。"
+  },
+  {
+   "var": "first_A",
+   "meaning": "二值变量：1 表示事务所名称首字母为 A，0 表示否。"
+  },
+  {
+   "var": "deflated_complaints",
+   "meaning": "连续变量：经平减处理后的投诉数量。"
+  },
+  {
+   "var": "has_fixed_fee",
+   "meaning": "二值变量：1 表示事务所设有固定费用，0 表示无。"
+  },
+  {
+   "var": "total_price",
+   "meaning": "连续变量：事务所服务的总价格金额。"
+  },
+  {
+   "var": "in_survey",
+   "meaning": "二值变量：1 表示该事务所被纳入调查样本，0 表示未纳入。"
+  },
+  {
+   "var": "emergency_A",
+   "meaning": "二值变量：1 表示事务所名称首字母为 A 且提供紧急法律服务，0 表示其他情况。"
+  },
+  {
+   "var": "on_google",
+   "meaning": "二值变量：1 表示该事务所在谷歌上有收录或可检索到，0 表示否。"
+  }
+ ]
+}

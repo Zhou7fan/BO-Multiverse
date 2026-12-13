@@ -1,0 +1,84 @@
+{
+ "paper_id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya",
+ "reference_d": 0.0996,
+ "target_definition": "汇款金额变化（amountconverted）对总统信任变化（difftrustaltpres）的效应，采用聚类稳健标准误的线性回归系数，经 z 值换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "加载数据与换算函数",
+   "description": "加载 haven 与 sandwich 依赖包，定义将 z 检验统计量与样本量换算为 Cohen's d 的函数，公式为 r = tanh(|z|·√(1/(n−3)))、d = 2r/√(1−r²)·sign(z)。随后读取 SPSS 格式数据文件并转为数据框，供后续建模使用。",
+   "input": "DataJasper.sav",
+   "output": "data.frame d, d_z 函数",
+   "code": "library(haven)\nlibrary(sandwich)\n\nd_z <- function(z, n) {\n  r <- tanh(abs(z) * sqrt(1 / (n - 3)))\n  2 * r / sqrt(1 - r^2) * sign(z)\n}\n\nd <- as.data.frame(haven::read_sav(\"DataJasper.sav\"))"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "设定变量角色",
+   "description": "以字符串形式指定因变量、自变量、协变量与聚类变量，并将协变量列表与数据实际列名取交集，仅保留数据中存在的协变量。输出为各角色变量名集合，供后续样本筛选与建模调用。",
+   "input": "data.frame d",
+   "output": "dv, iv, ctrl, cl 变量名",
+   "code": "dv <- \"difftrustaltpres\"\niv <- \"amountconverted\"\nctrl <- c(\"y2\", \"y3\", \"y4\", \"agriloss\", \"affected_landsl\")\nctrl <- ctrl[ctrl %in% names(d)]\ncl <- \"hhid\""
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "完整案例筛选",
+   "description": "对因变量、自变量、协变量与聚类变量取并集，按完整案例法剔除任一变量缺失的观测，得到无缺失的估计样本。输出为用于回归建模的分析数据框。",
+   "input": "data.frame d, dv/iv/ctrl/cl",
+   "output": "data.frame dd",
+   "code": "vars <- unique(c(dv, iv, ctrl, cl))\ndd <- d[complete.cases(d[, vars, drop = FALSE]), , drop = FALSE]"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "线性回归估计",
+   "description": "以因变量对自变量与协变量构造回归公式，拟合普通最小二乘线性回归模型。输出为包含系数估计与模型对象的拟合结果，供后续稳健标准误计算使用。",
+   "input": "data.frame dd, dv/iv/ctrl",
+   "output": "lm 对象 fit",
+   "code": "f <- as.formula(paste(dv, \"~\", paste(c(iv, ctrl), collapse = \" + \")))\nfit <- lm(f, data = dd)"
+  },
+  {
+   "id": "s05",
+   "type": "se_adjustment",
+   "name": "聚类稳健标准误",
+   "description": "基于已拟合的线性模型，按聚类变量计算 HC0 型聚类稳健协方差矩阵，提取主效应系数的标准误并据此计算 z 检验统计量与样本量。适用于观测在聚类单元内相关的数据，输出为检验统计量与样本量。",
+   "input": "lm 对象 fit, data.frame dd, iv, cl",
+   "output": "zval, nval",
+   "code": "cf <- coef(fit)\nV <- sandwich::vcovCL(fit, cluster = dd[[cl]], type = \"HC0\")\nse <- sqrt(V[iv, iv])\nzval <- cf[[iv]] / se\nnval <- nobs(fit)"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "统计量换算效应量",
+   "description": "调用预定义的换算函数，将 z 检验统计量与样本量转换为 Cohen's d，换算公式为 r = tanh(|z|·√(1/(n−3)))、d = 2r/√(1−r²)·sign(z)，并保留原统计量的符号方向。输出为标量效应量估计。",
+   "input": "zval, nval",
+   "output": "d_est",
+   "code": "d_est <- d_z(zval, nval)"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "打印统计结果",
+   "description": "按固定文本格式输出检验统计量名称与取值、自由度、样本量以及 Cohen's d 效应量，便于日志记录与结果汇总。输出为格式化字符串到标准输出。",
+   "input": "zval, nval, d_est",
+   "output": "控制台输出",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', zval, 0, nval))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 0.1411,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

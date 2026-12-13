@@ -1,0 +1,18 @@
+{
+ "paper_id": "Liu_JournMarket_2015_9DZl",
+ "target_d": 0.8505,
+ "original_statistic_report": "8.4988",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Liu Lamberton Haws JM 2015 Study 1a Data - Blinded.sav",
+  "Liu Lamberton Haws JM 2015 Study 1b Data - Blinded.sav",
+  "Liu Lamberton Haws JM 2015 Study 1c Data - Blinded.sav",
+  "Liu Lamberton Haws JM 2015 Study 2a Data - Blinded.sav",
+  "Liu Lamberton Haws JM 2015 Study 2b Data - Blinded.sav",
+  "Liu Lamberton Haws JM 2015 Study 3 Data - Blinded.sav",
+  "Liu Lamberton Haws JM 2015 Study 4 Data - Blinded.sav",
+  "Liu_JournMarket_2015_9DZl_file_list.tsv"
+ ],
+ "status": "todo"
+}

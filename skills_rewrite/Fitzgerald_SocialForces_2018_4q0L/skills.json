@@ -1,0 +1,74 @@
+{
+ "paper_id": "Fitzgerald_SocialForces_2018_4q0L",
+ "reference_d": 0.4455,
+ "target_definition": "2007–2013 年美国州级面板中，平均工作时长（ln_wrkhrs）对碳排放（ln_epa）的 Prais-Winsten 面板回归系数，经 t 统计量换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入并内连接数据",
+   "description": "读入两个数据文件，按两个键做内连接（inner join），仅保留两表共有的观测。适用于需要将两份含共同键的数据表合并分析的场景，输出为合并后的数据框。",
+   "input": "osfdata/Processed files/compiled.dta, osfdata/Processed files/epa.dta",
+   "output": "合并后的数据框 d（含 State、year、wrkhrs、epa 等变量）",
+   "code": "suppressMessages(library(haven))\nd <- read_dta(\"osfdata/Processed files/compiled.dta\")\nepa <- read_dta(\"osfdata/Processed files/epa.dta\")\nd <- merge(d, epa, by = c(\"State\", \"year\"), all.x = FALSE)"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "筛选年份并校验面板",
+   "description": "按年份区间筛选观测，并按个体与时间排序。随后用断言校验行数、个体数与期数，确认构成平衡面板，适用于面板数据建模前的样本限定与结构检查。",
+   "input": "合并后的数据框 d",
+   "output": "2007–2013 年、50 州 × 7 年的平衡面板 d（350 行）",
+   "code": "d <- d[d$year >= 7 & d$year <= 13, ]\nd <- d[order(d$State, d$year), ]\nstopifnot(nrow(d) == 350, length(unique(d$State)) == 50, length(unique(d$year)) == 7)"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "构造比率与对数变量",
+   "description": "由两列相除再乘 100 构造比率变量，并对多个变量取自然对数生成新列。适用于需要将水平变量转为比率与对数形式以用于回归建模的场景，输出为新增列的数据框。",
+   "input": "平衡面板 d（含 manuf、gdp、epa、wrkhrs、laborprod、pop、energy、workpop）",
+   "output": "新增 manu_gdp 及 7 个 ln_ 变量的数据框 d",
+   "code": "d$manu_gdp <- d$manuf / d$gdp * 100\nd$ln_epa <- log(d$epa)\nd$ln_wrkhrs <- log(d$wrkhrs)\nd$ln_laborprod <- log(d$laborprod)\nd$ln_pop <- log(d$pop)\nd$ln_manu_gdp <- log(d$manu_gdp)\nd$ln_energy <- log(d$energy)\nd$ln_workpop <- log(d$workpop)"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "设定公式并生成设计阵",
+   "description": "设定含个体与时间双向固定效应（以因子形式）的线性回归公式，用 model.matrix 生成设计矩阵，并提取因变量、面板标识与样本量、列数等维度信息。适用于面板固定效应回归的矩阵化准备，输出为设计阵与相关向量。",
+   "input": "含对数变量的数据框 d（已筛选至 2007–2013 年）",
+   "output": "设计矩阵 X、因变量向量 y、面板标识 panel、样本量 n、面板列表 panels、参数个数 k",
+   "code": "frm <- ln_epa ~ ln_wrkhrs + ln_laborprod + ln_pop + ln_manu_gdp +\n  ln_energy + ln_workpop + factor(State) + factor(year)\nX <- model.matrix(frm, data = d)\ny <- d$ln_epa\npanel <- d$State\nn <- length(y)\npanels <- unique(panel)\nk <- ncol(X)"
+  },
+  {
+   "id": "s05",
+   "type": "estimator+se_adjustment",
+   "name": "面板自相关校正估计",
+   "description": "对每个面板做一阶自回归（AR(1)）校正，迭代估计自相关系数直至收敛，再用普通最小二乘拟合，并以残差平方和除以自由度计算常规标准误。适用于面板误差存在一阶序列相关的线性回归，输出为系数、标准误与自相关系数估计。",
+   "input": "y、X、panel、n、panels、k",
+   "output": "列表 res（含 b、se、rho）",
+   "code": "pw_est <- function(y, X, panel, maxit = 100, tol = 1e-7) {\n  rho <- 0\n  for (it in 1:maxit) {\n    yT <- numeric(n)\n    XT <- matrix(0, n, ncol(X))\n    for (i in panels) {\n      idx <- which(panel == i)\n      Ti <- length(idx)\n      w1 <- sqrt(1 - rho^2)\n      yT[idx[1]] <- w1 * y[idx[1]]\n      XT[idx[1], ] <- w1 * X[idx[1], ]\n      if (Ti > 1) {\n        yT[idx[-1]] <- y[idx[-1]] - rho * y[idx[-Ti]]\n        XT[idx[-1], ] <- X[idx[-1], ] - rho * X[idx[-Ti], ]\n      }\n    }\n    fit <- lm.fit(XT, yT)\n    e <- as.numeric(yT - XT %*% fit$coefficients)\n    num <- 0\n    den <- 0\n    for (i in panels) {\n      idx <- which(panel == i)\n      Ti <- length(idx)\n      if (Ti > 1) {\n        num <- num + sum(e[idx[-1]] * e[idx[-Ti]])\n        den <- den + sum(e[idx[-Ti]]^2)\n      }\n    }\n    newrho <- num / den\n    if (abs(newrho - rho) < tol) {\n      rho <- newrho\n      break\n    }\n    rho <- newrho\n  }\n  yT <- numeric(n)\n  XT <- matrix(0, n, ncol(X))\n  for (i in panels) {\n    idx <- which(panel == i)\n    Ti <- length(idx)\n    w1 <- sqrt(1 - rho^2)\n    yT[idx[1]] <- w1 * y[idx[1]]\n    XT[idx[1], ] <- w1 * X[idx[1], ]\n    if (Ti > 1) {\n      yT[idx[-1]] <- y[idx[-1]] - rho * y[idx[-Ti]]\n      XT[idx[-1], ] <- X[idx[-1], ] - rho * X[idx[-Ti], ]\n    }\n  }\n  fit <- lm.fit(XT, yT)\n  b <- fit$coefficients\n  e <- as.numeric(yT - XT %*% b)\n  XpX_inv <- solve(crossprod(XT))\n  V <- XpX_inv * (sum(e^2) / (n - k))\n  se <- sqrt(diag(V))\n  list(b = b, se = se, rho = rho)\n}\nres <- pw_est(y, X, panel)"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "系数换算为Cohen's d",
+   "description": "提取指定系数的估计值与标准误计算 t 值，按 r = √(t²/(t²+df))·sign(t) 换算为带符号相关，再由 d = 2r/√(1−r²) 转为 Cohen's d。适用于回归系数效应量的标准化报告，输出为 t 值、自由度、样本量与 Cohen's d。",
+   "input": "res（含 b、se）、X 的列名、n、k",
+   "output": "b_wrk、se_wrk、t_wrk、df_est、d_est，以及 RESULT 与 COHENS_D 两行标准输出",
+   "code": "iw <- which(colnames(X) == \"ln_wrkhrs\")\nb_wrk <- res$b[iw]\nse_wrk <- res$se[iw]\nt_wrk <- b_wrk / se_wrk\ndf_est <- n - k\nr_conv <- sqrt(t_wrk^2 / (t_wrk^2 + df_est))\nd_est <- sign(t_wrk) * 2 * r_conv / sqrt(1 - r_conv^2)\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', t_wrk, df_est, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.4413,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

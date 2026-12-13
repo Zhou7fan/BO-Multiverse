@@ -1,0 +1,94 @@
+{
+ "paper_id": "Fuhrmann_JournConflictRes_2010_8Wy0",
+ "reference_d": 0.0773,
+ "target_definition": "hostileMID（先前暴力 militarized 冲突）对 attack1（核项目遭攻击）的效应，以 logit 系数经 z 值换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Fuhrmann_JournConflictRes_2010_8Wy0_s01",
+   "type": "data_loading",
+   "name": "读取 Stata 数据",
+   "description": "使用 haven::read_dta 读取论文目录下的 targeting.dta，得到原始数据框 d。适用于复现分析的起点；输入为文件路径 targeting.dta，输出为数据框 d。",
+   "input": "targeting.dta",
+   "output": "数据框 d",
+   "code": "suppressPackageStartupMessages(library(haven))\n\nd <- read_dta(\"targeting.dta\")"
+  },
+  {
+   "id": "Fuhrmann_JournConflictRes_2010_8Wy0_s02",
+   "type": "sample_restriction",
+   "name": "限定分析样本",
+   "description": "保留 polrel==1 且年份在 1941 至 2000 之间的观测，得到分析样本 s。适用于需要限定到论文研究时段与政治相关性子样本的情形；输入为数据框 d，输出为子集数据框 s。",
+   "input": "数据框 d",
+   "output": "子集数据框 s",
+   "code": "s <- subset(d, polrel == 1 & year >= 1941 & year <= 2000)"
+  },
+  {
+   "id": "Fuhrmann_JournConflictRes_2010_8Wy0_s03",
+   "type": "variable_construction",
+   "name": "定义模型公式与完整案例样本",
+   "description": "定义 Model 5 的公式 f5（attack1 对 hostileMID 及控制变量、样条项），并在 s 上按公式涉及的所有变量做 complete.cases 筛选，得到用于估计的完整案例数据框 dat。适用于估计前需要剔除缺失值的情形；输入为子集数据框 s，输出为公式对象 f5 与完整案例数据框 dat。",
+   "input": "子集数据框 s",
+   "output": "公式 f5、数据框 dat",
+   "code": "f5 <- attack1 ~ hostileMID + polity2 + s_un_reg + cap_2 + pwrratio + postArt56 +\n  postCW + prgmyrs + NCAnosafetodate + cap_1 + contig + noattackyrs +\n  `_spline1a` + `_spline2a` + `_spline3a`\n\ncc <- complete.cases(s[, all.vars(f5)])\ndat <- s[cc, ]"
+  },
+  {
+   "id": "Fuhrmann_JournConflictRes_2010_8Wy0_s04",
+   "type": "estimator",
+   "name": "拟合 logit 模型并提取估计量",
+   "description": "用 binomial family 的 glm 在 dat 上拟合 f5，得到 logit 系数 b_hat、设计矩阵 X、响应 y、拟合概率 p、样本量 N 与参数个数 k。适用于二值因变量的 logit 估计；输入为公式 f5 与数据框 dat，输出为 fit 及 X、y、p、b_hat、N、k。",
+   "input": "公式 f5、数据框 dat",
+   "output": "fit 对象及 X、y、p、b_hat、N、k",
+   "code": "fit <- glm(f5, data = dat, family = binomial())\nX <- model.matrix(fit)\ny <- fit$y\np <- fit$fitted.values\nb_hat <- coef(fit)\nN <- nobs(fit)\nk <- length(b_hat)"
+  },
+  {
+   "id": "Fuhrmann_JournConflictRes_2010_8Wy0_s05",
+   "type": "estimator",
+   "name": "Firth 型偏误校正",
+   "description": "基于拟合概率构造权重 W 与影响量 Qii、ksi，用加权最小二乘回归得到偏误项 bias，并从 b_hat 中减去得到校正后系数 b。适用于小样本/稀有事件 logit 的偏误校正；输入为 X、y、p、b_hat，输出为校正系数向量 b。",
+   "input": "X、y、p、b_hat",
+   "output": "校正系数向量 b",
+   "code": "W <- p * (1 - p)\nQii <- lm.influence(lm.wfit(x = X, w = W, y = y))$hat / W\nksi <- 0.5 * Qii * (2 * p - 1)\nbias <- coef(lm.wfit(x = X, w = W, y = ksi))\nb <- b_hat - bias"
+  },
+  {
+   "id": "Fuhrmann_JournConflictRes_2010_8Wy0_s06",
+   "type": "se_adjustment",
+   "name": "按 dyadid 聚类稳健标准误",
+   "description": "用得分残差 s_i 按 dat$dyadid 分组求和得到 g，构造聚类 meat 矩阵与 Hessian H，计算三明治方差 V，并施加 G/(G-1) 与 N/(N+k)^2 小样本校正，取对角线开方得 se。适用于面板/分组数据的聚类稳健推断；输入为 X、y、p、dat$dyadid、N、k，输出为聚类稳健标准误 se。",
+   "input": "X、y、p、dat$dyadid、N、k",
+   "output": "聚类稳健标准误 se",
+   "code": "s_i <- (y - p) * X\ng <- rowsum(s_i, group = dat$dyadid)\nG <- nrow(g)\nmeat <- crossprod(g)\nH <- crossprod(X, W * X)\nV <- solve(H) %*% meat %*% solve(H)\nV <- V * (G / (G - 1))\nV <- V * (N / (N + k))^2\nse <- sqrt(diag(V))"
+  },
+  {
+   "id": "Fuhrmann_JournConflictRes_2010_8Wy0_s07",
+   "type": "effect_size_conversion",
+   "name": "z 值换算为 cohen's d",
+   "description": "计算 hostileMID 的 z 值，并据 n_used 用 tanh(abs(z)*sqrt(1/(n-3))) 得到 r，再换算 d=2r/sqrt(1-r^2) 并保留 z 的符号。适用于把回归系数显著性换算为 multi100 口径效应量；输入为 b、se、N，输出为 z_val、n_used 与 d_val。",
+   "input": "b、se、N",
+   "output": "z_val、n_used、d_val",
+   "code": "z_val <- as.numeric(b[\"hostileMID\"] / se[\"hostileMID\"])\nn_used <- N\n\nr_val <- tanh(abs(z_val) * sqrt(1 / (n_used - 3)))\nd_val <- 2 * r_val / sqrt(1 - r_val^2)\nd_val <- d_val * sign(z_val)"
+  },
+  {
+   "id": "Fuhrmann_JournConflictRes_2010_8Wy0_s08",
+   "type": "reporting",
+   "name": "打印估计结果与效应量",
+   "description": "输出 hostileMID 的系数、稳健标准误、z 值、双侧 p 值与样本量，并打印 COHENS_D 与 STAT_INFO 行供下游解析。适用于分析末尾的结果汇报；输入为 b、se、z_val、n_used、d_val，输出为控制台文本。",
+   "input": "b、se、z_val、n_used、d_val",
+   "output": "控制台报告文本",
+   "code": "cat(sprintf(\"hostileMID: b=%.4f se=%.4f z=%.4f p=%.4f n=%d\\n\",\n            b[\"hostileMID\"], se[\"hostileMID\"], z_val,\n            2 * pnorm(-abs(z_val)), n_used))\ncat(sprintf('COHENS_D %.4f\\n', d_val))\ncat(sprintf('STAT_INFO %s %.6f df=%.1f n=%d\\n', \"z\", z_val, NA, n_used))"
+  }
+ ],
+ "pipeline_order": [
+  "Fuhrmann_JournConflictRes_2010_8Wy0_s01",
+  "Fuhrmann_JournConflictRes_2010_8Wy0_s02",
+  "Fuhrmann_JournConflictRes_2010_8Wy0_s03",
+  "Fuhrmann_JournConflictRes_2010_8Wy0_s04",
+  "Fuhrmann_JournConflictRes_2010_8Wy0_s05",
+  "Fuhrmann_JournConflictRes_2010_8Wy0_s06",
+  "Fuhrmann_JournConflictRes_2010_8Wy0_s07",
+  "Fuhrmann_JournConflictRes_2010_8Wy0_s08"
+ ],
+ "target_d": 0.0773,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

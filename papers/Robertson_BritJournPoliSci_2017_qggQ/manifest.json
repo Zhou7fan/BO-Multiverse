@@ -1,0 +1,11 @@
+{
+ "paper_id": "Robertson_BritJournPoliSci_2017_qggQ",
+ "target_d": 0.1217,
+ "original_statistic_report": "2.5259",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "election monitors BJPS.dta"
+ ],
+ "status": "todo"
+}

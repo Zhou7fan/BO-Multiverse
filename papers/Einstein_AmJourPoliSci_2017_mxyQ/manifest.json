@@ -1,0 +1,12 @@
+{
+ "paper_id": "Einstein_AmJourPoliSci_2017_mxyQ",
+ "target_d": 0.3204,
+ "original_statistic_report": "3.7273",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "HousingAuditAJPSFinalPublic_Unidentified.dta",
+  "ReadMe.txt"
+ ],
+ "status": "todo"
+}

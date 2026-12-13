@@ -1,0 +1,84 @@
+{
+ "paper_id": "Cleave_ExpEco_2013_Njqj",
+ "reference_d": -0.1867,
+ "target_definition": "在信任博弈中发送金额（z 标准化后的 Sent_Class）对是否参与实验室实验（Participated）的效应，来自控制 treatment、性别、commerce 与 tutorial 随机效应的混合效应 logit 模型，并将 z 统计量换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "Cleave_ExpEco_2013_Njqj_s01",
+   "type": "data_loading",
+   "name": "加载数据与依赖包",
+   "description": "载入 readxl/dplyr/tidyr/lme4 并读取论文目录下的 data.xlsx 为 xdata。适用于复现起点；输入为工作目录中的 data.xlsx，输出为原始数据框 xdata。",
+   "input": "data.xlsx（论文目录）",
+   "output": "xdata 数据框",
+   "code": "suppressPackageStartupMessages({\n  library(readxl)\n  library(dplyr)\n  library(tidyr)\n  library(lme4)\n})\nxdata <- readxl::read_excel(\"data.xlsx\")"
+  },
+  {
+   "id": "Cleave_ExpEco_2013_Njqj_s02",
+   "type": "variable_construction",
+   "name": "按模式匹配取列的辅助函数",
+   "description": "定义 getv(df, pattern)：在数据框列名中忽略大小写地按正则匹配第一个列名并返回该列；若无匹配则返回与行数等长的 NA 向量。适用于列名不完全确定、需要按关键词稳健取列的场景。输入为数据框与匹配模式，输出为数值向量。",
+   "input": "数据框 df、正则模式 pattern",
+   "output": "对应列的向量（或全 NA 向量）",
+   "code": "getv <- function(df, pattern) {\n  nm <- names(df)\n  i <- grep(pattern, nm, ignore.case = TRUE)[1]\n  if (is.na(i)) return(rep(NA_real_, nrow(df)))\n  df[[i]]\n}"
+  },
+  {
+   "id": "Cleave_ExpEco_2013_Njqj_s03",
+   "type": "sample_restriction",
+   "name": "筛选信任博弈处理组样本",
+   "description": "取 Treatment 列，保留非缺失且 Treatment 编码大于 2 的观测（即信任博弈相关处理组），得到子样本 trust；随后再剔除 Sent_Class 缺失的观测。适用于需要限定在特定处理条件且要求关键自变量非缺失的分析。输入为 xdata，输出为筛选后的 trust 数据框。",
+   "input": "xdata 数据框",
+   "output": "trust 数据框（处理组且 Sent_Class 非缺失）",
+   "code": "tr <- getv(xdata, \"Treatment\")\nkeep <- !is.na(tr) & tr > 2\ntrust <- xdata[keep, , drop = FALSE]\nsent0 <- getv(trust, \"Sent_Class\")\ntrust <- trust[!is.na(sent0), , drop = FALSE]"
+  },
+  {
+   "id": "Cleave_ExpEco_2013_Njqj_s04",
+   "type": "variable_construction",
+   "name": "提取分析变量并构造建模数据框",
+   "description": "从 trust 中按关键词提取参与结果、处理、性别、tutorial、commerce 与发送金额，构造建模用数据框 dat：response 为因子，treatment_factor 为因子，Sex 二分类（female/male），commerce 二分类（commerce/other），tutorial 为因子，sent_num 为数值。适用于准备混合效应 logit 模型输入。输入为 trust，输出为 dat。",
+   "input": "trust 数据框",
+   "output": "dat 数据框（含 response、treatment_factor、Sex、commerce、tutorial、sent_num）",
+   "code": "response_v <- getv(trust, \"Participated\")\ntreatment_v <- getv(trust, \"Treatment\")\nfemale_v <- getv(trust, \"Female\")\ntutorial_v <- getv(trust, \"Tutorial\")\ncommerce_v <- getv(trust, \"Commerce\")\nsent_num <- getv(trust, \"Sent_Class\")\ndat <- data.frame(\n  response = factor(response_v),\n  treatment_factor = factor(treatment_v),\n  Sex = factor(ifelse(female_v == 1, \"female\", \"male\")),\n  commerce = factor(ifelse(!is.na(commerce_v) & commerce_v == 1, \"commerce\", \"other\")),\n  tutorial = factor(tutorial_v),\n  sent_num = as.numeric(sent_num)\n)"
+  },
+  {
+   "id": "Cleave_ExpEco_2013_Njqj_s05",
+   "type": "variable_construction",
+   "name": "发送金额 z 标准化",
+   "description": "定义 zscore 函数（按均值/标准差标准化，忽略缺失）并对 dat$sent_num 生成 z_sent，使回归系数可解释为每增加一个标准差的效应。适用于连续自变量需要标准化以便跨研究比较的场景。输入为 dat，输出为新增 z_sent 列的 dat。",
+   "input": "dat 数据框（含 sent_num）",
+   "output": "dat 数据框（新增 z_sent）",
+   "code": "zscore <- function(x) {\n  x <- as.numeric(x)\n  (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE)\n}\ndat$z_sent <- zscore(dat$sent_num)"
+  },
+  {
+   "id": "Cleave_ExpEco_2013_Njqj_s06",
+   "type": "estimator",
+   "name": "混合效应 logit 估计选择偏差",
+   "description": "用 glmer 拟合二项 logit 模型：response ~ z_sent + treatment_factor + Sex + commerce + (1|tutorial)，使用 bobyqa 优化器，估计发送金额对参与实验室实验概率的关联。适用于含分组（tutorial）随机截距的二分类结果回归。输入为 dat，输出为拟合对象 m。",
+   "input": "dat 数据框",
+   "output": "glmer 模型对象 m",
+   "code": "m <- glmer(response ~ z_sent + treatment_factor + Sex + commerce + (1 | tutorial),\n           data = dat, family = binomial,\n           control = glmerControl(optimizer = \"bobyqa\"))"
+  },
+  {
+   "id": "Cleave_ExpEco_2013_Njqj_s07",
+   "type": "effect_size_conversion+reporting",
+   "name": "提取 z 值并换算 Cohen's d 与打印结果",
+   "description": "从模型系数表取 z_sent 的 z 值，按样本量 n 用 tanh(|z|*sqrt(1/(n-3))) 得到相关系数 r，再换算为符号保留的 Cohen's d；最后打印 RESULT 行（stat=z, value=z 值, df=0, n）与 COHENS_D 行。适用于把混合模型 z 统计量统一换算为 multi100 口径效应量。输入为模型 m 与 dat，输出为控制台结果行与 d_est。",
+   "input": "模型对象 m、dat 数据框",
+   "output": "打印 RESULT/COHENS_D 行，变量 d_est",
+   "code": "co <- summary(m)$coefficients\nzval <- co[\"z_sent\", \"z value\"]\nn <- nrow(dat)\nr <- tanh(abs(zval) * sqrt(1 / (n - 3)))\nd_est <- sign(zval) * 2 * r / sqrt(1 - r^2)\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', zval, 0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Cleave_ExpEco_2013_Njqj_s01",
+  "Cleave_ExpEco_2013_Njqj_s02",
+  "Cleave_ExpEco_2013_Njqj_s03",
+  "Cleave_ExpEco_2013_Njqj_s04",
+  "Cleave_ExpEco_2013_Njqj_s05",
+  "Cleave_ExpEco_2013_Njqj_s06",
+  "Cleave_ExpEco_2013_Njqj_s07"
+ ],
+ "target_d": -0.2137,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

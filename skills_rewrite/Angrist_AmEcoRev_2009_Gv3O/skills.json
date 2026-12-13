@@ -1,0 +1,54 @@
+{
+ "paper_id": "Angrist_AmEcoRev_2009_Gv3O",
+ "reference_d": 0.0802,
+ "target_definition": "在女生样本中，学校层面随机分配的成就奖项目（treated）对通过 Bagrut 考试（zakaibag）的效应，以聚类稳健 t 值换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入并数值化数据",
+   "description": "从本地文件读取表格型分析数据，并将指定的关键变量强制转换为数值型以便后续建模。适用于数据预处理阶段，输入为原始数据文件，输出为含数值型变量的数据框。",
+   "input": "final_data.csv（论文目录下）",
+   "output": "data.frame dat，zakaibag/treated/girl/school_id 为数值型",
+   "code": "suppressPackageStartupMessages(library(estimatr))\ndat <- read.csv(\"final_data.csv\", stringsAsFactors = FALSE)\nfor (v in c(\"zakaibag\", \"treated\", \"girl\", \"school_id\")) {\n  if (v %in% names(dat)) dat[[v]] <- as.numeric(dat[[v]])\n}"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "子样本筛选与缺失剔除",
+   "description": "按分组条件保留满足取值的子样本，并仅保留分析所需变量均无缺失的完整案例。适用于建模前的样本限制，输入为数据框，输出为清洗后的子样本。",
+   "input": "data.frame dat",
+   "output": "data.frame g（女生、分析变量无缺失）",
+   "code": "g <- subset(dat, girl == 1)\ng <- g[complete.cases(g[, c(\"zakaibag\", \"treated\", \"school_id\")]), ]"
+  },
+  {
+   "id": "s03",
+   "type": "estimator+se_adjustment",
+   "name": "聚类稳健线性回归",
+   "description": "以普通最小二乘线性回归拟合因变量对处理变量的简单模型，标准误按聚类变量做聚类稳健估计（Stata 口径）。适用于存在组内相关性的观测数据，输入为子样本与聚类标识，输出为含系数、t 值与样本量的回归对象。",
+   "input": "data.frame g",
+   "output": "lm_robust 对象 m",
+   "code": "m <- lm_robust(zakaibag ~ treated, data = g, clusters = school_id, se_type = \"stata\")"
+  },
+  {
+   "id": "s04",
+   "type": "effect_size_conversion",
+   "name": "t值换算Cohen's d",
+   "description": "由回归系数的 t 值与残差自由度按 r = √(t²/(t²+df))·sign(t) 反推效应相关系数，再按 d = 2r/√(1−r²) 换算为保留符号的 Cohen's d 并打印。适用于简单线性回归的效应量报告，输入为回归对象，输出为 t 值、自由度、样本量与 d 估计。",
+   "input": "lm_robust 对象 m",
+   "output": "打印 RESULT 与 COHENS_D；变量 d_est",
+   "code": "s <- summary(m)$coefficients\ntval <- s[\"treated\", \"t value\"]\nn <- m$nobs\ndf <- n - 2\nr <- sqrt(tval^2 / (tval^2 + df))\nd_est <- 2 * r / sqrt(1 - r^2) * sign(tval)\ncat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', tval, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04"
+ ],
+ "target_d": 0.0799,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

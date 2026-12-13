@@ -1,0 +1,12 @@
+{
+ "paper_id": "Hurst_EvoHumanBehavior_2017_yypJ",
+ "target_d": -1.1965,
+ "original_statistic_report": "-6.9511",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "1-s2.0-S1090513816301118-mmc1.csv",
+  "data.csv"
+ ],
+ "status": "todo"
+}

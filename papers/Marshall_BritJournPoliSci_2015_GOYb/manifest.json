@@ -1,0 +1,13 @@
+{
+ "paper_id": "Marshall_BritJournPoliSci_2015_GOYb",
+ "target_d": -0.5384,
+ "original_statistic_report": "-3.7533",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Turnout.dta",
+  "latent_variable_values.csv",
+  "oecd-countries-2023.csv"
+ ],
+ "status": "todo"
+}

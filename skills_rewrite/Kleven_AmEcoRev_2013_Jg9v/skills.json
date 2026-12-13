@@ -1,0 +1,84 @@
+{
+ "paper_id": "Kleven_AmEcoRev_2013_Jg9v",
+ "reference_d": 1.2187,
+ "target_definition": "丹麦对外国球员减税改革后，外国球员数量对净税率的隐含双重差分弹性（top players 弹性 3.01, SE 0.78），换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "载入数据并筛选年份",
+   "description": "从本地 Stata 格式数据文件读取数据框，并按年份变量保留指定年份及之后的观测。适用于需要先做时间窗口截取的预处理场景，输出为筛选后的数据框。",
+   "input": "论文目录下的 data/data_graph/basesynthetic_control.dta",
+   "output": "数据框 d（year >= 1985）",
+   "code": "suppressMessages({library(haven); library(AER)})\n\nd <- read_dta(\"data/data_graph/basesynthetic_control.dta\")\nd <- subset(d, year >= 1985)"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "构造加权合成序列",
+   "description": "按给定权重对若干单位的目标变量做加权平均，构造合成组序列，并与处理组序列按年份纵向拼接为长表。适用于合成控制类设计的序列构造，输出含年份、结果变量、中间变量与处理组标识的长格式数据框。",
+   "input": "数据框 d",
+   "output": "数据框 df（year, y, mtrf, treatment）",
+   "code": "w <- data.frame(id = c(14L, 11L), w = c(0.773, 0.227))\nyears <- sort(unique(d$year))\n\nsynth_series <- function(var) {\n  m <- sapply(w$id, function(i) d[[var]][d$id == i])\n  as.numeric(m %*% w$w)\n}\nden_series <- function(var) as.numeric(d[[var]][d$id == 4])\n\ndf <- rbind(\n  data.frame(year = years, y = den_series(\"stop\"),   mtrf = den_series(\"mtrf\"), treatment = 1),\n  data.frame(year = years, y = synth_series(\"stop\"), mtrf = synth_series(\"mtrf\"), treatment = 0)\n)"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "构造税率与交互项",
+   "description": "由税率变量计算净税率（1 减税率），并按年份阈值生成改革期虚拟变量，再与处理组标识相乘得到处理×改革期交互项。适用于双重差分类设计的变量准备，输出为在原数据框上追加若干列。",
+   "input": "数据框 df",
+   "output": "数据框 df（新增 netoftax, reform, treat_after）",
+   "code": "df$netoftax    <- 1 - df$mtrf\ndf$reform      <- as.numeric(df$year >= 1991)\ndf$treat_after <- df$treatment * df$reform"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "两阶段最小二乘估计",
+   "description": "以年份固定效应与处理×改革期交互项作为工具变量，用两阶段最小二乘（2SLS）估计净税率对结果变量的效应，并含年份固定效应。适用于存在内生解释变量的面板/长表数据，输出为含系数与协方差矩阵的模型对象。",
+   "input": "数据框 df",
+   "output": "ivreg 拟合对象 fit",
+   "code": "fit <- ivreg(y ~ netoftax + factor(year) + treatment |\n                 factor(year) + treatment + treat_after, data = df)"
+  },
+  {
+   "id": "s05",
+   "type": "se_adjustment",
+   "name": "弹性及delta法标准误",
+   "description": "从模型对象提取系数、协方差矩阵与设计矩阵，在样本均值处将系数换算为弹性，并用 delta 法（梯度向量二次型）计算其标准误。适用于需要报告均值处弹性及推断的场景，输出为弹性点估计与标准误。",
+   "input": "ivreg 拟合对象 fit，数据框 df",
+   "output": "elast, se_elast 等标量",
+   "code": "b     <- coef(fit)\nV     <- vcov(fit)\nX     <- model.matrix(fit)\nxbar  <- colMeans(X)\nybar  <- mean(df$y)\nj     <- which(names(b) == \"netoftax\")\n\nelast   <- b[j] * xbar[j] / ybar\ng       <- xbar[j] / ybar * (seq_along(b) == j) - (b[j] * xbar[j] / ybar^2) * xbar\nse_elast <- sqrt(as.numeric(t(g) %*% V %*% g))"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "统计量换算为Cohen's d",
+   "description": "由弹性及其标准误计算 z 统计量，经 r = tanh(z·√(1/(n−3))) 转为相关系数，再按 d = 2r/√(1−r²) 换算为 Cohen's d 并保留符号。适用于将回归类估计量统一为标准化效应量的场景，输出为标量效应量。",
+   "input": "elast, se_elast, 数据框 df",
+   "output": "z, n, r, dd",
+   "code": "z <- elast / se_elast\nn <- nrow(df)\n\nr  <- tanh(z * sqrt(1 / (n - 3)))\ndd <- 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "打印效应量与统计信息",
+   "description": "按约定格式将 Cohen's d、z 统计量与样本量输出到控制台，便于下游解析与记录。适用于分析流程末尾的结果汇报环节，无返回值。",
+   "input": "dd, z, n",
+   "output": "标准输出（COHENS_D 与 STAT_INFO 行）",
+   "code": "cat(sprintf('COHENS_D %.4f\\n', dd))\ncat(sprintf('STAT_INFO z %.6f df=0.0 n=%d\\n', z, n))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 1.2187,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

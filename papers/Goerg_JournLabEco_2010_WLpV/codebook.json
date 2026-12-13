@@ -1,0 +1,112 @@
+{
+ "paper_id": "Goerg_JournLabEco_2010_WLpV",
+ "data_files": [
+  "data_revision.dta"
+ ],
+ "codebook": [
+  {
+   "var": "treatment",
+   "meaning": "分类变量，表示实验处理/分组条件，取值为处理组别标签。"
+  },
+  {
+   "var": "session",
+   "meaning": "分类变量，表示实验场次编号，标识数据来自哪一次实验会话。"
+  },
+  {
+   "var": "id",
+   "meaning": "标识变量，表示被试在实验中的编号。"
+  },
+  {
+   "var": "uid",
+   "meaning": "标识变量，表示被试的唯一识别码。"
+  },
+  {
+   "var": "mg",
+   "meaning": "分类变量，表示被试所属的组别（group）标签。"
+  },
+  {
+   "var": "smg",
+   "meaning": "分类变量，表示被试所属的子组（subgroup）标签。"
+  },
+  {
+   "var": "id_in_mg",
+   "meaning": "标识变量，表示被试在其所属组内的编号。"
+  },
+  {
+   "var": "period",
+   "meaning": "分类变量，表示实验的轮次/阶段编号。"
+  },
+  {
+   "var": "bonus",
+   "meaning": "连续变量，表示被试获得的奖金金额。"
+  },
+  {
+   "var": "work",
+   "meaning": "连续变量，表示被试完成任务的工作量或努力程度。"
+  },
+  {
+   "var": "bestreply",
+   "meaning": "连续变量，表示被试给出的最优回应值。"
+  },
+  {
+   "var": "sum_hard",
+   "meaning": "计数变量，表示困难任务累计数量或得分。"
+  },
+  {
+   "var": "belief",
+   "meaning": "连续变量，表示被试对某一事项的信念/估计值。"
+  },
+  {
+   "var": "correct_belief",
+   "meaning": "二值变量，表示被试的信念是否正确的判定（如 0/1）。"
+  },
+  {
+   "var": "payoff",
+   "meaning": "连续变量，表示被试在该轮获得的收益金额。"
+  },
+  {
+   "var": "ringtest_angle",
+   "meaning": "连续变量，表示环形测试中所选角度值。"
+  },
+  {
+   "var": "controll_question_bonus",
+   "meaning": "连续变量，表示控制题答对所得的奖金金额。"
+  },
+  {
+   "var": "understood",
+   "meaning": "二值变量，表示被试是否理解实验说明（如 0/1）。"
+  },
+  {
+   "var": "dictgiving",
+   "meaning": "连续变量，表示独裁者博弈中分配给对方的金额。"
+  },
+  {
+   "var": "ultimth",
+   "meaning": "连续变量，表示最后通牒博弈中提议者给出的分配金额。"
+  },
+  {
+   "var": "donation",
+   "meaning": "连续变量，表示被试的捐赠金额。"
+  },
+  {
+   "var": "gender",
+   "meaning": "分类变量，表示被试性别。"
+  },
+  {
+   "var": "age",
+   "meaning": "连续变量，表示被试年龄（岁）。"
+  },
+  {
+   "var": "national",
+   "meaning": "分类变量，表示被试国籍。"
+  },
+  {
+   "var": "field_study",
+   "meaning": "分类变量，表示被试所学专业领域。"
+  },
+  {
+   "var": "rely",
+   "meaning": "连续变量，表示个体在特定情境下的依赖程度评分，取值范围依量表而定，分数越高表示依赖程度越强。"
+  }
+ ]
+}

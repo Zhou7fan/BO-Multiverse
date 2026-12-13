@@ -1,0 +1,26 @@
+{
+ "paper_id": "Desmond_Demography_2015_qQ9Z",
+ "target_d": 0.1865,
+ "original_statistic_report": "2.1600",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "2010_SFGeoFileTemplate.xls",
+  "MARS Variables.xlsx",
+  "MARS_Data.csv",
+  "MARS_Version 2_Open-Ended Responses_Sections F,G,H.xls",
+  "MARS_Version1.Open-Ended Responses.xls",
+  "MARS_Version2.Open-Ended Notes.xlsx",
+  "Seq47.xls",
+  "dataset_ready.csv",
+  "g20105wi.csv",
+  "handcoding.csv",
+  "handcoding_notes.csv",
+  "mars_open_code.csv",
+  "mars_open_coded.csv",
+  "open_ended_move_responses_manually_coded_binary.csv",
+  "open_ended_move_responses_uncoded.csv",
+  "reasonmove.csv"
+ ],
+ "status": "todo"
+}

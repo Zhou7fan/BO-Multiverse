@@ -1,0 +1,84 @@
+{
+ "paper_id": "Cohen_AmEcoRev_2015_2lb5",
+ "reference_d": 0.4076,
+ "target_definition": "ACT 补贴（act_any，即任一 ACT 价格档位 40/60/100 可及）对实际服用 ACT（took_act）的效应，在首次发作、非事后、未做 RDT 的子样本上以家庭聚类稳健 t 统计量估计，并换算为 multi100 口径的 cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "effect_size_conversion",
+   "name": "统计量转标准化效应量",
+   "description": "将 t 或 z 检验统计量换算为标准化效应量 Cohen's d，并保留原统计量的符号方向。t 统计量先按 r = √(t²/(t²+df))·sign(t) 得到相关系数，再按 d = 2r/√(1−r²) 换算；z 统计量先按 r = tanh(|z|·√(1/(n−3)))·sign(z) 得到相关系数，再按同一公式换算。输入为统计量类型、取值、自由度与样本量，输出为带符号的 d 值，类型不支持时返回缺失。",
+   "input": "统计量类型（'t'/'z'）、统计量数值、自由度 df、样本量 n",
+   "output": "标量 Cohen's d（带符号）",
+   "code": "d_from_stat <- function(st, val, df, n) {\n  if (st == \"t\") { r <- sqrt(val^2/(val^2+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"z\") { r <- tanh(abs(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else d <- NA\n  return(d * sign(val))\n}"
+  },
+  {
+   "id": "s02",
+   "type": "data_loading",
+   "name": "载入依赖包与数据",
+   "description": "加载用于读取外部数据格式与估计固定效应模型的 R 包，并读入一个已保存的主分析数据框。适用于分析流程起始阶段的数据准备，输出为可直接用于后续筛选与建模的数据框对象。",
+   "input": "工作目录下的 AER2013-0267_data-code/ACT_IllLvlMainWithMalProbs_FINAL_pub.dta",
+   "output": "数据框 d（原始全样本）",
+   "code": "suppressMessages(library(haven)); suppressMessages(library(fixest))\nd <- read_dta(\"AER2013-0267_data-code/ACT_IllLvlMainWithMalProbs_FINAL_pub.dta\")"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "按条件筛选子样本",
+   "description": "依据若干二值条件对数据框做行级逻辑与筛选，保留同时满足全部条件的观测。适用于构建分析子样本，输入为原始数据框与条件表达式，输出为筛选后的子集数据框。",
+   "input": "数据框 d",
+   "output": "子样本数据框 d2",
+   "code": "d2 <- d[d$first_ep==1 & d$ex_post==0 & d$rdt_any==0, ]"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "构造二值处理变量",
+   "description": "将多个取值为 0/1 的指标按逻辑或合并，并转换为整数型 0/1 处理变量。适用于由多档位指标合成单一暴露或处理指示变量的场景，输入为若干二值列，输出为新增的整数型处理列。",
+   "input": "子样本数据框 d2（含 act40、act60、act100）",
+   "output": "新增整数型 act_any 列的 d2",
+   "code": "d2$act_any <- as.integer(d2$act40 | d2$act60 | d2$act100)"
+  },
+  {
+   "id": "s05",
+   "type": "estimator+se_adjustment",
+   "name": "分层固定效应线性回归",
+   "description": "拟合普通最小二乘线性回归，纳入分层虚拟变量作为固定效应并控制若干协变量，标准误按聚类变量做聚类稳健调整。适用于含分层结构与重复观测单位的面板或横截面数据，输入为数据框与模型公式，输出为含系数表与聚类信息的模型对象。",
+   "input": "数据框 d2（took_act、act_any、totstrata、ex_post、B_head_age_imputed、B_head_age_missing、householdid）",
+   "output": "feols 模型对象 m",
+   "code": "m <- feols(took_act ~ act_any + i(totstrata) + ex_post + B_head_age_imputed + B_head_age_missing, data = d2, cluster = ~householdid)"
+  },
+  {
+   "id": "s06",
+   "type": "estimator",
+   "name": "提取系数与聚类信息",
+   "description": "从已拟合的回归模型中提取指定处理项的 t 统计量，并基于完整案例统计有效样本量与唯一聚类数，以聚类数减一确定自由度。适用于聚类稳健推断后的效应量换算准备，输出为 t 值、有效样本量、聚类数与自由度。",
+   "input": "feols 模型 m、数据框 d2",
+   "output": "tval（t 值）、idx（有效观测索引）、nc（聚类数）、df_use（自由度）",
+   "code": "tval <- summary(m)$coeftable[\"act_any\", \"t value\"]\nidx <- which(complete.cases(d2[, c(\"took_act\", \"act_any\", \"totstrata\", \"ex_post\",\n                                   \"B_head_age_imputed\", \"B_head_age_missing\", \"householdid\")]))\nnc <- length(unique(d2$householdid[idx]))\ndf_use <- nc - 1"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion+reporting",
+   "name": "换算并输出效应量",
+   "description": "以模型提取的 t 值、聚类自由度与有效样本量调用统计量换算函数得到标准化效应量，并按固定格式打印 t 值、样本量、聚类数、自由度与效应量。适用于回归结果的效应量报告环节，输入为 t 值、自由度与样本量，输出为控制台文本报告。",
+   "input": "tval、df_use、idx（有效观测索引）",
+   "output": "d_est 标量及格式化打印（COHENS_D、STAT_INFO）",
+   "code": "d_est <- d_from_stat(\"t\", tval, df_use, length(idx))\ncat(sprintf(\"act_any t=%.4f n=%d clusters=%d\\n\", tval, length(idx), nc))\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO t %.6f df=%.1f n=%d\\n', tval, df_use, length(idx)))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 0.4076,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

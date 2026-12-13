@@ -1,0 +1,74 @@
+{
+ "paper_id": "Ihme_JournExpPoliSci_2018_xYbO",
+ "reference_d": 0.4234,
+ "target_definition": "在政治兴趣控制下，女性参与者中未激活刻板印象条件（Stereotypaktivierung=0）与激活刻板印象条件（Stereotypaktivierung=2）之间政治知识得分的差异，换算为 Cohen's d（符号保留，正值表示未激活条件得分更高）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "effect_size_conversion",
+   "name": "统计量换算效应量",
+   "description": "将检验统计量换算为带符号的标准化均值差 d。对 t 统计量先用 r = √(t²/(t²+df)) 求相关，再按 d = 2r/√(1−r²) 转换；对 z 统计量先用 r = tanh(|z|·√(1/(n−3))) 求相关再同样转换，最终乘以统计量符号。输入为统计量类型、取值、自由度或样本量，输出单个 d 值，类型不支持时返回缺失。",
+   "input": "统计量类型字符串 st、统计量数值 val、自由度 df、样本量 n",
+   "output": "数值型 Cohen's d（带符号）",
+   "code": "d_from_stat <- function(st, val, df, n) {\n  if (st == \"t\") {\n    r <- sqrt(val^2 / (val^2 + df))\n    d <- 2 * r / sqrt(1 - r^2)\n  } else if (st == \"z\") {\n    r <- tanh(abs(val) * sqrt(1 / (n - 3)))\n    d <- 2 * r / sqrt(1 - r^2)\n  } else {\n    d <- NA_real_\n  }\n  d * sign(val)\n}"
+  },
+  {
+   "id": "s02",
+   "type": "data_loading",
+   "name": "读入统计软件数据",
+   "description": "加载 haven 读取库并将外部统计软件格式（如 SPSS）的被试级数据文件读入为数据框。适用于需在 R 中直接使用原始数据文件且保留变量标签与缺失编码的场景，输出为可后续筛选与分析的数据框。",
+   "input": "无（依赖工作目录下的 .sav 文件）",
+   "output": "数据框 dat",
+   "code": "suppressMessages(library(haven))\ndat <- read_sav(\"data_project_207487_2015_06_08 Study 2.sav\")"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "筛选分析样本",
+   "description": "按有效标记、性别与两水平实验条件等逻辑条件对数据框做行子集筛选，并剔除关键连续变量缺失的记录。适用于分析前的样本限定，输出为仅含符合条件且无关键缺失的观测的数据框。",
+   "input": "数据框 dat",
+   "output": "筛选后的数据框 d",
+   "code": "d <- dat[dat$Filter == 1 & dat$gender == 1 & dat$Stereotypaktivierung %in% c(0, 2) & !is.na(dat$PolWis_score), ]"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "等方差两样本检验",
+   "description": "以连续变量为因变量、两水平分组变量为自变量，执行假定方差齐性的独立样本 t 检验（合并方差）。适用于两组独立样本均值差异检验，输出 t 统计量、自由度与 p 值等结果对象。",
+   "input": "筛选后的数据框 d",
+   "output": "t 检验结果对象 tt",
+   "code": "tt <- t.test(PolWis_score ~ Stereotypaktivierung, data = d, var.equal = TRUE)"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "检验结果换算效应量",
+   "description": "从 t 检验结果对象中提取 t 统计量、自由度并结合样本量，换算为带符号的标准化均值差 d。换算路径为 r = √(t²/(t²+df)) 后 d = 2r/√(1−r²)，输出单个效应量数值。",
+   "input": "t 检验对象 tt、分析样本行数 nrow(d)",
+   "output": "数值型 Cohen's d（d_est）",
+   "code": "d_est <- d_from_stat(\"t\", tt$statistic, tt$parameter, nrow(d))"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印检验与效应量",
+   "description": "将 t 检验的统计量与自由度以及换算得到的标准化均值差效应量按固定格式输出到控制台。适用于结果汇报与日志记录，输出为格式化文本行，不返回数值对象。",
+   "input": "t 检验对象 tt、效应量 d_est",
+   "output": "控制台打印的 t/df 行与 COHENS_D 行",
+   "code": "cat(sprintf(\"pooled t=%.4f df=%.1f\\n\", tt$statistic, tt$parameter))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.4143,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

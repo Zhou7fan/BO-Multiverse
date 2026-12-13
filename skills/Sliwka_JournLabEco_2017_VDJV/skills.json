@@ -1,0 +1,84 @@
+{
+ "paper_id": "Sliwka_JournLabEco_2017_VDJV",
+ "reference_d": 0.297,
+ "target_definition": "持续小幅加薪（T_Continuous，tr3）相对于固定工资（Baseline）对总绩效（对数化总产出）的效应，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Sliwka_JournLabEco_2017_VDJV_s01",
+   "type": "data_loading",
+   "name": "读入 Stata 实验数据",
+   "description": "使用 haven::read_dta 读入论文目录下的 Data_Wage_Increases_JOLE.dta，得到原始实验数据框 d（含 subject、mainexp、output、tr1、tr2、tr3、ability 等变量）。适用于复现分析的起点；输入为相对路径数据文件，输出为原始数据框 d。",
+   "input": "Data_Wage_Increases_JOLE.dta（论文目录下相对路径）",
+   "output": "原始数据框 d",
+   "code": "suppressMessages(library(haven))\n\nd <- read_dta(\"Data_Wage_Increases_JOLE.dta\")"
+  },
+  {
+   "id": "Sliwka_JournLabEco_2017_VDJV_s02",
+   "type": "sample_restriction",
+   "name": "限定主实验样本",
+   "description": "保留 mainexp 非缺失且等于 1 的观测，得到主实验分析样本 d1。适用于需要排除非主实验轮次/补充实验数据时；输入为原始数据框 d，输出为筛选后的数据框 d1。",
+   "input": "原始数据框 d",
+   "output": "主实验样本数据框 d1",
+   "code": "d1 <- d[!is.na(d$mainexp) & d$mainexp == 1, ]"
+  },
+  {
+   "id": "Sliwka_JournLabEco_2017_VDJV_s03",
+   "type": "aggregation",
+   "name": "按被试汇总产出与处理变量",
+   "description": "在主实验样本 d1 上按 subject 聚合：对 output 求和（na.rm=TRUE）得到被试总产出 out_sum；对 tr1、tr2、tr3、ability 取均值得到 other；再按 subject 合并为被试层面数据框 subj。适用于把期间层面数据压缩为被试层面分析单元时；输入为 d1，输出为被试层面数据框 subj。",
+   "input": "主实验样本数据框 d1",
+   "output": "被试层面数据框 subj（含 output、tr1、tr2、tr3、ability）",
+   "code": "out_sum <- aggregate(output ~ subject, data = d1, FUN = sum, na.rm = TRUE)\nother   <- aggregate(cbind(tr1, tr2, tr3, ability) ~ subject,\n                     data = d1, FUN = mean, na.rm = TRUE)\nsubj <- merge(out_sum, other, by = \"subject\")"
+  },
+  {
+   "id": "Sliwka_JournLabEco_2017_VDJV_s04",
+   "type": "variable_construction",
+   "name": "构造对数总产出",
+   "description": "对被试总产出做 log(output + 1) 变换，生成因变量 lnOutput，用于处理产出右偏与零值。适用于被试层面数据已合并完成后；输入为 subj，输出为新增 lnOutput 列的 subj。",
+   "input": "被试层面数据框 subj",
+   "output": "含 lnOutput 的 subj",
+   "code": "subj$lnOutput <- log(subj$output + 1)"
+  },
+  {
+   "id": "Sliwka_JournLabEco_2017_VDJV_s05",
+   "type": "estimator",
+   "name": "OLS 回归 lnOutput 对处理与能力",
+   "description": "以 lnOutput 为因变量，对 tr1、tr2、tr3、ability 做普通最小二乘回归，得到模型 m；同时记录样本量 n、系数个数 k、残差自由度 df、设计矩阵 X 与残差 u，供后续稳健标准误计算。适用于被试层面数据构造完毕后估计处理效应时；输入为 subj，输出为 lm 模型 m 及 n、k、df、X、u。",
+   "input": "含 lnOutput 的被试层面数据框 subj",
+   "output": "lm 模型 m 及 n、k、df、X、u",
+   "code": "m <- lm(lnOutput ~ tr1 + tr2 + tr3 + ability, data = subj)\nn <- nrow(subj)\nk <- length(coef(m))\ndf <- n - k\nX <- model.matrix(m)\nu <- resid(m)"
+  },
+  {
+   "id": "Sliwka_JournLabEco_2017_VDJV_s06",
+   "type": "se_adjustment",
+   "name": "HC1 稳健标准误",
+   "description": "用三明治公式计算异方差稳健（HC1，含 n/df 小样本校正）协方差矩阵 V：bread = (X'X)^{-1}，meat = X'diag(u^2)X，V = bread %*% meat %*% bread * (n/df)；再取对角线平方根得到系数标准误 se。适用于 OLS 估计后需要稳健推断时；输入为 X、u、n、df，输出为稳健标准误向量 se。",
+   "input": "设计矩阵 X、残差 u、样本量 n、自由度 df",
+   "output": "稳健标准误向量 se",
+   "code": "bread <- solve(crossprod(X))\nV <- bread %*% (t(X) %*% (X * u^2)) %*% bread * (n / df)\nse <- sqrt(diag(V))"
+  },
+  {
+   "id": "Sliwka_JournLabEco_2017_VDJV_s07",
+   "type": "effect_size_conversion",
+   "name": "由 t 值换算 Cohen's d",
+   "description": "提取 tr3（T_Continuous）系数 b 与其稳健标准误 se[\"tr3\"]，计算 t 值 tval = b/se；再由 t 值经 r = sqrt(t^2/(t^2+df))、d = sign(t)*2r/sqrt(1-r^2) 换算为 Cohen's d（保留符号），并打印 COHENS_D 与 STAT_INFO（t 值、df、n）。适用于需要把回归系数检验统计量统一为 multi100 口径效应量时；输入为模型 m、se、df、n，输出为 dval 及打印结果。",
+   "input": "模型 m、稳健标准误 se、自由度 df、样本量 n",
+   "output": "Cohen's d 数值 dval 及控制台打印 COHENS_D / STAT_INFO",
+   "code": "b <- coef(m)[\"tr3\"]\ntval <- b / se[\"tr3\"]\n\nr <- sqrt(tval^2 / (tval^2 + df))\ndval <- sign(tval) * 2 * r / sqrt(1 - r^2)\n\ncat(sprintf('COHENS_D %.4f\\n', dval))\ncat(sprintf('STAT_INFO %s %.6f df=%.1f n=%d\\n', 't', tval, df, n))"
+  }
+ ],
+ "pipeline_order": [
+  "Sliwka_JournLabEco_2017_VDJV_s01",
+  "Sliwka_JournLabEco_2017_VDJV_s02",
+  "Sliwka_JournLabEco_2017_VDJV_s03",
+  "Sliwka_JournLabEco_2017_VDJV_s04",
+  "Sliwka_JournLabEco_2017_VDJV_s05",
+  "Sliwka_JournLabEco_2017_VDJV_s06",
+  "Sliwka_JournLabEco_2017_VDJV_s07"
+ ],
+ "target_d": 0.297,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

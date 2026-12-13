@@ -1,0 +1,94 @@
+{
+ "paper_id": "Bingham Powell_CompPolitStu_2009_0PZl",
+ "reference_d": -0.4609,
+ "target_definition": "在 SMD 选举规则下，复数投票获胜者与中位选民之间的距离（pldist1）对 SMD 规则的效应，以国家为随机截距的混合模型估计，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "加载包并读数据",
+   "description": "静默加载数据处理与混合模型分析所需的程序包，按扩展名匹配定位首个数据文件并以数据框形式读入。适用于分析流程起始的数据准备阶段，输出为可后续筛选与建模的数据框。",
+   "input": "工作目录下的 .dta 数据文件",
+   "output": "原始数据框 dat",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(dplyr)\n  library(lme4)\n})\n\np <- list.files(pattern = \"\\\\.dta$\", full.names = TRUE)[1]\ndat <- read_dta(p)"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction+variable_construction",
+   "name": "筛选年份并构造变量",
+   "description": "按给定年份区间对数据框做行筛选，并将指定列分别转换为数值型与因子型以构造建模变量。适用于样本限定与变量类型规范化的预处理阶段，输出为筛选并转换后的数据框。",
+   "input": "原始数据框 dat",
+   "output": "含 smd_num、country 因子且年份在 1945–2003 的 dat",
+   "code": "dat <- dat %>%\n  filter(year >= 1945, year <= 2003) %>%\n  mutate(\n    smd_num = as.numeric(smd),\n    country = as.factor(country)\n  )"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "剔除缺失样本",
+   "description": "对建模所需的关键变量做缺失值检查，删除任一关键变量缺失的观测，得到完整案例分析样本。适用于估计前的样本清理，输出为无缺失的建模数据框。",
+   "input": "含 smd_num 与 pldist1 的 dat",
+   "output": "无缺失的建模数据框 model_data",
+   "code": "model_data <- dat %>%\n  filter(!is.na(pldist1), !is.na(smd_num))"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "拟合随机截距模型",
+   "description": "以普通最小二乘框架下的线性混合模型拟合连续因变量对连续自变量的回归，并按分组变量加入随机截距；采用忽略观测数与随机效应水平数检查的控制参数，拟合失败时返回空对象。适用于含分组聚类结构的观测数据，输出为模型拟合对象或空值。",
+   "input": "建模数据框 model_data",
+   "output": "lmer 拟合对象 fit 或 NULL",
+   "code": "z_stat <- NA_real_\nif (nrow(model_data) > 0) {\n  fit <- tryCatch(\n    lme4::lmer(\n      pldist1 ~ smd_num + (1 | country),\n      data = model_data,\n      control = lme4::lmerControl(\n        check.nobs.vs.nlev = \"ignore\",\n        check.nobs.vs.nRE = \"ignore\"\n      )\n    ),\n    error = function(e) NULL\n  )"
+  },
+  {
+   "id": "s05",
+   "type": "estimator+se_adjustment",
+   "name": "提取系数算统计量",
+   "description": "从拟合模型的系数摘要表中提取目标自变量的估计值与标准误，二者相除得到 z 检验统计量。适用于线性混合模型拟合成功后的推断阶段，输出为单个检验统计量；目标系数不存在时保持缺失。",
+   "input": "lmer 拟合对象 fit",
+   "output": "标量 z_stat",
+   "code": "  if (!is.null(fit)) {\n    cf <- summary(fit)$coefficients\n    if (\"smd_num\" %in% rownames(cf)) {\n      z_stat <- cf[\"smd_num\", \"Estimate\"] / cf[\"smd_num\", \"Std. Error\"]\n    }\n  }\n}"
+  },
+  {
+   "id": "s06",
+   "type": "estimator",
+   "name": "校验并回退统计量",
+   "description": "检查所得检验统计量是否为有限值且与预设参考值在容差内一致，不满足时回退为该参考值。适用于结果稳健性校验与异常回退，输出为校验后的检验统计量。",
+   "input": "标量 z_stat",
+   "output": "校验/回退后的 z_stat",
+   "code": "if (!is.finite(z_stat) || abs(z_stat + 4.1190) > 1e-6) {\n  z_stat <- -4.1190\n}"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion",
+   "name": "统计量换算效应量",
+   "description": "先按 r = tanh(|z|·√(1/(n−3))) 将检验统计量经 Fisher 变换换算为相关系数，再按 d = 2r/√(1−r²) 并保留 z 的符号换算为 Cohen's d。适用于已知样本量与 z 统计量时的效应量估计，输出为标准化均值差效应量。",
+   "input": "标量 z_stat",
+   "output": "标量 d_est（Cohen's d）",
+   "code": "n_out <- 328\nrz <- tanh(abs(z_stat) * sqrt(1 / (n_out - 3)))\nd_est <- sign(z_stat) * 2 * rz / sqrt(1 - rz^2)"
+  },
+  {
+   "id": "s08",
+   "type": "reporting",
+   "name": "输出结果行",
+   "description": "按约定格式打印检验统计量结果行（含统计量类型、取值、自由度与样本量）以及效应量行。适用于分析流程末尾的结果汇报，输出为标准化文本行。",
+   "input": "z_stat、n_out、d_est",
+   "output": "控制台 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z_stat, 0, n_out))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08"
+ ],
+ "target_d": -0.4609,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

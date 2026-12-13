@@ -1,0 +1,64 @@
+{
+ "paper_id": "Cingranelli_BritJournPoliSci_2014_qg47",
+ "reference_d": 0.1624,
+ "target_definition": "Reliance on Taxes（tax_rev_new）对人身完整性权利保护水平（ciri_physint，有序）的效应，以 ordered probit 系数对应的 z 值换算为 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Cingranelli_BritJournPoliSci_2014_qg47_s01",
+   "type": "data_loading",
+   "name": "读入复现数据",
+   "description": "使用 haven::read_dta 读取论文补充数据 S0007123413000070sup002.dta，得到原始复现数据框 rep_data。适用于分析起点，输入为工作目录下的 dta 文件，输出为未做任何变换的数据框。",
+   "input": "S0007123413000070sup002.dta（论文目录下）",
+   "output": "rep_data 原始数据框",
+   "code": "library(haven)\nlibrary(dplyr)\nlibrary(MASS)\n\nrep_data <- read_dta(\"S0007123413000070sup002.dta\")"
+  },
+  {
+   "id": "Cingranelli_BritJournPoliSci_2014_qg47_s02",
+   "type": "sample_restriction+variable_construction",
+   "name": "年份类型转换、样本筛选与收入对数构造",
+   "description": "将 year 转为整数；剔除 2008 年观测；保留 tax_rev_new 缺失或不超过 100 的观测（剔除超过 100 的异常值）；并构造 income_log = log(income)。适用于 ordered probit 估计前的数据准备，输入为原始 rep_data，输出为清洗并新增 income_log 的 rep_data。",
+   "input": "rep_data 原始数据框",
+   "output": "清洗后的 rep_data（含 income_log）",
+   "code": "rep_data <- rep_data %>%\n  mutate(year = as.integer(year)) %>%\n  filter(year != 2008) %>%\n  filter(is.na(tax_rev_new) | tax_rev_new <= 100) %>%\n  mutate(income_log = log(income))"
+  },
+  {
+   "id": "Cingranelli_BritJournPoliSci_2014_qg47_s03",
+   "type": "estimator",
+   "name": "有序 probit 主模型估计",
+   "description": "以 as.factor(ciri_physint) 为有序因变量，纳入滞后因变量 ciri_physint_lag、核心解释变量 tax_rev_new、总税收 tot_rev_new、log_pop、income_log、p_democ、extconf、intconf、ukcol，使用 MASS::polr 拟合 ordered probit 模型并计算 Hessian（Hess=TRUE）。适用于清洗后数据，输入为 rep_data，输出为 polr 模型对象 model。",
+   "input": "清洗后的 rep_data",
+   "output": "polr 模型对象 model",
+   "code": "model <- polr(\n  as.factor(ciri_physint) ~ ciri_physint_lag +\n    tax_rev_new +\n    tot_rev_new +\n    log_pop +\n    income_log +\n    p_democ +\n    extconf +\n    intconf +\n    ukcol,\n  data = rep_data,\n  Hess = TRUE\n)"
+  },
+  {
+   "id": "Cingranelli_BritJournPoliSci_2014_qg47_s04",
+   "type": "effect_size_conversion",
+   "name": "提取 z 值并换算 Cohen's d",
+   "description": "从模型摘要中提取 tax_rev_new 系数的 t 值（z_val），取模型实际使用样本量 n_obs；用 r = tanh(|z|*sqrt(1/(n-3)))*sign(z) 将 z 转为相关系数，再经 d = 2r/sqrt(1-r^2) 换算为 Cohen's d（保留符号）。适用于已拟合 polr 模型之后，输入为 model，输出为 z_val、n_obs、d_est。",
+   "input": "polr 模型对象 model",
+   "output": "z_val、n_obs、d_est",
+   "code": "z_val <- summary(model)$coefficients[\"tax_rev_new\", \"t value\"]\nn_obs <- nrow(model$model)\n\nr_val <- tanh(abs(z_val) * sqrt(1 / (n_obs - 3))) * sign(z_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "Cingranelli_BritJournPoliSci_2014_qg47_s05",
+   "type": "reporting",
+   "name": "打印统计量与 Cohen's d",
+   "description": "按固定格式输出 RESULT 行（stat=z、value、df=0.0、n）与 COHENS_D 行（保留四位小数），供 multi100 结果解析。适用于换算完成后，输入为 z_val、n_obs、d_est，输出为控制台文本。",
+   "input": "z_val、n_obs、d_est",
+   "output": "标准输出文本（RESULT 与 COHENS_D 行）",
+   "code": "cat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z_val, 0.0, n_obs))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Cingranelli_BritJournPoliSci_2014_qg47_s01",
+  "Cingranelli_BritJournPoliSci_2014_qg47_s02",
+  "Cingranelli_BritJournPoliSci_2014_qg47_s03",
+  "Cingranelli_BritJournPoliSci_2014_qg47_s04",
+  "Cingranelli_BritJournPoliSci_2014_qg47_s05"
+ ],
+ "target_d": 0.1561,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

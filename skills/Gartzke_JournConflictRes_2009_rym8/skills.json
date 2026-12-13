@@ -1,0 +1,74 @@
+{
+ "paper_id": "Gartzke_JournConflictRes_2009_rym8",
+ "reference_d": 0.0207,
+ "target_definition": "核武器能力（nukeduma）对其他国家承认（recog1duml）的效应，以 logit 系数经 z 值换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Gartzke_JournConflictRes_2009_rym8_s01",
+   "type": "effect_size_conversion",
+   "name": "z 值到 Cohen's d 的换算函数",
+   "description": "定义一个辅助函数 d_z(z, n)，把回归系数的 z 统计量按相关系数 r = tanh(|z|*sqrt(1/(n-3))) 换算为 Cohen's d = 2r/sqrt(1-r^2)，并保留 z 的符号。适用于任何已获得系数 z 值与样本量的场景；输入为 z 值与样本量 n，输出为标量 Cohen's d。",
+   "input": "z 统计量（数值）、样本量 n（整数）",
+   "output": "标量 Cohen's d（保留符号）",
+   "code": "d_z <- function(z, n) {\n  r <- tanh(abs(z) * sqrt(1 / (n - 3)))\n  2 * r / sqrt(1 - r^2) * sign(z)\n}"
+  },
+  {
+   "id": "Gartzke_JournConflictRes_2009_rym8_s02",
+   "type": "data_loading",
+   "name": "读入压缩回归数据",
+   "description": "从论文目录读取压缩后的回归数据集 compressed_regression_dat.csv，字符串列保持原样不转因子。适用于复现分析的起点；输入为 CSV 文件路径，输出为数据框 data。",
+   "input": "compressed_regression_dat.csv（论文目录内）",
+   "output": "数据框 data",
+   "code": "data <- read.csv(\"compressed_regression_dat.csv\", stringsAsFactors = FALSE)"
+  },
+  {
+   "id": "Gartzke_JournConflictRes_2009_rym8_s03",
+   "type": "sample_restriction",
+   "name": "按分析变量做完整案例筛选",
+   "description": "指定分析所需变量（因变量 recog1duml、核心自变量 nukeduma、FAMD 前三个维度 Dim.1/Dim.2/Dim.3），仅保留这些列均无缺失的完整案例，得到估计样本 dat_mod。适用于估计前的样本限定；输入为数据框 data，输出为筛选后的数据框 dat_mod。",
+   "input": "数据框 data",
+   "output": "完整案例数据框 dat_mod",
+   "code": "keep <- c(\"recog1duml\", \"nukeduma\", \"Dim.1\", \"Dim.2\", \"Dim.3\")\ndat_mod <- data[complete.cases(data[, keep]), ]"
+  },
+  {
+   "id": "Gartzke_JournConflictRes_2009_rym8_s04",
+   "type": "estimator",
+   "name": "logit 模型估计核能力对承认的效应",
+   "description": "以 recog1duml 为因变量、nukeduma 为核心自变量并控制 Dim.1/Dim.2/Dim.3，在 dat_mod 上拟合二项 logit 模型（binomial, logit 链接），并提取系数表 coef_sum。适用于二值结果变量的主效应估计；输入为 dat_mod，输出为 glm 拟合对象 fit 与系数摘要 coef_sum。",
+   "input": "数据框 dat_mod",
+   "output": "glm 对象 fit、系数表 coef_sum",
+   "code": "fit <- glm(recog1duml ~ nukeduma + Dim.1 + Dim.2 + Dim.3,\n           data = dat_mod, family = binomial(link = \"logit\"))\ncoef_sum <- summary(fit)$coefficients"
+  },
+  {
+   "id": "Gartzke_JournConflictRes_2009_rym8_s05",
+   "type": "se_adjustment+effect_size_conversion",
+   "name": "提取 z 值与样本量并换算 Cohen's d",
+   "description": "从系数表中取出 nukeduma 的 z 值，取估计样本行数作为 n，调用 d_z 换算为 Cohen's d。适用于已拟合 logit 模型、需要把系数显著性统计量转为标准化效应量的场景；输入为 coef_sum 与 dat_mod，输出为 z_value、n_obs 与 d_est。",
+   "input": "系数表 coef_sum、数据框 dat_mod",
+   "output": "z_value、n_obs、d_est",
+   "code": "z_value <- coef_sum[\"nukeduma\", \"z value\"]\nn_obs <- nrow(dat_mod)\n\nd_est <- d_z(z_value, n_obs)"
+  },
+  {
+   "id": "Gartzke_JournConflictRes_2009_rym8_s06",
+   "type": "reporting",
+   "name": "打印结果与 COHENS_D",
+   "description": "按统一格式打印 RESULT 行（stat=z、value=z 值、df=0、n=样本量）以及 COHENS_D 行（保留四位小数），供 multi100 汇总解析。适用于分析末尾的结果输出；输入为 z_value、n_obs、d_est，输出为控制台文本。",
+   "input": "z_value、n_obs、d_est",
+   "output": "控制台 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z_value, 0, n_obs))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Gartzke_JournConflictRes_2009_rym8_s01",
+  "Gartzke_JournConflictRes_2009_rym8_s02",
+  "Gartzke_JournConflictRes_2009_rym8_s03",
+  "Gartzke_JournConflictRes_2009_rym8_s04",
+  "Gartzke_JournConflictRes_2009_rym8_s05",
+  "Gartzke_JournConflictRes_2009_rym8_s06"
+ ],
+ "target_d": 0.0218,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

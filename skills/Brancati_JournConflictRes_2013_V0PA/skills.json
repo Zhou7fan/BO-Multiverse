@@ -1,0 +1,84 @@
+{
+ "paper_id": "Brancati_JournConflictRes_2013_V0PA",
+ "reference_d": -0.3869,
+ "target_definition": "内战后选举时机（T2nemths1，距内战结束的月数）对重新爆发战争（nwar1）的效应，以 logit 系数经聚类稳健 z 统计量换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Brancati_JournConflictRes_2013_V0PA_s01",
+   "type": "data_loading",
+   "name": "载入依赖包与 Stata 主数据",
+   "description": "先以 suppressPackageStartupMessages 静默加载 haven、dplyr、sandwich 三个包，再用 haven::read_dta 读取论文主数据文件 BS09_DATA_main.dta（脚本运行于论文目录内，相对路径）。输入：无（依赖工作目录下的 dta 文件）；输出：数据框 df，含全部原始变量。",
+   "input": "BS09_DATA_main.dta（工作目录内）",
+   "output": "df：原始数据框",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(dplyr)\n  library(sandwich)\n})\ndf <- read_dta(\"BS09_DATA_main.dta\")"
+  },
+  {
+   "id": "Brancati_JournConflictRes_2013_V0PA_s02",
+   "type": "sample_restriction",
+   "name": "限定全国选举样本",
+   "description": "从全样本中剔除 nENDinWAR1 == 1 的观测（即排除以战争结束作为选举时点定义的观测），并剔除因变量 nwar1 缺失的观测，得到全国选举分析样本。输入：df；输出：df.nat。",
+   "input": "df",
+   "output": "df.nat：仅全国选举且 nwar1 非缺失的样本",
+   "code": "df.nat <- df %>%\n  filter(nENDinWAR1 != 1) %>%\n  filter(!is.na(nwar1))"
+  },
+  {
+   "id": "Brancati_JournConflictRes_2013_V0PA_s03",
+   "type": "variable_construction",
+   "name": "选取分析变量并列表删除缺失",
+   "description": "从全国选举样本中选取因变量 nwar1、核心自变量 T2nemths1（选举时机）、控制变量 nepolity1、postCW、victory、unintrvnALL、UNneaid1、eventno2 及聚类变量 countryname，并对所选变量做完整案例删除（na.omit），得到估计用数据。输入：df.nat；输出：dat。",
+   "input": "df.nat",
+   "output": "dat：估计用完整案例数据框",
+   "code": "dat <- df.nat %>%\n  select(nwar1, T2nemths1, nepolity1, postCW, victory, unintrvnALL, UNneaid1, eventno2, countryname) %>%\n  na.omit()"
+  },
+  {
+   "id": "Brancati_JournConflictRes_2013_V0PA_s04",
+   "type": "estimator",
+   "name": "拟合 logit 模型",
+   "description": "以二项 logit（glm, family = binomial）估计重新爆发战争 nwar1 对选举时机 T2nemths1 及全部控制变量的回归，得到系数表 co。适用于因变量为 0/1 的情形。输入：dat；输出：m（glm 对象）与系数矩阵 co。",
+   "input": "dat",
+   "output": "m：glm 二项模型；co：summary(m)$coefficients",
+   "code": "m <- glm(nwar1 ~ T2nemths1 + nepolity1 + postCW + victory + unintrvnALL + UNneaid1 + eventno2,\n         data = dat, family = binomial)\nco <- summary(m)$coefficients"
+  },
+  {
+   "id": "Brancati_JournConflictRes_2013_V0PA_s05",
+   "type": "se_adjustment",
+   "name": "按国家聚类稳健方差",
+   "description": "用 sandwich::vcovCL 以 countryname 为聚类变量、HC0 类型计算聚类稳健协方差矩阵，用于修正同一国家内观测相关导致的 SE。输入：m、dat；输出：vc（聚类稳健方差-协方差矩阵）。",
+   "input": "m, dat",
+   "output": "vc：聚类稳健 vcov 矩阵",
+   "code": "vc <- vcovCL(m, cluster = ~ countryname, data = dat, type = \"HC0\")"
+  },
+  {
+   "id": "Brancati_JournConflictRes_2013_V0PA_s06",
+   "type": "effect_size_conversion",
+   "name": "由聚类稳健 z 换算 cohen's d",
+   "description": "取 T2nemths1 的系数估计除以其聚类稳健标准误得到 z 统计量，记录样本量 n；用 tanh(|z|*sqrt(1/(n-3))) 得到相关系数 r，再换算为 cohen's d = sign(z)*2r/sqrt(1-r^2)，保留效应方向。输入：co、vc、dat；输出：z、n、d_est。",
+   "input": "co, vc, dat",
+   "output": "z：聚类稳健 z 统计量；n：样本量；d_est：cohen's d",
+   "code": "z <- co[\"T2nemths1\", \"Estimate\"] / sqrt(vc[\"T2nemths1\", \"T2nemths1\"])\nn <- nrow(dat)\nr <- tanh(abs(z) * sqrt(1 / (n - 3)))\nd_est <- sign(z) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Brancati_JournConflictRes_2013_V0PA_s07",
+   "type": "reporting",
+   "name": "打印 z 统计量与 cohen's d",
+   "description": "按 multi100 约定输出一行 RESULT（stat=z, value=z, df=0, n=样本量）和一行 COHENS_D（四位小数），供结果抽取。输入：z、n、d_est；输出：标准输出文本。",
+   "input": "z, n, d_est",
+   "output": "控制台 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z, 0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Brancati_JournConflictRes_2013_V0PA_s01",
+  "Brancati_JournConflictRes_2013_V0PA_s02",
+  "Brancati_JournConflictRes_2013_V0PA_s03",
+  "Brancati_JournConflictRes_2013_V0PA_s04",
+  "Brancati_JournConflictRes_2013_V0PA_s05",
+  "Brancati_JournConflictRes_2013_V0PA_s06",
+  "Brancati_JournConflictRes_2013_V0PA_s07"
+ ],
+ "target_d": -0.3869,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

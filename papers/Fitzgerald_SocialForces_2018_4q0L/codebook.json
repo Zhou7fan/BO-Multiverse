@@ -1,0 +1,81 @@
+{
+ "paper_id": "Fitzgerald_SocialForces_2018_4q0L",
+ "data_files": [
+  "osfdata/Processed files/compiled.dta",
+  "osfdata/Processed files/epa.dta"
+ ],
+ "codebook": [
+  {
+   "var": "state_id_no",
+   "meaning": "分类变量，美国各州数字编号，取值 1-50（Alabama=1 至 Wyoming=50）"
+  },
+  {
+   "var": "year",
+   "meaning": "连续变量，观测年份"
+  },
+  {
+   "var": "State",
+   "meaning": "分类变量，美国州名文本标识"
+  },
+  {
+   "var": "carbon_unadj",
+   "meaning": "连续变量，未调整的碳排放量数值"
+  },
+  {
+   "var": "carbon_adj",
+   "meaning": "连续变量，经调整后的碳排放量数值"
+  },
+  {
+   "var": "emppop",
+   "meaning": "连续变量，就业人口数或就业人口占比"
+  },
+  {
+   "var": "State_ab",
+   "meaning": "分类变量，美国州名两字母缩写标识"
+  },
+  {
+   "var": "energy",
+   "meaning": "连续变量，能源消费或能源相关指标数值"
+  },
+  {
+   "var": "gdp",
+   "meaning": "连续变量，地区生产总值数值"
+  },
+  {
+   "var": "laborprod",
+   "meaning": "连续变量，劳动生产率数值"
+  },
+  {
+   "var": "manuf",
+   "meaning": "连续变量，制造业产出或制造业相关指标数值"
+  },
+  {
+   "var": "pop",
+   "meaning": "连续变量，人口数量"
+  },
+  {
+   "var": "rgdp",
+   "meaning": "连续变量，实际（不变价）地区生产总值数值"
+  },
+  {
+   "var": "workpop",
+   "meaning": "连续变量，劳动年龄人口或工作人口数量"
+  },
+  {
+   "var": "statecode",
+   "meaning": "分类变量，州代码标识"
+  },
+  {
+   "var": "wrkhrs",
+   "meaning": "连续变量，工作时长或工作小时数"
+  },
+  {
+   "var": "state_fip",
+   "meaning": "标识变量，州联邦信息处理标准（FIPS）代码"
+  },
+  {
+   "var": "epa",
+   "meaning": "连续变量，美国环保署（EPA）相关指标数值"
+  }
+ ]
+}

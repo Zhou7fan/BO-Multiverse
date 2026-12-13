@@ -1,0 +1,12 @@
+{
+ "paper_id": "Pastötter_Cognition_2013_EQxa",
+ "target_d": 0.5047,
+ "original_statistic_report": "3.5505",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Data_Exp1.csv",
+  "dataset.csv"
+ ],
+ "status": "todo"
+}

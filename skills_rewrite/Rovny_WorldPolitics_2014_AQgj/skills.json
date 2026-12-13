@@ -1,0 +1,84 @@
+{
+ "paper_id": "Rovny_WorldPolitics_2014_AQgj",
+ "reference_d": -0.441,
+ "target_definition": "少数民族（其起源地曾为联邦中心）与本国多数族群在左右意识形态自我定位上的差异，以 OLS 系数（maj_fedmin）表示并换算为 multi100 口径的 Cohen's d，符号保留（预期为负，即更偏左）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取Stata数据",
+   "description": "从本地读取 Stata 格式（.dta）文件为数据框，作为后续分析的数据起点。使用 haven 包的 read_dta 完成解析，输入为文件路径，输出为保留变量标签与值标签的数据框。",
+   "input": "文件 ZA4054.dta（论文目录下）",
+   "output": "数据框 dat（原始变量，含 haven 标签）",
+   "code": "suppressPackageStartupMessages(library(haven))\noptions(warn = -1)\n\ndat <- read_dta(\"ZA4054.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "抽取列并转数值",
+   "description": "按列名从数据框中抽取指定若干列，去除 haven 变量标签与值标签后强制转换为数值型。输入为原始数据框与列名集合，输出为仅含所选列且全部为数值型的数据框。",
+   "input": "数据框 dat",
+   "output": "数值型数据框 d0（列：V3, V589, V44, V580, V592, V578, V617）",
+   "code": "d0 <- dat[, c(\"V3\", \"V589\", \"V44\", \"V580\", \"V592\", \"V578\", \"V617\")]\nd0[] <- lapply(d0, function(x) as.numeric(haven::zap_labels(x)))"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "构造分组指示变量",
+   "description": "依据两个分类变量的取值组合，为满足特定组合条件的观测赋予 0/1 指示值，其余观测保持缺失，从而新建一个二值分组变量。输入为含分类列的数据框，输出为新增该指示列的数据框。",
+   "input": "数值型数据框 d0（含 V3, V589）",
+   "output": "d0（新增列 maj_fedmin，取值 0/1/NA）",
+   "code": "d0$maj_fedmin <- NA_real_\nset_min <- function(d, ctry, lang, val) {\n  idx <- which(d$V3 == ctry & d$V589 == lang)\n  d$maj_fedmin[idx] <- val\n  d\n}\nd0 <- set_min(d0, 4, 10, 0);  d0 <- set_min(d0, 4, 27, 1)\nd0 <- set_min(d0, 8, 19, 0);  d0 <- set_min(d0, 8, 27, 1)\nd0 <- set_min(d0, 9, 20, 0);  d0 <- set_min(d0, 9, 27, 1)\nd0 <- set_min(d0, 14, 30, 0); d0 <- set_min(d0, 14, 28, 1)"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "派生协变量并设缺失",
+   "description": "由原始列派生自评、年龄、教育、性别与收入等分析变量，对性别做平移、对收入做反向重编码，并将特定编码值（如拒答、不知道）设为缺失。输入为原始数据框，输出为含派生协变量且缺失已处理的数据框。",
+   "input": "d0（含 V44, V580, V592, V578, V617）",
+   "output": "d0（新增 lr, age, educ, female, income）",
+   "code": "d0$lr <- d0$V44\nd0$lr[!is.na(d0$lr) & d0$lr %in% c(98, 99)] <- NA\nd0$age <- d0$V580\nd0$educ <- d0$V592\nd0$educ[!is.na(d0$educ) & d0$educ == 4] <- NA\nd0$female <- d0$V578 - 1\nd0$income <- (-1 * d0$V617) + 4\nd0$income[!is.na(d0$income) & d0$V617 == 6] <- NA"
+  },
+  {
+   "id": "s05",
+   "type": "sample_restriction",
+   "name": "完整案例筛选",
+   "description": "在分析所需变量集合上执行完整案例（listwise）筛选，剔除任一变量缺失的观测。输入为含派生变量的数据框，输出为无缺失的估计样本。",
+   "input": "d0（含 lr, maj_fedmin, age, educ, female, income, V3）",
+   "output": "分析样本 dm（完整案例）",
+   "code": "vars <- c(\"lr\", \"maj_fedmin\", \"age\", \"educ\", \"female\", \"income\", \"V3\")\ndm <- d0[complete.cases(d0[, vars]), ]"
+  },
+  {
+   "id": "s06",
+   "type": "estimator",
+   "name": "线性回归含固定效应",
+   "description": "以普通最小二乘线性回归估计核心自变量的效应，控制协变量并纳入分组固定效应（以分类变量作为因子进入模型）。输入为完整案例样本，输出为含系数、标准误、t 值与残差自由度的系数表。",
+   "input": "分析样本 dm",
+   "output": "lm 对象 m；系数矩阵 co",
+   "code": "m <- lm(lr ~ maj_fedmin + age + educ + female + income + V3, data = dm)\nco <- summary(m)$coefficients"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion",
+   "name": "t值换算Cohen's d",
+   "description": "由回归系数的 t 值与残差自由度计算效应量：先按 r = √(t²/(t²+df))·sign(t) 得到偏相关，再按 d = 2r/√(1−r²) 换算为保留符号的 Cohen's d。输入为 t 值、残差自由度与样本量，输出为打印的统计量与 d 估计值。",
+   "input": "lm 对象 m；系数矩阵 co",
+   "output": "tval, df, n, d_est；控制台打印 RESULT 与 COHENS_D",
+   "code": "tval <- co[\"maj_fedmin\", \"t value\"]\ndf <- m$df.residual\nn <- nobs(m)\n\nr <- sqrt(tval^2 / (tval^2 + df))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": -0.4736,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "paper_id": "Linkenauger_PsychologSci_2009_7WjP",
+ "data_files": [
+  "PerceivedArmLengthPsychScience.sav"
+ ],
+ "codebook": [
+  {
+   "var": "Participant",
+   "meaning": "受试者标识符；取值为受试者编号，用于唯一区分不同参与者。"
+  },
+  {
+   "var": "Handedness",
+   "meaning": "分类变量，表示受试者的惯用手；编码 1=左手，2=右手。"
+  },
+  {
+   "var": "ActualLeft",
+   "meaning": "连续变量，表示左手实际测量值；取值范围为实测数值，数值大小反映该次测量的结果。"
+  },
+  {
+   "var": "ActualRight",
+   "meaning": "连续变量，表示右手实际测量值；取值范围为实测数值，数值大小反映该次测量的结果。"
+  },
+  {
+   "var": "PerceivedLeft",
+   "meaning": "连续变量，表示受试者对左手的主观知觉值；取值范围为知觉评分或估计值，数值大小反映主观知觉结果。"
+  },
+  {
+   "var": "PerceivedRight",
+   "meaning": "连续变量，表示受试者对右手的主观知觉值；取值范围为知觉评分或估计值，数值大小反映主观知觉结果。"
+  },
+  {
+   "var": "Gender",
+   "meaning": "分类变量，表示受试者性别；编码 1=女性，2=男性。"
+  },
+  {
+   "var": "Order",
+   "meaning": "分类变量，表示实验条件的呈现顺序；编码 1=先右后左，2=先左后右。"
+  },
+  {
+   "var": "GripRight",
+   "meaning": "连续变量，表示右手握力测量值；取值范围为实测数值，数值越大表示握力越大。"
+  },
+  {
+   "var": "GripLeft",
+   "meaning": "连续变量，表示左手握力测量值；取值范围为实测数值，数值越大表示握力越大。"
+  },
+  {
+   "var": "GripDiff",
+   "meaning": "连续变量，表示左右手握力的差值；取值范围为实数，正负号反映两侧握力相对大小。"
+  },
+  {
+   "var": "RatioRight",
+   "meaning": "连续变量，表示右手对应的比值指标；取值范围为比例数值，数值大小反映该比值的相对水平。"
+  },
+  {
+   "var": "RatioLeft",
+   "meaning": "连续变量，表示左手对应的比值指标；取值范围为比例数值，数值大小反映该比值的相对水平。"
+  }
+ ]
+}

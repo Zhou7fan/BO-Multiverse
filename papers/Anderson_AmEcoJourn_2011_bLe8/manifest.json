@@ -1,0 +1,13 @@
+{
+ "paper_id": "Anderson_AmEcoJourn_2011_bLe8",
+ "target_d": 0.5746,
+ "original_statistic_report": "2.7103",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "household.dta",
+  "results.txt",
+  "village.dta"
+ ],
+ "status": "todo"
+}

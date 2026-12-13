@@ -1,0 +1,12 @@
+{
+ "paper_id": "Bartels_JournConsRes_2015_mrZ",
+ "target_d": 0.4688,
+ "original_statistic_report": "2.1418",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "DVD_data Task2.csv",
+  "DVD_data.csv"
+ ],
+ "status": "todo"
+}

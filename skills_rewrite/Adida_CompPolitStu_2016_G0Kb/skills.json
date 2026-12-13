@@ -1,0 +1,84 @@
+{
+ "paper_id": "Adida_CompPolitStu_2016_G0Kb",
+ "reference_d": 0.4452,
+ "target_definition": "在贝宁 Fon 族群受访者中，接触 Fon Wife Cue（FonFemme）相对于对照条件对总统 Yayi 支持度（BoniVote）的效应，以 OLS 系数（Helmert 编码下 passage2 对比）表示，并换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据文件",
+   "description": "使用 readr 读取 CSV 数据文件并转换为 base R 数据框，供后续分析使用。输入为本地 CSV 文件路径，输出为数据框对象。",
+   "input": "Benin2012survey.csv（论文目录内相对路径）",
+   "output": "数据框 dt（原始调查数据）",
+   "code": "library(readr)\nlibrary(dplyr)\n\ndt <- as.data.frame(read_csv(\"Benin2012survey.csv\"))"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "筛选分析样本",
+   "description": "按因变量非缺失、实验条件属于指定水平集合、分组变量取特定值三个条件对数据框做行筛选。输入为原始数据框，输出为满足条件的子集数据框。",
+   "input": "数据框 dt",
+   "output": "筛选后的数据框 dt1",
+   "code": "dt1 <- dt %>%\n  filter(!is.na(BoniVote),\n         passage %in% c(\"Control\", \"Femme\", \"FonFemme\"),\n         FonGroup == 1)"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "设置对比编码",
+   "description": "将分类变量转换为指定水平顺序的因子，并施加 Helmert 对比编码矩阵，用于后续回归模型中的组间对比。输入为数据框中的分类列，输出为带对比属性的因子。",
+   "input": "数据框 dt1",
+   "output": "dt1（passage 为因子且带 Helmert 对比）",
+   "code": "dt1$passage <- factor(dt1$passage, levels = c(\"Control\", \"Femme\", \"FonFemme\"))\ncontrasts(dt1$passage) <- contr.helmert(3)"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "拟合线性回归",
+   "description": "以连续因变量对因子型实验条件做普通最小二乘线性回归（OLS），采用因子对比编码生成各对比项系数。输入为数据框，输出为 lm 模型对象。",
+   "input": "数据框 dt1",
+   "output": "线性模型对象 m",
+   "code": "m <- lm(BoniVote ~ passage, data = dt1)"
+  },
+  {
+   "id": "s05",
+   "type": "se_adjustment",
+   "name": "提取检验统计量",
+   "description": "从拟合的线性回归模型中提取指定对比项的 t 统计量、残差自由度与残差样本量，用于后续效应量换算与结果报告。输入为 lm 模型对象，输出为标量统计量。",
+   "input": "线性模型对象 m",
+   "output": "标量 t_val、df、n",
+   "code": "t_val <- summary(m)$coefficients[\"passage2\", \"t value\"]\ndf <- summary(m)$df[2]\nn <- length(residuals(m))"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "换算效应量",
+   "description": "由 t 统计量与自由度按 r = √(t²/(t²+df))·sign(t) 换算点二列相关，再由 d = 2r/√(1−r²) 换算 Cohen's d 并保留符号。输入为 t 值与自由度，输出为相关系数与标准化均值差。",
+   "input": "标量 t_val、df",
+   "output": "标量 r_val、d_est",
+   "code": "r_val <- sqrt(t_val^2 / (t_val^2 + df)) * sign(t_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "输出结果",
+   "description": "按固定文本格式打印检验统计量、自由度、样本量与 Cohen's d 效应量，便于日志记录与结果核对。输入为标量统计量，输出为格式化控制台文本。",
+   "input": "标量 t_val、df、n、d_est",
+   "output": "控制台文本（RESULT 与 COHENS_D 行）",
+   "code": "cat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', t_val, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 0.4418,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

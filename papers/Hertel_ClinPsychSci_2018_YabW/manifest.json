@@ -1,0 +1,13 @@
+{
+ "paper_id": "Hertel_ClinPsychSci_2018_YabW",
+ "target_d": 0.719,
+ "original_statistic_report": "6.2037",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Ashley_labels.csv",
+  "Ashley_labels.sav",
+  "Study1.sav"
+ ],
+ "status": "todo"
+}

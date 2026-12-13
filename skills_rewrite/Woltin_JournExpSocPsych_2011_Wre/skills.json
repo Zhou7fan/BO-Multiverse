@@ -1,0 +1,84 @@
+{
+ "paper_id": "Woltin_JournExpSocPsych_2011_Wre",
+ "reference_d": 0.8231,
+ "target_definition": "权力启动（power priming，cond 1 vs 2）对共情关怀（x_ecall）的效应，以 F 检验（F(1,34)=5.76, p=.022, partial eta squared=.15）报告，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "t值转Cohen's d",
+   "description": "定义辅助函数，将带符号的 t 统计量及其自由度换算为 Cohen's d。换算采用 r = √(t²/(t²+df))·sign(t) 与 d = 2r/√(1−r²) 两步公式，输入为 t 值与自由度，输出为带符号的标准化均值差。",
+   "input": "t, df",
+   "output": "d（Cohen's d，带符号）",
+   "code": "suppressMessages(library(haven))\n\nd_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "s02",
+   "type": "data_loading",
+   "name": "读取外部数据文件",
+   "description": "使用专用读取包将外部统计软件格式的数据文件载入为数据框，保留原始变量与编码。适用于分析前的数据导入环节，输出为可供后续处理的数据框对象。",
+   "input": "POWER MAST MANI and PT EC RECODED data.sav",
+   "output": "data（原始数据框）",
+   "code": "data <- read_sav(\"POWER MAST MANI and PT EC RECODED data.sav\")"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "设定两水平因子",
+   "description": "将两水平分组变量转换为因子并显式固定水平顺序，以明确模型对比方向与参照组。输入为原始分组向量，输出为有序因子变量。",
+   "input": "data（含数值型 cond）",
+   "output": "data（cond 为两水平因子）",
+   "code": "data$cond <- factor(data$cond, levels = c(1, 2))"
+  },
+  {
+   "id": "s04",
+   "type": "sample_restriction",
+   "name": "剔除缺失样本",
+   "description": "按列表删除法仅保留因变量与分组变量均非缺失的观测，构成分析样本。适用于完整案例分析，输出为用于建模的子集数据框。",
+   "input": "data",
+   "output": "model_data（无缺失的分析样本）",
+   "code": "model_data <- subset(data, !is.na(x_ecall) & !is.na(cond))"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "拟合单因素线性模型",
+   "description": "以连续变量为因变量、两水平分组因子为自变量拟合普通最小二乘线性回归，等价于单因素方差分析。输入为完整观测数据，输出为含系数与整体检验的线性模型对象。",
+   "input": "model_data",
+   "output": "fit（lm 对象）",
+   "code": "fit <- lm(x_ecall ~ cond, data = model_data)"
+  },
+  {
+   "id": "s06",
+   "type": "estimator+reporting",
+   "name": "提取检验统计量",
+   "description": "从线性模型摘要中提取整体 F 统计量及其分子、分母自由度、样本量与分组系数的 t 值。适用于单因素线性模型的推断结果汇总，输出为各标量统计量。",
+   "input": "fit",
+   "output": "Fval, df1, df2, n, tval",
+   "code": "fs <- summary(fit)$fstatistic\nFval <- unname(fs[\"value\"])\ndf1 <- unname(fs[\"numdf\"])\ndf2 <- unname(fs[\"dendf\"])\nn <- nobs(fit)\ntval <- summary(fit)$coefficients[2, \"t value\"]"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion+reporting",
+   "name": "换算并输出效应量",
+   "description": "将分组系数的 t 值按自由度换算为 Cohen's d，并打印 F 检验统计量、分母自由度、样本量与效应量。适用于单因素线性模型的结果报告，输出为格式化文本行。",
+   "input": "Fval, df2, n, tval",
+   "output": "打印的 RESULT 与 COHENS_D 文本",
+   "code": "d_est <- d_t(tval, df2)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'F', Fval, df2, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 0.8231,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

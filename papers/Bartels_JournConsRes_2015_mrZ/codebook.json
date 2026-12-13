@@ -1,0 +1,68 @@
+{
+ "paper_id": "Bartels_JournConsRes_2015_mrZ",
+ "data_files": [
+  "DVD_data.csv"
+ ],
+ "codebook": [
+  {
+   "var": "loc",
+   "meaning": "分类变量，表示观测所属的地点或实验地点编码，取值为地点标识。"
+  },
+  {
+   "var": "rate1",
+   "meaning": "连续变量，表示第一轮/首次评分或比率，取值范围为数值型评分。"
+  },
+  {
+   "var": "length",
+   "meaning": "连续或计数变量，表示长度（如文本长度或时长），取值为非负数值。"
+  },
+  {
+   "var": "DELTA",
+   "meaning": "连续变量，表示差值或变化量，取值为数值型（可正可负）。"
+  },
+  {
+   "var": "errors",
+   "meaning": "计数变量，表示错误数量，取值为非负整数。"
+  },
+  {
+   "var": "age",
+   "meaning": "连续变量，表示年龄，单位为岁。"
+  },
+  {
+   "var": "gender",
+   "meaning": "分类变量，表示性别编码。"
+  },
+  {
+   "var": "language",
+   "meaning": "分类变量，表示语言或语言组编码。"
+  },
+  {
+   "var": "income",
+   "meaning": "连续或分类变量，表示收入水平，取值为收入数值或收入等级编码。"
+  },
+  {
+   "var": "education",
+   "meaning": "分类或连续变量，表示教育程度，取值为教育等级编码或受教育年限。"
+  },
+  {
+   "var": "propToPlan",
+   "meaning": "连续变量，表示计划相关比例，取值范围为 0 到 1 的比例值。"
+  },
+  {
+   "var": "elabLikelyOutcome",
+   "meaning": "连续变量，表示对可能结果的精细化评估评分，分数越高表示评估越强。"
+  },
+  {
+   "var": "oppcost",
+   "meaning": "连续变量，表示机会成本，取值为数值型成本量。"
+  },
+  {
+   "var": "notBuy",
+   "meaning": "二值变量，表示未购买状态，取值为 0/1。"
+  },
+  {
+   "var": "ZFINAL",
+   "meaning": "连续变量，表示最终标准化得分，取值为数值型。"
+  }
+ ]
+}

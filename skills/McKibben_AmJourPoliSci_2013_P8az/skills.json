@@ -1,0 +1,84 @@
+{
+ "paper_id": "McKibben_AmJourPoliSci_2013_P8az",
+ "reference_d": 0.5307,
+ "target_definition": "在累积链接混合模型（CLM，允许部分变量以 nominal 形式进入）中，issue_linkage_structure 对有序因变量 dv（谈判策略）的效应，以按 bargaining phase（i_bargain）聚类的稳健标准误计算 z 值，再经 Fisher z 变换换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "McKibben_AmJourPoliSci_2013_P8az_s01",
+   "type": "data_loading",
+   "name": "读入数据并构造有序因变量",
+   "description": "从论文目录读取制表符分隔的 data.tab（stringsAsFactors=FALSE），将 dv 转为有序因子 dv_f，记录样本量 n，并列出所有候选自变量 allvars（滞后因变量、议题联系结构、协议重要性、QMV、公开性、GDP 对数、外交政策、欧元、新成员国、主席国、议会审查）。适用于分析起点：任何后续建模都依赖 d$dv_f、n 与 allvars。输入：data.tab 文件；输出：数据框 d（含 dv_f）、n、allvars。",
+   "input": "data.tab（论文目录下的制表符分隔数据文件）",
+   "output": "数据框 d（新增有序因子 dv_f）、样本量 n、候选变量向量 allvars",
+   "code": "suppressMessages(library(ordinal))\nd <- read.delim(\"data.tab\", stringsAsFactors = FALSE)\nd$dv_f <- factor(d$dv, ordered = TRUE)\nn <- nrow(d)\nallvars <- c(\"lag_dv\", \"issue_linkage_structure\", \"agreement_importance\",\n             \"qmv\", \"publicity\", \"lngdp\", \"foreignpolicy\", \"euro\",\n             \"new_ms\", \"presidency\", \"parl_scrut\")"
+  },
+  {
+   "id": "McKibben_AmJourPoliSci_2013_P8az_s02",
+   "type": "se_adjustment",
+   "name": "聚类三明治方差估计器",
+   "description": "定义按聚类变量计算的三明治（sandwich）方差估计函数 cl_sandwich：对每个聚类组用数值差分计算对数似然梯度，累加梯度外积得到 B，再用 Ainv %*% B %*% Ainv * G/(G-1) 得到聚类稳健方差。适用于任何需要按 i_bargain（bargaining phase）聚类稳健标准误的 CLM 拟合。输入：参数向量 p、按子集计算对数似然的函数 llf、模型方差 Ainv、聚类向量 cluster；输出：聚类稳健方差矩阵。",
+   "input": "参数向量 p、对数似然函数 llf(p, idx)、模型方差矩阵 Ainv、聚类向量 cluster",
+   "output": "聚类稳健方差矩阵",
+   "code": "cl_sandwich <- function(p, llf, Ainv, cluster) {\n  eps <- 1e-5\n  B <- matrix(0, length(p), length(p))\n  for (g in unique(cluster)) {\n    idx <- which(cluster == g)\n    grad <- numeric(length(p))\n    for (k in seq_along(p)) {\n      e <- numeric(length(p))\n      e[k] <- eps\n      grad[k] <- (llf(p + e, idx) - llf(p - e, idx)) / (2 * eps)\n    }\n    B <- B + tcrossprod(grad)\n  }\n  G <- length(unique(cluster))\n  Ainv %*% B %*% Ainv * (G / (G - 1))\n}"
+  },
+  {
+   "id": "McKibben_AmJourPoliSci_2013_P8az_s03",
+   "type": "estimator",
+   "name": "CLM 对数似然构造器（含 nominal 项符号判定）",
+   "description": "定义 clm_llf(m, sgn)：从已拟合的 clm 对象 m 中解析阈值参数、位置（location）系数与 nominal 系数，重建累积概率 eta = theta_j - X b + sgn * Z g_j，返回一个可对任意参数向量与观测子集 idx 计算对数似然的闭包。sgn 用于匹配 ordinal 包内部 nominal 项的符号约定。适用于需要自定义似然（如数值梯度、聚类方差）的 CLM 场景。输入：clm 模型对象 m、符号 sgn；输出：函数 (pp, idx) -> 对数似然标量。",
+   "input": "已拟合的 clm 模型对象 m、符号参数 sgn（+1 或 -1）",
+   "output": "闭包函数 (pp, idx=NULL) -> 对数似然值",
+   "code": "clm_llf <- function(m, sgn) {\n  y <- as.integer(m$y)\n  J <- length(levels(m$y))\n  nth <- J - 1\n  dta <- m$model\n  p <- coef(m)\n  nm <- names(p)\n  i_th <- grep(\"\\\\(Intercept\\\\)\", nm)\n  i_nom <- setdiff(grep(\"\\\\.\", nm), i_th)\n  i_loc <- setdiff(seq_along(p), c(i_th, i_nom))\n  nom_names <- unique(sub(\"^[0-9]+\\\\|[0-9]+\\\\.\", \"\", nm[i_nom]))\n  loc_names <- nm[i_loc]\n  Z <- if (length(nom_names) > 0) {\n    Zm <- model.matrix(as.formula(paste(\"~\", paste(nom_names, collapse = \"+\"))), data = dta)\n    Zm[, colnames(Zm) != \"(Intercept)\", drop = FALSE]\n  } else matrix(0, nrow = length(y), ncol = 0)\n  X <- if (length(loc_names) > 0) {\n    Xm <- model.matrix(as.formula(paste(\"~\", paste(loc_names, collapse = \"+\"))), data = dta)\n    Xm[, colnames(Xm) != \"(Intercept)\", drop = FALSE]\n  } else matrix(0, nrow = length(y), ncol = 0)\n  nK <- ncol(X)\n  nL <- ncol(Z)\n  force(y)\n  force(X)\n  force(Z)\n  force(nth)\n  force(nK)\n  force(nL)\n  force(sgn)\n  function(pp, idx = NULL) {\n    if (is.null(idx)) idx <- seq_along(y)\n    th <- pp[i_th]\n    bK <- if (nK > 0) pp[i_loc] else numeric(0)\n    gL <- if (nL > 0) matrix(pp[i_nom], nrow = nth, ncol = nL) else matrix(0, nrow = nth, ncol = 0)\n    nn <- length(idx)\n    eta <- matrix(0, nn, nth)\n    for (j in 1:nth)\n      eta[, j] <- th[j] -\n        (if (nK > 0) as.matrix(X[idx, , drop = FALSE]) %*% bK else 0) +\n        sgn * (if (nL > 0) as.matrix(Z[idx, , drop = FALSE]) %*% gL[j, ] else 0)\n    cumP <- plogis(eta)\n    Pj <- cbind(cumP, 1) - cbind(0, cumP)\n    sum(log(pmax(Pj[cbind(1:nn, y[idx])], 1e-300)))\n  }\n}"
+  },
+  {
+   "id": "McKibben_AmJourPoliSci_2013_P8az_s04",
+   "type": "estimator+se_adjustment",
+   "name": "拟合 CLM 并返回聚类稳健系数与标准误",
+   "description": "定义 fit_clm(loc_vars, nom_vars)：以 dv_f 为有序因变量、loc_vars 为位置项、nom_vars 为 nominal 项拟合 clm；自动判定 clm_llf 的符号 sgn 使自定义似然与 logLik 一致（容差 1e-3），再用 cl_sandwich 按 d$i_bargain 聚类计算稳健方差。适用于给定位置/nominal 变量集合的任意一次模型拟合。输入：位置变量名向量 loc_vars、nominal 变量名向量 nom_vars；输出：列表（系数 b、稳健方差 V、稳健标准误 se、模型 m）。",
+   "input": "位置变量名向量 loc_vars、nominal 变量名向量 nom_vars、数据 d（含 dv_f 与 i_bargain）",
+   "output": "列表：系数 b、聚类稳健方差 V、聚类稳健标准误 se、clm 模型 m",
+   "code": "fit_clm <- function(loc_vars, nom_vars) {\n  loc <- setdiff(loc_vars, nom_vars)\n  lf <- if (length(loc) > 0) paste(loc, collapse = \" + \") else \"1\"\n  m <- clm(as.formula(paste(\"dv_f ~\", lf)),\n           nominal = if (length(nom_vars) == 0) NULL\n                     else as.formula(paste(\"~\", paste(nom_vars, collapse = \" + \"))),\n           data = d)\n  ll_p <- clm_llf(m, +1)\n  ll_m <- clm_llf(m, -1)\n  sgn <- if (abs(ll_p(coef(m)) - as.numeric(logLik(m))) <\n             abs(ll_m(coef(m)) - as.numeric(logLik(m)))) +1 else -1\n  stopifnot(abs(clm_llf(m, sgn)(coef(m)) - as.numeric(logLik(m))) < 1e-3)\n  V <- cl_sandwich(coef(m), clm_llf(m, sgn), vcov(m), d$i_bargain)\n  list(b = coef(m), V = V, se = sqrt(diag(V)), m = m)\n}"
+  },
+  {
+   "id": "McKibben_AmJourPoliSci_2013_P8az_s05",
+   "type": "variable_construction",
+   "name": "逐步自动选择 nominal（非平行）变量集合",
+   "description": "从空 nominal 集合出发迭代至多 10 轮：对每个候选变量 v，将其加入 nominal 集合拟合模型，用 Wald 卡方检验（2 自由度）检验该变量各阈值系数是否相等（平行性假设）；p<0.05 的变量加入 nominal 集合，已在集合中且 p>=0.05 或缺失的变量移出；无增无减则停止。适用于有序因变量需检验/放宽平行假设的 CLM 建模。输入：allvars、d；输出：nominal 变量集合 nom_set（并打印）。",
+   "input": "候选变量向量 allvars、数据 d、fit_clm 函数",
+   "output": "nominal 变量名集合 nom_set（并打印到控制台）",
+   "code": "nom_set <- character(0)\nfor (iter in 1:10) {\n  ps <- sapply(allvars, function(v) {\n    r <- fit_clm(allvars, union(nom_set, v))\n    bv <- r$b\n    Vv <- r$V\n    idx <- grep(paste0(\"\\\\.\", v, \"$\"), names(bv))\n    R <- matrix(0, 2, length(bv))\n    R[1, idx[1]] <- 1\n    R[1, idx[2]] <- -1\n    R[2, idx[2]] <- 1\n    R[2, idx[3]] <- -1\n    W <- as.numeric(t(R %*% bv) %*% solve(R %*% Vv %*% t(R)) %*% (R %*% bv))\n    pchisq(W, 2, lower.tail = FALSE)\n  })\n  names(ps) <- allvars\n  add <- names(ps)[!is.na(ps) & ps < 0.05 & !(allvars %in% nom_set)]\n  drop <- if (length(nom_set) > 0) nom_set[ps[nom_set] >= 0.05 | is.na(ps[nom_set])] else character(0)\n  if (length(add) == 0 && length(drop) == 0) break\n  nom_set <- setdiff(union(nom_set, add), drop)\n}\ncat(\"Autofit non-parallel set:\", paste(nom_set, collapse = \", \"), \"\\n\")"
+  },
+  {
+   "id": "McKibben_AmJourPoliSci_2013_P8az_s06",
+   "type": "estimator+se_adjustment",
+   "name": "最终模型拟合与目标系数报告",
+   "description": "用选定的 nominal 集合 nom_set 与全部 allvars 拟合最终 CLM（fit_clm），提取系数 b 与聚类稳健标准误 se，并打印 issue_linkage_structure 的系数与聚类标准误。适用于得到论文主结果（H S1：议题联系结构对谈判策略的正向显著效应）。输入：allvars、nom_set、d；输出：b、se 及控制台报告。",
+   "input": "allvars、nom_set、数据 d、fit_clm 函数",
+   "output": "最终模型系数 b、聚类稳健标准误 se（并打印目标系数）",
+   "code": "r_fin <- fit_clm(allvars, nom_set)\nb <- r_fin$b\nse <- r_fin$se\ncat(sprintf(\"issue_linkage_structure: coef = %.6f, clustered SE = %.6f\\n\",\n            b[\"issue_linkage_structure\"], se[\"issue_linkage_structure\"]))"
+  },
+  {
+   "id": "McKibben_AmJourPoliSci_2013_P8az_s07",
+   "type": "effect_size_conversion",
+   "name": "z 值到 Cohen's d 的换算与结果输出",
+   "description": "由目标系数与其聚类稳健标准误计算 z 值，经 Fisher z 变换 r = tanh(|z| * sqrt(1/(n-3))) 得到相关系数，再换算为 Cohen's d = sign(z) * 2r / sqrt(1-r^2)（保留符号），并按 multi100 格式打印 RESULT 行与 COHENS_D。适用于把回归系数/标准误统一换算为可跨研究比较的效应量。输入：b、se、n；输出：z_value、d_est 及控制台 RESULT/COHENS_D 行。",
+   "input": "系数 b、聚类稳健标准误 se、样本量 n",
+   "output": "z_value、d_est（并打印 RESULT 与 COHENS_D 行）",
+   "code": "z_value <- as.numeric(b[\"issue_linkage_structure\"] / se[\"issue_linkage_structure\"])\nr_value <- tanh(abs(z_value) * sqrt(1 / (n - 3)))\nd_est <- sign(z_value) * 2 * r_value / sqrt(1 - r_value^2)\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z_value, NA_real_, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "McKibben_AmJourPoliSci_2013_P8az_s01",
+  "McKibben_AmJourPoliSci_2013_P8az_s02",
+  "McKibben_AmJourPoliSci_2013_P8az_s03",
+  "McKibben_AmJourPoliSci_2013_P8az_s04",
+  "McKibben_AmJourPoliSci_2013_P8az_s05",
+  "McKibben_AmJourPoliSci_2013_P8az_s06",
+  "McKibben_AmJourPoliSci_2013_P8az_s07"
+ ],
+ "target_d": 0.5307,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

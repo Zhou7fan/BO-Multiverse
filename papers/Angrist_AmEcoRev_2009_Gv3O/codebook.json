@@ -1,0 +1,144 @@
+{
+ "paper_id": "Angrist_AmEcoRev_2009_Gv3O",
+ "data_files": [
+  "final_data.csv"
+ ],
+ "codebook": [
+  {
+   "var": "X",
+   "meaning": "连续变量，取值约为 0–1 的标准化指数，含义中性。"
+  },
+  {
+   "var": "treated",
+   "meaning": "二值变量，0/1 编码，表示是否处于处理组。"
+  },
+  {
+   "var": "pair",
+   "meaning": "标识变量，配对编号，用于标记同一配对内的个体。"
+  },
+  {
+   "var": "m_ahim",
+   "meaning": "连续变量，取值约为 0–1 的标准化指数，含义中性。"
+  },
+  {
+   "var": "boy",
+   "meaning": "二值变量，0/1 编码，表示性别是否为男。"
+  },
+  {
+   "var": "ole5",
+   "meaning": "二值变量，0/1 编码，表示是否属于某一类别（ole5）。"
+  },
+  {
+   "var": "educav",
+   "meaning": "分类变量，表示父母平均受教育程度类别。"
+  },
+  {
+   "var": "educem",
+   "meaning": "分类变量，表示母亲受教育程度类别。"
+  },
+  {
+   "var": "zakaibag",
+   "meaning": "连续变量，取值约为 0–1 的标准化指数，含义中性。"
+  },
+  {
+   "var": "lagscore",
+   "meaning": "连续变量，表示滞后一期的分数。"
+  },
+  {
+   "var": "semrel",
+   "meaning": "连续变量，取值约为 0–1 的标准化指数，含义中性。"
+  },
+  {
+   "var": "semarab",
+   "meaning": "连续变量，取值约为 0–1 的标准化指数，含义中性。"
+  },
+  {
+   "var": "att18",
+   "meaning": "连续变量，表示 2018 年的 att 测量值。"
+  },
+  {
+   "var": "att20",
+   "meaning": "连续变量，表示 2020 年的 att 测量值。"
+  },
+  {
+   "var": "att22",
+   "meaning": "连续变量，表示 2022 年的 att 测量值。"
+  },
+  {
+   "var": "att24",
+   "meaning": "连续变量，表示 2024 年的 att 测量值。"
+  },
+  {
+   "var": "awr18",
+   "meaning": "连续变量，表示 2018 年的 awr 测量值。"
+  },
+  {
+   "var": "awr20",
+   "meaning": "连续变量，表示 2020 年的 awr 测量值。"
+  },
+  {
+   "var": "awr22",
+   "meaning": "连续变量，表示 2022 年的 awr 测量值。"
+  },
+  {
+   "var": "awr24",
+   "meaning": "连续变量，表示 2024 年的 awr 测量值。"
+  },
+  {
+   "var": "achv_math",
+   "meaning": "连续变量，表示数学成绩。"
+  },
+  {
+   "var": "achv_eng",
+   "meaning": "连续变量，表示英语成绩。"
+  },
+  {
+   "var": "achv_hib",
+   "meaning": "连续变量，表示希伯来语成绩。"
+  },
+  {
+   "var": "year",
+   "meaning": "分类变量，表示调查年份。"
+  },
+  {
+   "var": "student_id",
+   "meaning": "标识变量，学生唯一编号。"
+  },
+  {
+   "var": "school_id",
+   "meaning": "学校标识符；取值为学校编号，用于区分不同学校。"
+  },
+  {
+   "var": "above25",
+   "meaning": "二值变量；取值为 0/1，表示是否高于 25 分位阈值。"
+  },
+  {
+   "var": "above50",
+   "meaning": "二值变量；取值为 0/1，表示是否高于 50 分位阈值。"
+  },
+  {
+   "var": "above75",
+   "meaning": "二值变量；取值为 0/1，表示是否高于 75 分位阈值。"
+  },
+  {
+   "var": "girl",
+   "meaning": "二值变量；取值为 0/1，表示是否为女生。"
+  },
+  {
+   "var": "m_ahim_z",
+   "meaning": "连续变量；为 m_ahim 的标准化得分（z 分数），取值大致在 -3 到 3 之间。"
+  },
+  {
+   "var": "educav_z",
+   "meaning": "连续变量；为 educav 的标准化得分（z 分数），取值大致在 -3 到 3 之间。"
+  },
+  {
+   "var": "educem_z",
+   "meaning": "连续变量；为 educem 的标准化得分（z 分数），取值大致在 -3 到 3 之间。"
+  },
+  {
+   "var": "lagscore_z",
+   "meaning": "连续变量；为 lagscore 的标准化得分（z 分数），取值大致在 -3 到 3 之间。"
+  }
+ ]
+}

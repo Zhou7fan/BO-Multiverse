@@ -1,0 +1,74 @@
+{
+ "paper_id": "Dumas_AcaManageJourn_2018_5KrD",
+ "reference_d": -0.2554,
+ "target_definition": "单身且无子女（singchild1）对工作沉浸（engwkabs）的效应，在控制性别、年龄、职位后以 OLS 系数表示，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取统计软件数据",
+   "description": "读取统计软件格式（如 SPSS/Stata/SAS）的数据文件并转换为普通数据框，供后续分析使用。输入为数据文件路径，输出为数据框对象。",
+   "input": "Dumas Perry-Smith AMJ 2018 vars.sav",
+   "output": "data（data.frame）",
+   "code": "library(haven)\n\ndata <- read_sav(\"Dumas Perry-Smith AMJ 2018 vars.sav\")\ndata <- as.data.frame(data)"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "限定分类样本",
+   "description": "按某分类变量的取值筛选观测，仅保留该变量非缺失且取值属于指定类别的个案，剔除其余个案。输入为数据框与变量名，输出为筛选后的数据框。",
+   "input": "data（含 employ 变量）",
+   "output": "data（在职子样本）",
+   "code": "data <- data[!is.na(data$employ) & as.numeric(data$employ) %in% 1:3, ]"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "统一变量类型",
+   "description": "将分类协变量转换为因子、核心自变量转换为数值型，确保后续回归按正确的变量类型处理。输入为数据框，输出为变量类型调整后的数据框。",
+   "input": "data（含 gender_recode、position、singchild1）",
+   "output": "data（类型整理后）",
+   "code": "data$gender_recode <- as.factor(as.numeric(data$gender_recode))\ndata$position <- as.factor(as.numeric(data$position))\ndata$singchild1 <- as.numeric(data$singchild1)"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "线性回归估计",
+   "description": "以连续变量为因变量、若干协变量与核心自变量为自变量，拟合普通最小二乘线性回归。输入为数据框与变量名，输出为包含系数、t 值与残差自由度的回归模型对象。",
+   "input": "data（含 engwkabs、gender_recode、age、position、singchild1）",
+   "output": "model（lm 对象）",
+   "code": "model <- lm(engwkabs ~ gender_recode + age + position + singchild1, data = data)"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "t值换算效应量",
+   "description": "提取核心自变量系数的 t 值与残差自由度，按 r = √(t²/(t²+df))·sign(t) 换算偏相关，再按 d = 2r/√(1−r²) 转为带符号的 Cohen's d。输入为回归模型对象，输出为相关系数与效应量。",
+   "input": "model（lm 对象）",
+   "output": "tval, df, n, d_est",
+   "code": "sm <- summary(model)\ncoefs <- sm$coefficients\nidx <- grep(\"^singchild1\", rownames(coefs))[1]\ntval <- coefs[idx, \"t value\"]\ndf <- model$df.residual\nn <- nobs(model)\n\nr_val <- sqrt(tval^2 / (tval^2 + df)) * sign(tval)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印统计结果",
+   "description": "按固定格式输出检验统计量、自由度、样本量与四位小数的效应量。输入为统计量、自由度、样本量与效应量，输出为格式化文本。",
+   "input": "tval, df, n, d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', tval, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": -0.2532,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

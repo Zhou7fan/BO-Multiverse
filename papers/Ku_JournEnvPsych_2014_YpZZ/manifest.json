@@ -1,0 +1,13 @@
+{
+ "paper_id": "Ku_JournEnvPsych_2014_YpZZ",
+ "target_d": -1.0965,
+ "original_statistic_report": "-4.8728",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "copy_mult100data.sav",
+  "multi100_task1_output.RData",
+  "study 1 revision_1.sav"
+ ],
+ "status": "todo"
+}

@@ -1,0 +1,13 @@
+{
+ "paper_id": "Nelson_JournConsRes_2009_eg1q",
+ "target_d": 0.4893,
+ "original_statistic_report": "2.4466",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "study 2 data.csv",
+  "study 2 data.xlsx",
+  "study2data.csv"
+ ],
+ "status": "todo"
+}

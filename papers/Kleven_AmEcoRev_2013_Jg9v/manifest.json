@@ -1,0 +1,13 @@
+{
+ "paper_id": "Kleven_AmEcoRev_2013_Jg9v",
+ "target_d": 1.2187,
+ "original_statistic_report": "3.8695",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "README.txt",
+  "README_task2.txt",
+  "read_me.txt"
+ ],
+ "status": "todo"
+}

@@ -1,0 +1,94 @@
+{
+ "paper_id": "Yoo_PsychologSci_2017_BebG",
+ "reference_d": 0.1062,
+ "target_definition": "积极情感（pos_affect_log）对 HDL 胆固醇（hdl_chol_log）的效应，以美国为参照的文化交互项系数对应的 t 统计量换算为 Cohen's d（符号保留），控制年龄、性别、教育、消极情感及健康共病。",
+ "skills": [
+  {
+   "id": "Yoo_PsychologSci_2017_BebG_s01",
+   "type": "data_loading",
+   "name": "读取 CSV 数据并处理缺失值",
+   "description": "从工作目录读取 dataset.csv，字符串列保持字符型，空字符串与 'NA' 视为缺失。适用于分析起点，输出原始数据框 dat。",
+   "input": "dataset.csv（论文目录下）",
+   "output": "数据框 dat（原始行数）",
+   "code": "dat <- read.csv(\"dataset.csv\", stringsAsFactors = FALSE, na.strings = c(\"\", \"NA\"))"
+  },
+  {
+   "id": "Yoo_PsychologSci_2017_BebG_s02",
+   "type": "sample_restriction",
+   "name": "排除服用降胆固醇药物者",
+   "description": "仅保留 chol_med == 'No' 的观测，排除正在服用胆固醇药物者，以得到未受药物干扰的血脂样本。输入为原始 dat，输出为限制后的 dat。",
+   "input": "数据框 dat（含 chol_med 列）",
+   "output": "限制后的数据框 dat",
+   "code": "dat <- subset(dat, chol_med == \"No\")"
+  },
+  {
+   "id": "Yoo_PsychologSci_2017_BebG_s03",
+   "type": "variable_construction",
+   "name": "构造积极与消极情感量表得分",
+   "description": "定义 10 个积极情感条目与 11 个消极情感条目，按行取均值（na.rm=TRUE）生成 pos_affect 与 neg_affect。适用于需要从条目得分合成量表分的场景。输入为含条目列的 dat，输出为新增两列的 dat。",
+   "input": "数据框 dat（含情感条目列）",
+   "output": "新增 pos_affect、neg_affect 列的 dat",
+   "code": "pos_items <- c(\"cheerful\", \"good_spir\", \"extr_happy\", \"calm_peace\", \"satisf\",\n               \"full_life\", \"enthus\", \"attent\", \"proud\", \"active\")\nneg_items <- c(\"sad\", \"nervous\", \"restless\", \"hopeless\", \"effort\", \"worthless\",\n               \"afraid\", \"jittery\", \"irritable\", \"ashamed\", \"upset\")\n\ndat$pos_affect <- rowMeans(dat[, pos_items], na.rm = TRUE)\ndat$neg_affect <- rowMeans(dat[, neg_items], na.rm = TRUE)"
+  },
+  {
+   "id": "Yoo_PsychologSci_2017_BebG_s04",
+   "type": "variable_construction",
+   "name": "对结局与情感变量取对数",
+   "description": "对 hdl_chol、pos_affect、neg_affect 取自然对数，生成 hdl_chol_log、pos_affect_log、neg_affect_log，用于后续线性模型。输入为含原始变量的 dat，输出为新增对数变量的 dat。",
+   "input": "数据框 dat（含 hdl_chol、pos_affect、neg_affect）",
+   "output": "新增三个 log 变量的 dat",
+   "code": "dat$hdl_chol_log <- log(dat$hdl_chol)\ndat$pos_affect_log <- log(dat$pos_affect)\ndat$neg_affect_log <- log(dat$neg_affect)"
+  },
+  {
+   "id": "Yoo_PsychologSci_2017_BebG_s05",
+   "type": "variable_construction",
+   "name": "设置分类变量因子与教育数值化",
+   "description": "将 country 设为以 American 为参照、Japanese 为对比的因子；gender、heart_dis、hypertens、stroke、diabetes 转为因子；educ 转为数值型。适用于建模前的变量类型整理。输入为 dat，输出为类型整理后的 dat。",
+   "input": "数据框 dat",
+   "output": "变量类型整理后的 dat",
+   "code": "dat$country <- factor(dat$country, levels = c(\"American\", \"Japanese\"))\ndat$gender <- factor(dat$gender)\ndat$heart_dis <- factor(dat$heart_dis)\ndat$hypertens <- factor(dat$hypertens)\ndat$stroke <- factor(dat$stroke)\ndat$diabetes <- factor(dat$diabetes)\ndat$educ <- as.numeric(dat$educ)"
+  },
+  {
+   "id": "Yoo_PsychologSci_2017_BebG_s06",
+   "type": "estimator",
+   "name": "拟合含文化交互的 HDL 对数线性模型",
+   "description": "以 hdl_chol_log 为结局，纳入年龄、性别、教育、国家、积极情感对数、国家×积极情感对数交互、消极情感对数及健康共病，拟合普通最小二乘回归。适用于检验积极情感与文化的交互效应。输入为整理后的 dat，输出为 lm 模型对象 mod。",
+   "input": "数据框 dat（含对数结局与整理后的协变量）",
+   "output": "线性模型对象 mod",
+   "code": "mod <- lm(hdl_chol_log ~ age + gender + educ + country * pos_affect_log +\n            neg_affect_log + heart_dis + hypertens + stroke + diabetes,\n          data = dat)"
+  },
+  {
+   "id": "Yoo_PsychologSci_2017_BebG_s07",
+   "type": "effect_size_conversion",
+   "name": "提取交互项 t 值并换算 Cohen's d",
+   "description": "从模型系数表中提取 pos_affect_log 的 t 值，取残差自由度与样本量，按 r = sqrt(t^2/(t^2+df))、d = sign(t)*2r/sqrt(1-r^2) 将 t 统计量换算为 Cohen's d（保留符号）。适用于把回归系数 t 检验转换为标准化效应量。输入为模型 mod 与 dat，输出为 tval、df、n_report、d_est。",
+   "input": "线性模型 mod、数据框 dat",
+   "output": "tval、df、n_report、d_est 标量",
+   "code": "co <- summary(mod)$coefficients\ntval <- co[\"pos_affect_log\", \"t value\"]\ndf <- mod$df.residual\nn_report <- nrow(dat)\n\nr <- sqrt(tval^2 / (tval^2 + df))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Yoo_PsychologSci_2017_BebG_s08",
+   "type": "reporting",
+   "name": "打印统计结果与 Cohen's d",
+   "description": "按固定格式输出 RESULT 行（统计量名、t 值、自由度、样本量）与 COHENS_D 行（四位小数），供结果核对与下游提取。输入为 tval、df、n_report、d_est，输出为控制台文本。",
+   "input": "tval、df、n_report、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df, as.integer(n_report)))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Yoo_PsychologSci_2017_BebG_s01",
+  "Yoo_PsychologSci_2017_BebG_s02",
+  "Yoo_PsychologSci_2017_BebG_s03",
+  "Yoo_PsychologSci_2017_BebG_s04",
+  "Yoo_PsychologSci_2017_BebG_s05",
+  "Yoo_PsychologSci_2017_BebG_s06",
+  "Yoo_PsychologSci_2017_BebG_s07",
+  "Yoo_PsychologSci_2017_BebG_s08"
+ ],
+ "target_d": 0.108,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

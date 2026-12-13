@@ -1,0 +1,94 @@
+{
+ "paper_id": "Luttrell_JournExpSocPsych_2016_rjb",
+ "reference_d": 0.3511,
+ "target_definition": "态度确定性（certainty）与客观矛盾性（objective ambivalence）的交互作用对态度随时间变化（change = |att_post - att_pre|）的预测效应，以回归交互项 t 值换算为 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "Luttrell_JournExpSocPsych_2016_rjb_s01",
+   "type": "effect_size_conversion",
+   "name": "t 值转 Cohen's d 辅助函数",
+   "description": "定义一个将 t 统计量及其残差自由度转换为 Cohen's d 的辅助函数 d_t：先由 t 与 df 计算相关系数 r = sqrt(t^2/(t^2+df))，再换算为 d = 2r/sqrt(1-r^2)，并用 sign(t) 保留方向。适用于任何需要把回归系数的 t 检验结果换算为标准化效应量的场景。输入：t 值、df；输出：Cohen's d 数值。",
+   "input": "t 统计量（数值）、残差自由度 df（数值）",
+   "output": "Cohen's d（数值，符号与 t 一致）",
+   "code": "d_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "Luttrell_JournExpSocPsych_2016_rjb_s02",
+   "type": "data_loading",
+   "name": "读入 Study1 数据",
+   "description": "读取论文目录下的 Study1Data.csv，字符串不转因子，将 'NA'、'<NA>' 与空字符串识别为缺失值。适用于复现 Study1 纵向态度稳定性分析的数据准备阶段。输入：Study1Data.csv 文件；输出：数据框 study1（含 att1-att3、att1_T2-att3_T2、cert1-cert7、pos、neg 等列）。",
+   "input": "Study1Data.csv（相对路径，位于论文目录）",
+   "output": "数据框 study1",
+   "code": "study1 <- read.csv('Study1Data.csv', stringsAsFactors = FALSE, na.strings = c('NA', '<NA>', ''))"
+  },
+  {
+   "id": "Luttrell_JournExpSocPsych_2016_rjb_s03",
+   "type": "variable_construction",
+   "name": "构造态度、确定性、矛盾性与变化量",
+   "description": "由 Study1 原始条目构造分析变量：att_pre 为 att1-att3 的行均值，att_post 为 att1_T2-att3_T2 的行均值，cert 为 cert1-cert7 的行均值（均 na.rm=TRUE）；以 pos/neg 计算客观矛盾性 amb = (lo+hi)/2 - (hi-lo)，其中 hi=pmax(pos,neg)、lo=pmin(pos,neg)；change 为前后态度差的绝对值；att_extremity_pre 为前测态度偏离量表中点 4 的绝对值。适用于需要从条目得分生成态度稳定性分析变量的场景。输入：数据框 study1；输出：向量 change、cert、amb、att_extremity_pre。",
+   "input": "数据框 study1（含 att1-att3、att1_T2-att3_T2、cert1-cert7、pos、neg）",
+   "output": "向量 change、cert、amb、att_extremity_pre",
+   "code": "att_pre <- rowMeans(study1[, c('att1', 'att2', 'att3')], na.rm = TRUE)\natt_post <- rowMeans(study1[, c('att1_T2', 'att2_T2', 'att3_T2')], na.rm = TRUE)\ncert <- rowMeans(study1[, paste0('cert', 1:7)], na.rm = TRUE)\nhi <- pmax(study1$pos, study1$neg)\nlo <- pmin(study1$pos, study1$neg)\namb <- (lo + hi) / 2 - (hi - lo)\nchange <- abs(att_post - att_pre)\natt_extremity_pre <- abs(att_pre - 4)"
+  },
+  {
+   "id": "Luttrell_JournExpSocPsych_2016_rjb_s04",
+   "type": "sample_restriction",
+   "name": "合并分析变量并做完整案例筛选",
+   "description": "将 change、cert、amb、att_extremity_pre 组装为分析数据框 dat，并仅保留四个变量均无缺失的完整案例。适用于回归分析前的样本限定（listwise deletion）。输入：向量 change、cert、amb、att_extremity_pre；输出：完整案例数据框 dat。",
+   "input": "向量 change、cert、amb、att_extremity_pre",
+   "output": "完整案例数据框 dat（列：change、cert、amb、att_extremity_pre）",
+   "code": "dat <- data.frame(change = change, cert = cert, amb = amb, att_extremity_pre = att_extremity_pre)\ndat <- dat[complete.cases(dat), ]"
+  },
+  {
+   "id": "Luttrell_JournExpSocPsych_2016_rjb_s05",
+   "type": "estimator",
+   "name": "拟合 change 对 certainty×ambivalence 的回归",
+   "description": "以 change 为因变量，拟合 cert、amb 及其交互项并控制 att_extremity_pre 的普通最小二乘回归（lm）。适用于检验确定性是否调节矛盾性对态度变化（不稳定性）的效应。输入：数据框 dat；输出：lm 模型对象 mod。",
+   "input": "数据框 dat（change、cert、amb、att_extremity_pre）",
+   "output": "lm 模型对象 mod",
+   "code": "mod <- lm(change ~ cert * amb + att_extremity_pre, data = dat)"
+  },
+  {
+   "id": "Luttrell_JournExpSocPsych_2016_rjb_s06",
+   "type": "estimator+se_adjustment",
+   "name": "提取交互项 t 值与残差自由度",
+   "description": "从模型摘要系数表中定位交互项（行名含 ':' 的第一项），提取其 t 值与模型残差自由度，并取样本量 nobs。适用于需要报告交互效应显著性并做效应量换算的推断阶段。输入：lm 模型对象 mod；输出：交互项名 int_name、t 值 tval、残差自由度 df_res、样本量 n_obs。",
+   "input": "lm 模型对象 mod",
+   "output": "int_name、tval、df_res、n_obs",
+   "code": "co <- summary(mod)$coefficients\nint_name <- grep(':', rownames(co), value = TRUE)[1]\ntval <- co[int_name, 't value']\ndf_res <- mod$df.residual\nn_obs <- nobs(mod)"
+  },
+  {
+   "id": "Luttrell_JournExpSocPsych_2016_rjb_s07",
+   "type": "effect_size_conversion",
+   "name": "交互项 t 值换算为 Cohen's d",
+   "description": "调用 d_t 辅助函数，将交互项的 t 值与残差自由度换算为 Cohen's d，保留符号方向。适用于把回归交互效应标准化以便跨研究比较。输入：tval、df_res；输出：d_est（Cohen's d）。",
+   "input": "tval、df_res",
+   "output": "d_est（Cohen's d）",
+   "code": "d_est <- d_t(tval, df_res)"
+  },
+  {
+   "id": "Luttrell_JournExpSocPsych_2016_rjb_s08",
+   "type": "reporting",
+   "name": "打印统计结果与 Cohen's d",
+   "description": "按固定格式输出 RESULT 行（统计量类型、t 值、残差自由度、样本量）与 COHENS_D 行（保留四位小数的 Cohen's d），供结果核对与汇总。适用于分析流程末尾的结果报告。输入：tval、df_res、n_obs、d_est；输出：控制台文本输出。",
+   "input": "tval、df_res、n_obs、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df_res, n_obs))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Luttrell_JournExpSocPsych_2016_rjb_s01",
+  "Luttrell_JournExpSocPsych_2016_rjb_s02",
+  "Luttrell_JournExpSocPsych_2016_rjb_s03",
+  "Luttrell_JournExpSocPsych_2016_rjb_s04",
+  "Luttrell_JournExpSocPsych_2016_rjb_s05",
+  "Luttrell_JournExpSocPsych_2016_rjb_s06",
+  "Luttrell_JournExpSocPsych_2016_rjb_s07",
+  "Luttrell_JournExpSocPsych_2016_rjb_s08"
+ ],
+ "target_d": 0.3511,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

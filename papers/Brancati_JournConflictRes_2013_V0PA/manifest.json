@@ -1,0 +1,11 @@
+{
+ "paper_id": "Brancati_JournConflictRes_2013_V0PA",
+ "target_d": -0.3869,
+ "original_statistic_report": "-1.8342",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "BS09_DATA_main.dta"
+ ],
+ "status": "todo"
+}

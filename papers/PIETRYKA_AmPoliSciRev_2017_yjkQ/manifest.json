@@ -1,0 +1,12 @@
+{
+ "paper_id": "PIETRYKA_AmPoliSciRev_2017_yjkQ",
+ "target_d": 0.1892,
+ "original_statistic_report": "4.4435",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Alexandria_Data.tsv",
+  "Newport_Data.tsv"
+ ],
+ "status": "todo"
+}

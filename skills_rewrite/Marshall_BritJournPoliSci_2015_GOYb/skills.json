@@ -1,0 +1,94 @@
+{
+ "paper_id": "Marshall_BritJournPoliSci_2015_GOYb",
+ "reference_d": -0.5241,
+ "target_definition": "logfdistock（外国所有权/经济全球化维度）对选举投票率 turnout 的效应，在控制 ldv、logreg、vap3069、timesince、nopres、cvfranklin、mixed、pr、disrel、enps、closeness 及国家固定效应后，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入数据转数据框",
+   "description": "读取二进制统计数据文件并将其转换为普通数据框，以便后续进行基础数据操作。适用于需要将外部存储格式载入 R 会话的场景，输出为数据框对象。",
+   "input": "Turnout.dta",
+   "output": "d (data.frame)",
+   "code": "suppressPackageStartupMessages(library(haven))\n\nd <- haven::read_dta(\"Turnout.dta\")\nd <- as.data.frame(d)"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "筛选年份区间样本",
+   "description": "按因变量非缺失与年份落在指定闭区间内的条件筛选观测，并按分组变量与时间变量排序。适用于构建面板分析样本，输出为排序后的子数据框。",
+   "input": "d (data.frame)",
+   "output": "d (筛选排序后的 data.frame)",
+   "code": "d <- d[!is.na(d$turnout) & d$year >= 1970 & d$year <= 2007, , drop = FALSE]\nd <- d[order(d$country, d$year), , drop = FALSE]"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "构造滞后一期变量",
+   "description": "按分组变量对目标变量生成一阶滞后列，每组首个观测置为缺失。适用于面板或时间序列的滞后项构造，输出为新增滞后列的数据框。",
+   "input": "d (已按 country, year 排序)",
+   "output": "d (新增 ldv 列)",
+   "code": "d$ldv <- ave(d$turnout, d$country, FUN = function(x) c(NA, x[-length(x)]))"
+  },
+  {
+   "id": "s04",
+   "type": "sample_restriction",
+   "name": "完整案例样本筛选",
+   "description": "指定控制变量集合，保留因变量、核心自变量与控制变量及分组、时间标识均无缺失的完整案例。适用于回归前的样本清理，输出为完整案例子数据框。",
+   "input": "d (data.frame)",
+   "output": "dsub (完整案例 data.frame), controls (字符向量)",
+   "code": "controls <- c(\"ldv\", \"logreg\", \"vap3069\", \"timesince\", \"nopres\", \"cvfranklin\",\n              \"mixed\", \"pr\", \"disrel\", \"enps\", \"closeness\")\n\ndsub <- d[complete.cases(d[, c(\"turnout\", \"logfdistock\", controls, \"country\", \"year\")]), , drop = FALSE]"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "拟合固定效应线性回归",
+   "description": "以核心自变量、控制变量及分组虚拟变量为解释项，采用普通最小二乘线性回归拟合模型。适用于含分组固定效应的面板回归估计，输出为拟合的线性模型对象。",
+   "input": "dsub (data.frame), controls (字符向量)",
+   "output": "m (lm 对象), f (formula)",
+   "code": "f <- as.formula(paste(\"turnout ~ logfdistock +\",\n                      paste(controls, collapse = \" + \"),\n                      \"+ factor(country)\"))\nm <- lm(f, data = dsub)"
+  },
+  {
+   "id": "s06",
+   "type": "estimator+se_adjustment",
+   "name": "提取系数与检验统计量",
+   "description": "从拟合模型中提取核心自变量的系数及其标准误，计算 z 检验统计量并记录估计样本量。适用于回归结果的推断量提取，输出为系数、标准误、z 值与样本量。",
+   "input": "m (lm 对象), dsub (data.frame)",
+   "output": "b, se, z_val, n_val (标量)",
+   "code": "b <- coef(m)[\"logfdistock\"]\nse <- sqrt(diag(vcov(m)))[\"logfdistock\"]\nz_val <- b / se\nn_val <- nrow(dsub)"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion",
+   "name": "检验统计量换算效应量",
+   "description": "将 z 检验统计量按 r = tanh(|z|·√(1/(n−3)))·sign(z) 换算为带符号相关系数，再按 d = 2r/√(1−r²) 换算为标准化效应量。适用于将回归检验统计量转为效应量指标，输出为相关系数与 Cohen's d。",
+   "input": "z_val, n_val",
+   "output": "r_val, d_est (标量)",
+   "code": "r_val <- tanh(abs(z_val) * sqrt(1 / (n_val - 3))) * sign(z_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "s08",
+   "type": "reporting",
+   "name": "输出结果行",
+   "description": "按约定格式打印检验统计量、自由度、样本量与标准化效应量的结果行。适用于结果汇总与日志输出，输出为格式化文本。",
+   "input": "z_val, n_val, d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z_val, 0, n_val))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08"
+ ],
+ "target_d": -0.5384,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

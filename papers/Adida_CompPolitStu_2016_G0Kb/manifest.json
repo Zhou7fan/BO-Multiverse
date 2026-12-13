@@ -1,0 +1,11 @@
+{
+ "paper_id": "Adida_CompPolitStu_2016_G0Kb",
+ "target_d": 0.4418,
+ "original_statistic_report": "2.7500",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Benin2012survey.csv"
+ ],
+ "status": "todo"
+}

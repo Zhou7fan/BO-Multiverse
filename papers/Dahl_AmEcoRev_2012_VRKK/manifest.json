@@ -1,0 +1,17 @@
+{
+ "paper_id": "Dahl_AmEcoRev_2012_VRKK",
+ "target_d": 0.0569,
+ "original_statistic_report": "2.6407",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "main.dta",
+  "taxsim_011.csv",
+  "taxsim_012.csv",
+  "taxsim_411.csv",
+  "taxsimout_011.csv",
+  "taxsimout_012.csv",
+  "taxsimout_411.csv"
+ ],
+ "status": "todo"
+}

@@ -1,0 +1,114 @@
+{
+ "paper_id": "Dahl_AmEcoRev_2012_VRKK",
+ "reference_d": 0.0558,
+ "target_definition": "当期家庭收入（每增加 $1,000，按 2.295/10000 的 CPI 缩放）对儿童 math-reading 综合测试分数（标准化为总体标准差单位）的短期效应，采用 IV 估计（以模拟 EITC 变化作为工具变量），并换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "加载数据与滞后函数",
+   "description": "读取外部统计软件格式的数据文件，并定义一个按个体标识与年份键匹配、取指定期数滞后值的辅助函数。适用于需要构造面板数据滞后变量的场景，输入为原始数据框与滞后阶数，输出为对齐后的滞后向量。",
+   "input": "main.dta",
+   "output": "数据框 d；lagk 函数",
+   "code": "suppressMessages(library(haven)); suppressMessages(library(estimatr))\noptions(scipen = 999)\n\nlagk <- function(x, k, id, yr) {\n  idx <- match(paste(id, yr - k), paste(id, yr))\n  x[idx]\n}\n\nd <- read_dta(\"main.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "构造收入与婚变变量",
+   "description": "按价格指数对多类收入变量做实际值缩放，并构造时间趋势、测试分数的多项式项、婚姻状态变动指示变量及多个样本筛选标志。适用于面板数据的变量预处理，输入为含个体、年份与收入字段的数据框，输出为扩充后的分析数据集。",
+   "input": "数据框 d（s01 输出）",
+   "output": "含 pretaxinc/trend/test/x0-x5/getdiv02/getmarr02/flag1/samp4/flag4/nonpoor/earninc0/unearninc 的 d",
+   "code": "d <- d[order(d$idchild, d$year), ]\nfor (v in c(\"earnincrimp\",\"earnincsimp\",\"earnincrsimp\",\"unearnincrsimp\",\"nontaxincrsimp\")) d[[v]] <- d[[v]]*d$cpily\nd$pretaxinc <- d$earnincrsimp + d$unearnincrsimp + d$nontaxincrsimp\nd$trend <- d$year - 1986\nd$test <- (2.295/(10000*d$cpily))*d$earnincrsimp\nd$x1 <- lagk(d$test,2,d$idchild,d$year)\nd$x0 <- as.numeric(!is.na(d$x1) & d$x1==0)\nd$x2 <- d$x1^2; d$x3 <- d$x1^3; d$x4 <- d$x1^4; d$x5 <- d$x1^5\nL1m <- lagk(d$marrlyimp,1,d$idchild,d$year); L2m <- lagk(d$marrlyimp,2,d$idchild,d$year)\nd$getdiv02 <- as.numeric(d$marrlyimp==0 & (L1m==1|L2m==1))\nd$getmarr02 <- as.numeric(d$marrlyimp==1 & (L1m==0|L2m==0))\nd$getdiv02[is.na(d$marrlyimp)|is.na(L1m)|is.na(L2m)] <- NA\nd$getmarr02[is.na(d$marrlyimp)|is.na(L1m)|is.na(L2m)] <- NA\nd$flag1 <- as.numeric((2.295/(10000*d$cpily))*d$pretaxinc<10 &\n                        (2.295/(10000*lagk(d$cpily,2,d$idchild,d$year)))*lagk(d$pretaxinc,2,d$idchild,d$year)<10)\nd$flag1[is.na(d$pretaxinc)|is.na(lagk(d$cpily,2,d$idchild,d$year))|is.na(lagk(d$pretaxinc,2,d$idchild,d$year))] <- NA\nodd_yrs <- c(1985,1987,1989,1991,1993,1995,1997,1999)\nd$samp4 <- as.numeric(d$year %in% odd_yrs & (!is.na(d$piamatsn)|!is.na(d$piarecsn)|!is.na(d$piarersn)))\nd$flag4 <- as.numeric(d$year>=1989 & !is.na(d$getmarr02) & d$getmarr02==0 &\n                        !is.na(d$getdiv02) & d$getdiv02==0 & !is.na(d$flag1) & d$flag1)\nd$nonpoor <- as.numeric((d$samprandom & d$sampnm)|d$sampnmblack|d$sampnmhisp)\nd$earninc0 <- d$earnincrsimp\nd$unearninc <- d$unearnincrsimp"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "多项式预测收入",
+   "description": "在满足样本条件的子集上，用普通最小二乘线性回归以测试分数的多项式项拟合目标收入，并对预测值做反缩放回填到全样本。适用于需要插补或平滑收入的场景，输入为含多项式项与样本标志的数据框，输出为含预测收入列及样本指示的数据框。",
+   "input": "数据框 d（s02 输出）",
+   "output": "含 earninc4/keep0/keep4 的 d",
+   "code": "sub4 <- d$samp4==1 & d$flag4==1 & d$nonpoor==1\nfit4 <- lm(test ~ x0+x1+x2+x3+x4+x5, data = d[sub4, ])\nd$earninc4 <- NA_real_\nd$earninc4[sub4] <- predict(fit4, newdata = d[sub4, ])*((10000*d$cpily[sub4])/2.295)\nkeep0 <- d$nonpoor==1 | d$year %in% c(1994,1996,1998)\nkeep4 <- d$samp4==1 & d$nonpoor==1"
+  },
+  {
+   "id": "s04",
+   "type": "data_loading",
+   "name": "生成税务输入表",
+   "description": "按行子集构造税务模拟所需的输入表，剔除含缺失值与负值金额的记录，并将各金额字段四舍五入到两位小数后写出为文件。适用于为外部税务计算服务准备输入，输入为数据框行子集与工资等参数，输出为标准化格式的输入文件。",
+   "input": "数据框 d（s03 输出）、keep0、keep4",
+   "output": "taxsim_012.csv、taxsim_011.csv、taxsim_411.csv",
+   "code": "mk_csv <- function(rows, pw, ui, tag) {\n  x <- d[rows, ]\n  out <- data.frame(taxsimid = seq_len(sum(rows)), year = x$year, state = 0,\n    mstat = ifelse(x$mstat==3, 1, x$mstat), page = 0, sage = 0, depx = x$depx, dep13 = 0,\n    dep17 = x$depchild, dep18 = x$depchild, pwages = pw, swages = 0, dividends = x$dividends,\n    intrec = 0, stcg = x$stcg, ltcg = x$ltcg, otherprop = x$otherprop, nonprop = 0,\n    pensions = x$pensions, gssi = x$gssi, ui = ui, transfers = x$transfers,\n    rentpaid = x$rentpaid, proptax = x$proptax, otheritem = x$otheritem,\n    childcare = x$childcare, mortgage = x$mortgage, scorp = 0, pbusinc = 0, pprofinc = 0,\n    sbusinc = 0, sprofinc = 0, mtr = 11, idtl = 2)\n  ok <- complete.cases(out[, c(\"mstat\",\"depx\",\"page\",\"sage\",\"dep13\",\"dep17\",\"dep18\",\"pwages\",\n    \"swages\",\"dividends\",\"intrec\",\"stcg\",\"ltcg\",\"otherprop\",\"nonprop\",\"pensions\",\"gssi\",\n    \"ui\",\"transfers\",\"rentpaid\",\"proptax\",\"otheritem\",\"childcare\",\"mortgage\")])\n  neg <- out$pwages<0 | out$swages<0 | out$dividends<0 | out$pensions<0 | out$gssi<0 |\n         out$ui<0 | out$transfers<0 | out$rentpaid<0 | out$proptax<0 | out$otheritem<0 |\n         out$childcare<0 | out$mortgage<0\n  out <- out[ok & !neg, ]\n  for (v in c(\"pwages\",\"swages\",\"dividends\",\"intrec\",\"stcg\",\"ltcg\",\"otherprop\",\"nonprop\",\n              \"pensions\",\"gssi\",\"ui\",\"transfers\",\"rentpaid\",\"proptax\",\"otheritem\",\n              \"childcare\",\"mortgage\",\"scorp\",\"pbusinc\",\"pprofinc\",\"sbusinc\",\"sprofinc\")) out[[v]] <- round(out[[v]], 2)\n  write.table(out, sprintf(\"taxsim_%s.csv\", tag), sep=\",\", row.names=FALSE,\n              col.names=TRUE, quote=FALSE, eol=\"\\n\")\n  invisible(nrow(out))\n}\nmk_csv(keep0, d$earninc0[keep0], d$unearninc[keep0], \"012\")\nmk_csv(keep0, d$earninc0[keep0], rep(0, sum(keep0)), \"011\")\nmk_csv(keep4, d$earninc4[keep4], rep(0, sum(keep4)), \"411\")"
+  },
+  {
+   "id": "s05",
+   "type": "data_loading",
+   "name": "调用税务服务并读入",
+   "description": "检查输出文件是否已存在，若不存在则通过远程命令提交输入表并解析返回的逗号分隔结果文件。适用于批量调用外部税务计算服务，输入为带标签的输入文件，输出为读入后的结果数据框及样本指示。",
+   "input": "taxsim_012.csv、taxsim_011.csv、taxsim_411.csv",
+   "output": "o012、o011、o411 数据框；keep012",
+   "code": "run_taxsim <- function(tag) {\n  inp <- sprintf(\"taxsim_%s.csv\", tag); outp <- sprintf(\"taxsimout_%s.csv\", tag)\n  if (file.exists(outp) && file.info(outp)$size > 1000) return(outp)\n  rc <- system(sprintf(\"ssh -T -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null taxsimssh@taxsimssh.nber.org < %s > %s 2>/dev/null\", inp, outp))\n  if (rc != 0 || !file.exists(outp)) stop(\"TAXSIM call failed for run \", tag)\n  outp\n}\ninvisible(run_taxsim(\"012\")); invisible(run_taxsim(\"011\")); invisible(run_taxsim(\"411\"))\n\nrd <- function(f) {\n  txt <- readLines(f)\n  txt <- sub(\",$\", \"\", txt)\n  read.csv(text = txt, header=TRUE, strip.white=TRUE, check.names=FALSE, stringsAsFactors=FALSE)\n}\no012 <- rd(\"taxsimout_012.csv\"); o011 <- rd(\"taxsimout_011.csv\"); o411 <- rd(\"taxsimout_411.csv\")\nkeep012 <- keep0 & !is.na(d$unearninc)"
+  },
+  {
+   "id": "s06",
+   "type": "variable_construction",
+   "name": "合并税后收入变量",
+   "description": "将多次税务模拟输出的税后收入、抵免与税额字段按行对齐填入数据框，统一按价格指数缩放并构造税后收入等派生变量。适用于整合外部计算结果，输入为原始数据框与多组税务输出，输出为含税后收入变量的数据框。",
+   "input": "o012/o011/o411、d（s03 输出）、keep0、sub4",
+   "output": "含 fedagi/eitc/fedinctax/stateeitc/statetotcredit/siitax（012/011/411）与 inc012 的 m",
+   "code": "m <- d[keep0, ]\nsub4m <- sub4[keep0]\nk012 <- which(keep012[keep0])\nfor (v in c(\"fedagi012\",\"eitc012\",\"fedinctax012\",\"stateeitc012\",\"statetotcredit012\",\"siitax012\",\n            \"fedagi011\",\"eitc011\",\"fedinctax011\",\"stateeitc011\",\"statetotcredit011\",\"siitax011\",\n            \"fedagi411\",\"eitc411\",\"fedinctax411\",\"stateeitc411\",\"statetotcredit411\",\"siitax411\")) m[[v]] <- NA_real_\nm$fedagi012[k012] <- o012$v10; m$eitc012[k012] <- o012$v25; m$fedinctax012[k012] <- o012$v28\nm$stateeitc012[k012] <- o012$v39; m$statetotcredit012[k012] <- o012$v40; m$siitax012[k012] <- o012$siitax\nm$fedagi011 <- o011$v10; m$eitc011 <- o011$v25; m$fedinctax011 <- o011$v28\nm$stateeitc011 <- o011$v39; m$statetotcredit011 <- o011$v40; m$siitax011 <- o011$siitax\nm$fedagi411[sub4m] <- o411$v10; m$eitc411[sub4m] <- o411$v25; m$fedinctax411[sub4m] <- o411$v28\nm$stateeitc411[sub4m] <- o411$v39; m$statetotcredit411[sub4m] <- o411$v40; m$siitax411[sub4m] <- o411$siitax\n\nfor (v in c(\"fedagi012\",\"eitc012\",\"fedinctax012\",\"stateeitc012\",\"statetotcredit012\",\"siitax012\",\n            \"fedagi011\",\"eitc011\",\"fedinctax011\",\"stateeitc011\",\"statetotcredit011\",\"siitax011\",\n            \"fedagi411\",\"eitc411\",\"fedinctax411\",\"stateeitc411\",\"statetotcredit411\",\"siitax411\")) {\n  m[[v]] <- m[[v]] * (2.295/(10000*m$cpily))\n}\nm$inc012 <- m$fedagi012 - m$fedinctax012 - m$siitax012 + m$statetotcredit012\nfor (v in c(\"ui\",\"otherprop\",\"nontaxincrsimp\",\"earnincrsimp\",\"unearnincrsimp\")) m[[v]] <- m[[v]]*(2.295/(10000*m$cpily))\nm$totweadimp2 <- m$totweadimp2/(10000*(1/2.295))"
+  },
+  {
+   "id": "s07",
+   "type": "sample_restriction",
+   "name": "限定年份并标准化分数",
+   "description": "限制样本年份范围，按价格指数缩放工资变量，并以参照子样本的均值与标准差对测试分数做标准化。适用于需要统一量纲的分数处理，输入为含年份、工资与分数项的数据框，输出为含标准化分数的数据框。",
+   "input": "数据框 m（s06 输出）",
+   "output": "含 mathread 的 m（year>=1985）",
+   "code": "m <- m[m$year >= 1985, ]\nm$pwages <- (2.295/(10000*m$cpily))*m$pwages\nm$piaave <- (m$piamatsn + m$piarersn + m$piarecsn)/3\nmu <- mean(m$piaave[m$samprandom==1], na.rm=TRUE); sdd <- sd(m$piaave[m$samprandom==1], na.rm=TRUE)\nm$mathread <- (m$piaave - mu)/sdd"
+  },
+  {
+   "id": "s08",
+   "type": "variable_construction",
+   "name": "构造差分与工具变量",
+   "description": "基于多期滞后构造婚姻状态变动指示、两期差分结果变量与工具变量，并定义估计样本与异常值筛选标志。适用于面板数据的差分与工具变量准备，输入为含滞后函数与收入变量的数据框，输出为含差分项与样本标志的数据框。",
+   "input": "数据框 m（s07 输出）",
+   "output": "含 d02mathread/d02inc012nontax/d02eitcsim411new/estsamp/esamp0 等的 m",
+   "code": "L <- function(x, k) lagk(x, k, m$idchild, m$year)\nL1m <- L(m$marrlyimp,1); L2m <- L(m$marrlyimp,2); L3m <- L(m$marrlyimp,3); L4m <- L(m$marrlyimp,4)\nm$getdiv13 <- as.numeric(L1m==0 & (L2m==1|L3m==1)); m$getmarr13 <- as.numeric(L1m==1 & (L2m==0|L3m==0))\nm$getdiv24 <- as.numeric(L2m==0 & (L3m==1|L4m==1)); m$getmarr24 <- as.numeric(L2m==1 & (L3m==0|L4m==0))\nm$getdiv04 <- as.numeric(!is.na(m$getdiv02)&m$getdiv02==1 | !is.na(m$getdiv13)&m$getdiv13==1 | !is.na(m$getdiv24)&m$getdiv24==1)\nm$getmarr04 <- as.numeric(!is.na(m$getmarr02)&m$getmarr02==1 | !is.na(m$getmarr13)&m$getmarr13==1 | !is.na(m$getmarr24)&m$getmarr24==1)\nm$d02mathread <- m$mathread - L(m$mathread,2)\nm$d02inc012 <- m$inc012 - L(m$inc012,2)\nm$d02eitcsim411new <- m$eitc411 - L(m$eitc011,2) + m$stateeitc411 - L(m$stateeitc011,2)\nm$d02nontax <- m$nontaxincrsimp - L(m$nontaxincrsimp,2)\nm$d02inc012nontax <- m$d02inc012 + m$d02nontax\nm$inc012nontax <- m$inc012 + m$nontaxincrsimp\nm$nonpoorsamp <- as.numeric((m$samprandom & m$sampnm)|m$sampnmblack|m$sampnmhisp)\nm$flagpretax <- (2.295/(10000*m$cpily))*m$pretaxinc<10 & (2.295/(10000*L(m$cpily,2)))*L(m$pretaxinc,2)<10\nm$flagpretax[is.na(m$flagpretax)] <- FALSE\nm$flagtot <- abs(m$d02inc012nontax) < 4; m$flagtot[is.na(m$flagtot)] <- FALSE\nm$dearn <- m$earnincrsimp - L(m$earnincrsimp,2)\nm$drtotwead <- (2.295/10000)*(m$rtotweadimp2 - L(m$rtotweadimp2,2))\nc1 <- m$drtotwead < -0.25 & m$dearn < -m$drtotwead\nc2 <- m$drtotwead > 0.25 & !is.na(m$drtotwead) & m$dearn > -m$drtotwead\nm$flagdwea <- !c1 & !c2; m$flagdwea[is.na(m$flagdwea)] <- FALSE\nm$estsamp <- m$nonpoorsamp==1 & m$flagdwea & m$year>=1989 & !is.na(m$getmarr02) & m$getmarr02==0 &\n             !is.na(m$getdiv02) & m$getdiv02==0 & m$flagtot & m$flagpretax\nneedv <- c(\"d02mathread\",\"d02inc012nontax\",\"d02eitcsim411new\",\"x0\",\"x1\",\"x2\",\"x3\",\"x4\",\"x5\",\n           \"male\",\"yrsbirth\",\"ddd1\",\"ddd3\",\"black\",\"hispanic\")\nm$esamp0 <- m$estsamp & complete.cases(m[needv])"
+  },
+  {
+   "id": "s09",
+   "type": "estimator+se_adjustment",
+   "name": "工具变量回归估计",
+   "description": "对变量做统一缩放后，在指定子样本上以工具变量稳健回归（两阶段最小二乘）估计内生变量系数，按聚类计算标准误并提取系数、标准误与 z 统计量。适用于含内生解释变量与工具变量的因果估计，输入为数据框与公式，输出为系数估计与样本量。",
+   "input": "数据框 m（s08 输出）",
+   "output": "b、se、zval、fit3$nobs",
+   "code": "m2 <- m[m$year>=1987 & m$year<=1999, ]\nfor (v in c(\"x0\",\"x1\",\"x2\",\"x3\",\"x4\",\"x5\",\"d02inc012nontax\",\"d02eitcsim411new\",\"inc012nontax\")) m2[[v]] <- m2[[v]]*10\n\nf3 <- d02mathread ~ d02inc012nontax + x0 + x1 + x2 + x3 + x4 + x5 + male + yrsbirth + ddd1 + ddd3 + black + hispanic |\n                    x0 + x1 + x2 + x3 + x4 + x5 + male + yrsbirth + ddd1 + ddd3 + black + hispanic + d02eitcsim411new\nfit3 <- iv_robust(f3, data = m2[m2$esamp0, ], clusters = momid, se_type = \"stata\")\nb <- fit3$coefficients[\"d02inc012nontax\"]; se <- fit3$std.error[\"d02inc012nontax\"]\nzval <- b/se\ncat(sprintf(\"IV coef (Current Income, $1,000s)=%.6f  se=%.6f  z=%.6f  n=%d\\n\", b, se, zval, fit3$nobs))"
+  },
+  {
+   "id": "s10",
+   "type": "effect_size_conversion+reporting",
+   "name": "换算效应量并输出",
+   "description": "由 z 统计量与样本量按 r = tanh(|z|·√(1/(n−3))) 换算相关系数，再按 d = 2r/√(1−r²) 转为带符号的 Cohen's d 并打印统计信息。适用于将检验统计量标准化为效应量，输入为 z 值与样本量，输出为效应量数值与格式化报告。",
+   "input": "zval、fit3$nobs",
+   "output": "dd（Cohen's d）及打印的 COHENS_D/STAT_INFO",
+   "code": "r <- tanh(abs(zval)*sqrt(1/(fit3$nobs-3)))\ndd <- 2*r/sqrt(1-r^2) * sign(zval)\ncat(sprintf(\"COHENS_D %.4f\\n\", dd))\ncat(sprintf(\"STAT_INFO z %.6f df=%.1f n=%d\\n\", zval, NA_real_, fit3$nobs))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09",
+  "s10"
+ ],
+ "target_d": 0.0569,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

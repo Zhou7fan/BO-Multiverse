@@ -1,0 +1,11 @@
+{
+ "paper_id": "Cohen_AmEcoRev_2015_2lb5",
+ "target_d": 0.4076,
+ "original_statistic_report": "4.8822",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "LICENSE.txt"
+ ],
+ "status": "todo"
+}

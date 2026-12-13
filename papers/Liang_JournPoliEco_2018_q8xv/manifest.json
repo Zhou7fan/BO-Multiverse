@@ -1,0 +1,15 @@
+{
+ "paper_id": "Liang_JournPoliEco_2018_q8xv",
+ "target_d": -1.2694,
+ "original_statistic_report": "-5.7122",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "2001-2010.sav",
+  "GEM_Country_Age_Year.dta",
+  "GEM_Country_Age_Year.sav",
+  "GEM_Country_Year.dta",
+  "GEM_Country_Year.sav"
+ ],
+ "status": "todo"
+}

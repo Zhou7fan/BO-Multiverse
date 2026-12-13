@@ -1,0 +1,74 @@
+{
+ "paper_id": "Shahar_JournConflictRes_2018_J0Yv",
+ "reference_d": 1.3853,
+ "target_definition": "在 Study 1 中，被试对四类信息接收对象（亲密关系、上级、以色列NGO、外部NGO）的自我审查意愿（WSC）的重复测量对比，具体为 in-group superiors 与 in-group israeliNGOs 的 WSC 均值差异，换算为 multi100 口径的 cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "Shahar_JournConflictRes_2018_J0Yv_s01",
+   "type": "data_loading",
+   "name": "读入 Study 1 数据并重命名变量",
+   "description": "用 haven::read_sav 读入论文目录下的 Study 1.sav，并按 clean.R 的固定顺序把 9 列重命名为 age, gender, religion, politics1, politics2, closeRelationships, superiors, israeliNGOs, externalNGOs。适用于复现 Study 1 的 WSC 重复测量分析；输入为 Study 1.sav，输出为含 9 列命名变量的 data.frame。",
+   "input": "Study 1.sav（论文目录下）",
+   "output": "data：9 列已重命名的 data.frame",
+   "code": "library(haven)\ndata <- read_sav(\"Study 1.sav\")\nnames(data) <- c(\"age\", \"gender\", \"religion\", \"politics1\", \"politics2\",\n                 \"closeRelationships\", \"superiors\", \"israeliNGOs\", \"externalNGOs\")"
+  },
+  {
+   "id": "Shahar_JournConflictRes_2018_J0Yv_s02",
+   "type": "sample_restriction",
+   "name": "抽取四个 WSC 条件列并做列表删除",
+   "description": "从 data 中取出四个 WSC 重复测量条件列（closeRelationships, superiors, israeliNGOs, externalNGOs），用 na.omit 做列表删除，得到完整案例样本；同时记录样本量 n_subj 与条件数 k。适用于需要对四条件做被试内对比、且要求四条件均无缺失的重复测量分析。输入为 data，输出为 wsc_complete（完整案例 data.frame）、n_subj、k。",
+   "input": "data（s01 输出）",
+   "output": "wsc_complete、n_subj、k",
+   "code": "wsc <- data[, c(\"closeRelationships\", \"superiors\", \"israeliNGOs\", \"externalNGOs\")]\nwsc_complete <- na.omit(wsc)\nn_subj <- nrow(wsc_complete)\nk <- ncol(wsc_complete)"
+  },
+  {
+   "id": "Shahar_JournConflictRes_2018_J0Yv_s03",
+   "type": "aggregation",
+   "name": "计算被试内 ANOVA 的误差项与条件均值",
+   "description": "把完整案例转为矩阵 Y，计算总均值 grand_mean、被试均值 subject_means、条件均值 condition_means，并据此计算被试内（within-subjects）ANOVA 的误差平方和 SS_error、误差自由度 df_error = (n_subj-1)(k-1) 与误差均方 MS_error。适用于 k 个条件、n_subj 名被试的重复测量设计，为后续对比检验提供误差项。输入为 wsc_complete、n_subj、k，输出为 Y、grand_mean、subject_means、condition_means、SS_error、df_error、MS_error。",
+   "input": "wsc_complete、n_subj、k（s02 输出）",
+   "output": "Y、grand_mean、subject_means、condition_means、SS_error、df_error、MS_error",
+   "code": "Y <- as.matrix(wsc_complete)\ngrand_mean <- mean(Y)\nsubject_means <- rowMeans(Y)\ncondition_means <- colMeans(Y)\nSS_error <- sum((Y - subject_means - matrix(condition_means, nrow = n_subj, ncol = k, byrow = TRUE) + grand_mean)^2)\ndf_error <- (n_subj - 1) * (k - 1)\nMS_error <- SS_error / df_error"
+  },
+  {
+   "id": "Shahar_JournConflictRes_2018_J0Yv_s04",
+   "type": "estimator+se_adjustment",
+   "name": "对 superiors 与 israeliNGOs 的对比做被试内 t 检验",
+   "description": "用对比权重 c_weights = (-1, 0, 0, 1) 对条件均值做线性对比 C（即 israeliNGOs 均值减 superiors 均值），基于被试内误差均方计算标准误 SE_C = sqrt(MS_error * sum(c_weights^2) / n_subj)，再得到 t 统计量 t_stat = C / SE_C。适用于重复测量设计中两个条件（其余条件权重为 0）的对比检验。输入为 condition_means、MS_error、n_subj，输出为 c_weights、C、SE_C、t_stat。",
+   "input": "condition_means、MS_error、n_subj（s03 输出）",
+   "output": "c_weights、C、SE_C、t_stat",
+   "code": "c_weights <- c(-1, 0, 0, 1)\nC <- sum(c_weights * condition_means)\nSE_C <- sqrt(MS_error * sum(c_weights^2) / n_subj)\nt_stat <- C / SE_C"
+  },
+  {
+   "id": "Shahar_JournConflictRes_2018_J0Yv_s05",
+   "type": "effect_size_conversion",
+   "name": "把对比 t 统计量换算为 cohen's d",
+   "description": "用 d_est = 2 * t_stat / sqrt(df_error) 把被试内对比的 t 统计量换算为 multi100 口径的 cohen's d（符号保留，方向为 israeliNGOs 减 superiors）。适用于已有重复测量对比 t 值与误差自由度、需要报告标准化效应量的情形。输入为 t_stat、df_error，输出为 d_est。",
+   "input": "t_stat、df_error（s04 输出）",
+   "output": "d_est",
+   "code": "d_est <- 2 * t_stat / sqrt(df_error)"
+  },
+  {
+   "id": "Shahar_JournConflictRes_2018_J0Yv_s06",
+   "type": "reporting",
+   "name": "打印检验结果与 COHENS_D",
+   "description": "按 clean.R 的格式打印 RESULT 行（统计量名 t、t 值、误差自由度、n = nrow(data)*k）以及 COHENS_D 行（保留 4 位小数），供复现脚本末尾输出与核对。适用于分析完成后的结果汇报。输入为 t_stat、df_error、data、k、d_est，输出为控制台文本。",
+   "input": "t_stat、df_error、data、k、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', t_stat, df_error, nrow(data) * k))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Shahar_JournConflictRes_2018_J0Yv_s01",
+  "Shahar_JournConflictRes_2018_J0Yv_s02",
+  "Shahar_JournConflictRes_2018_J0Yv_s03",
+  "Shahar_JournConflictRes_2018_J0Yv_s04",
+  "Shahar_JournConflictRes_2018_J0Yv_s05",
+  "Shahar_JournConflictRes_2018_J0Yv_s06"
+ ],
+ "target_d": 1.3913,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

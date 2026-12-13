@@ -1,0 +1,84 @@
+{
+ "paper_id": "Cleave_ExpEco_2013_Njqj",
+ "reference_d": -0.1867,
+ "target_definition": "在信任博弈中发送金额（z 标准化后的 Sent_Class）对是否参与实验室实验（Participated）的效应，来自控制 treatment、性别、commerce 与 tutorial 随机效应的混合效应 logit 模型，并将 z 统计量换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "加载依赖并读取数据",
+   "description": "载入数据读取与混合效应建模所需的程序包，并把工作目录中的数据表读入为数据框。适用于后续需要做数据清洗与统计建模的场景，输出为原始数据框。",
+   "input": "data.xlsx（论文目录）",
+   "output": "xdata 数据框",
+   "code": "suppressPackageStartupMessages({\n  library(readxl)\n  library(dplyr)\n  library(tidyr)\n  library(lme4)\n})\nxdata <- readxl::read_excel(\"data.xlsx\")"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "按模式匹配取列",
+   "description": "定义一个辅助函数，用忽略大小写的正则表达式在数据框列名中匹配首个命中列并返回该列向量。若无匹配则返回与行数等长的缺失值向量，适用于按关键词灵活提取变量。",
+   "input": "数据框 df、正则模式 pattern",
+   "output": "对应列的向量（或全 NA 向量）",
+   "code": "getv <- function(df, pattern) {\n  nm <- names(df)\n  i <- grep(pattern, nm, ignore.case = TRUE)[1]\n  if (is.na(i)) return(rep(NA_real_, nrow(df)))\n  df[[i]]\n}"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "筛选处理组子样本",
+   "description": "先保留处理编码非缺失且取值大于给定阈值的观测，再剔除关键自变量缺失的观测，得到分析用子样本。属于样本限制步骤，输出为过滤后的数据框。",
+   "input": "xdata 数据框",
+   "output": "trust 数据框（处理组且 Sent_Class 非缺失）",
+   "code": "tr <- getv(xdata, \"Treatment\")\nkeep <- !is.na(tr) & tr > 2\ntrust <- xdata[keep, , drop = FALSE]\nsent0 <- getv(trust, \"Sent_Class\")\ntrust <- trust[!is.na(sent0), , drop = FALSE]"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "构造建模数据框",
+   "description": "按关键词提取结果、处理、性别、分组与连续自变量，将分类变量转为因子、连续变量转为数值，并组装为建模用数据框。适用于为回归模型准备结构化输入。",
+   "input": "trust 数据框",
+   "output": "dat 数据框（含 response、treatment_factor、Sex、commerce、tutorial、sent_num）",
+   "code": "response_v <- getv(trust, \"Participated\")\ntreatment_v <- getv(trust, \"Treatment\")\nfemale_v <- getv(trust, \"Female\")\ntutorial_v <- getv(trust, \"Tutorial\")\ncommerce_v <- getv(trust, \"Commerce\")\nsent_num <- getv(trust, \"Sent_Class\")\ndat <- data.frame(\n  response = factor(response_v),\n  treatment_factor = factor(treatment_v),\n  Sex = factor(ifelse(female_v == 1, \"female\", \"male\")),\n  commerce = factor(ifelse(!is.na(commerce_v) & commerce_v == 1, \"commerce\", \"other\")),\n  tutorial = factor(tutorial_v),\n  sent_num = as.numeric(sent_num)\n)"
+  },
+  {
+   "id": "s05",
+   "type": "variable_construction",
+   "name": "连续变量标准化",
+   "description": "定义忽略缺失值的均值-标准差标准化函数，对指定连续自变量做 z 分数变换并生成标准化列。适用于回归前统一量纲，输出为标准化后的数值向量。",
+   "input": "dat 数据框（含 sent_num）",
+   "output": "dat 数据框（新增 z_sent）",
+   "code": "zscore <- function(x) {\n  x <- as.numeric(x)\n  (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE)\n}\ndat$z_sent <- zscore(dat$sent_num)"
+  },
+  {
+   "id": "s06",
+   "type": "estimator",
+   "name": "拟合混合效应逻辑回归",
+   "description": "以二项逻辑回归(logit)拟合含分组随机截距的广义线性混合模型，使用 bobyqa 优化器估计固定效应与随机效应。适用于存在嵌套分组结构且结果为二分类的情形，输出为拟合模型对象。",
+   "input": "dat 数据框",
+   "output": "glmer 模型对象 m",
+   "code": "m <- glmer(response ~ z_sent + treatment_factor + Sex + commerce + (1 | tutorial),\n           data = dat, family = binomial,\n           control = glmerControl(optimizer = \"bobyqa\"))"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion+reporting",
+   "name": "提取统计量并换算效应量",
+   "description": "从模型系数表中提取目标系数的 z 检验统计量，按 r = tanh(|z|·√(1/(n−3))) 换算相关系数，再由 d = 2r/√(1−r²) 转为保留符号的 Cohen's d。适用于混合效应逻辑回归的效应量报告，输出为打印的统计量与效应量。",
+   "input": "模型对象 m、dat 数据框",
+   "output": "打印 RESULT/COHENS_D 行，变量 d_est",
+   "code": "co <- summary(m)$coefficients\nzval <- co[\"z_sent\", \"z value\"]\nn <- nrow(dat)\nr <- tanh(abs(zval) * sqrt(1 / (n - 3)))\nd_est <- sign(zval) * 2 * r / sqrt(1 - r^2)\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', zval, 0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": -0.2137,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

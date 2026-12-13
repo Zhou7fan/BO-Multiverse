@@ -1,0 +1,74 @@
+{
+ "paper_id": "Bartels_JournConsRes_2015_mrZ",
+ "reference_d": 0.4596,
+ "target_definition": "机会成本提示（oppcost）与未来自我连接度（ZFINAL）的交互作用对是否购买DVD（buyDVD）的影响，以logit模型交互项z值换算为multi100口径的cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据表",
+   "description": "从相对路径读入原始数据表，关闭列类型推断提示，返回数据框。适用于后续变量构造与建模前的数据载入步骤，输入为本地表格文件，输出为数据框对象。",
+   "input": "DVD_data.csv（相对路径，位于论文目录）",
+   "output": "data：原始数据框",
+   "code": "suppressPackageStartupMessages({\n  library(readr)\n})\n\ndata <- read_csv(\"DVD_data.csv\", show_col_types = FALSE)"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "构造因子与二值变量",
+   "description": "将分组列转换为带标签的因子，并依据分类列的取值映射构造取值为 0/1 的二值结果变量，其余取值置为缺失。适用于建模前的变量预处理，输入为原始数据框，输出为新增或改写列后的数据框。",
+   "input": "data（含oppcost、notBuy列）",
+   "output": "data：新增因子oppcost与二值buyDVD",
+   "code": "data$oppcost <- factor(data$oppcost, labels = c(\"no reminder\", \"reminder\"))\ndata$buyDVD <- ifelse(data$notBuy == 1, 1,\n                      ifelse(data$notBuy == 2, 0, NA_real_))"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "拟合二项逻辑回归",
+   "description": "以二值结果为因变量，以分组因子、连续自变量及其交互项为自变量，拟合二项逻辑回归（logit 连接）。适用于评估分组与连续变量的交互效应，输入为含相应列的数据框，输出为 glm 模型对象。",
+   "input": "data（含buyDVD、oppcost、ZFINAL）",
+   "output": "model1：glm二项logit模型对象",
+   "code": "model1 <- glm(buyDVD ~ oppcost * ZFINAL,\n              family = binomial(link = \"logit\"),\n              data = data)"
+  },
+  {
+   "id": "s04",
+   "type": "estimator+se_adjustment",
+   "name": "提取交互项统计量",
+   "description": "按系数名称模式匹配定位交互项，提取其 z 检验统计量的绝对值，并从模型对象取得有效样本量。适用于逻辑回归交互效应的后续换算，输入为拟合模型对象，输出为统计量绝对值与样本量。",
+   "input": "model1：glm模型对象",
+   "output": "z_value：交互项z绝对值；n：模型样本量",
+   "code": "coefs <- summary(model1)$coefficients\nint_name <- grep(\"oppcost.*:.*ZFINAL|ZFINAL.*:.*oppcost\",\n                 rownames(coefs), value = TRUE)[1]\nz_value <- abs(unname(coefs[int_name, \"z value\"]))\n\nn <- nobs(model1)"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "统计量换算效应量",
+   "description": "将 z 检验统计量与样本量按 d = 2(z/√n)/√(1−z²/n) 换算为 Cohen's d，并保留符号。适用于逻辑回归交互项效应量的近似换算，输入为 z 统计量与样本量，输出为标量效应量。",
+   "input": "z_value：交互项z绝对值；n：样本量",
+   "output": "d_est：cohen's d 标量",
+   "code": "d_est <- 2 * (z_value / sqrt(n)) / sqrt(1 - (z_value^2 / n))"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印统计与效应量",
+   "description": "按统一格式输出检验统计量、自由度、样本量与 Cohen's d 的结果行，便于日志记录与结果汇总。适用于分析流程末尾的报告步骤，输入为统计量与效应量数值，输出为格式化文本。",
+   "input": "z_value、n、d_est",
+   "output": "控制台打印的RESULT与COHENS_D文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z_value, 0, n))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.4688,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

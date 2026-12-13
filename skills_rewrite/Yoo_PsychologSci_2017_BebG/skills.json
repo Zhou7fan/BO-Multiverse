@@ -1,0 +1,94 @@
+{
+ "paper_id": "Yoo_PsychologSci_2017_BebG",
+ "reference_d": 0.1062,
+ "target_definition": "积极情感（pos_affect_log）对 HDL 胆固醇（hdl_chol_log）的效应，以美国为参照的文化交互项系数对应的 t 统计量换算为 Cohen's d（符号保留），控制年龄、性别、教育、消极情感及健康共病。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取表格数据",
+   "description": "从分隔符文本表格文件中读取数据为数据框，文本列保持字符型不做因子转换。读取时将空串与缺失标记统一视为缺失值，适用于后续统计分析前的数据导入。",
+   "input": "dataset.csv（论文目录下）",
+   "output": "数据框 dat（原始行数）",
+   "code": "dat <- read.csv(\"dataset.csv\", stringsAsFactors = FALSE, na.strings = c(\"\", \"NA\"))"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "按条件筛选样本",
+   "description": "基于某分类变量的取值对数据框做行子集筛选，仅保留等于指定类别的观测。适用于分析前限定目标人群、排除不符合纳入条件的样本，输出为筛选后的数据框。",
+   "input": "数据框 dat（含 chol_med 列）",
+   "output": "限制后的数据框 dat",
+   "code": "dat <- subset(dat, chol_med == \"No\")"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "合成量表均分",
+   "description": "将条目按预设分组，对每组条目逐行计算算术均值（忽略缺失值）生成量表得分变量。适用于多条目量表计分，输入为条目列集合，输出为各维度均分变量。",
+   "input": "数据框 dat（含情感条目列）",
+   "output": "新增 pos_affect、neg_affect 列的 dat",
+   "code": "pos_items <- c(\"cheerful\", \"good_spir\", \"extr_happy\", \"calm_peace\", \"satisf\",\n               \"full_life\", \"enthus\", \"attent\", \"proud\", \"active\")\nneg_items <- c(\"sad\", \"nervous\", \"restless\", \"hopeless\", \"effort\", \"worthless\",\n               \"afraid\", \"jittery\", \"irritable\", \"ashamed\", \"upset\")\n\ndat$pos_affect <- rowMeans(dat[, pos_items], na.rm = TRUE)\ndat$neg_affect <- rowMeans(dat[, neg_items], na.rm = TRUE)"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "变量取对数",
+   "description": "对指定连续变量取自然对数并生成新变量，适用于右偏分布变量的正态化变换。输入为原始正值变量，输出为对数变换后的新列。",
+   "input": "数据框 dat（含 hdl_chol、pos_affect、neg_affect）",
+   "output": "新增三个 log 变量的 dat",
+   "code": "dat$hdl_chol_log <- log(dat$hdl_chol)\ndat$pos_affect_log <- log(dat$pos_affect)\ndat$neg_affect_log <- log(dat$neg_affect)"
+  },
+  {
+   "id": "s05",
+   "type": "variable_construction",
+   "name": "整理变量类型",
+   "description": "将分类变量转换为因子并按需设定参照水平，将有序或计数型变量转换为数值型。适用于建模前的数据类型规范化，输出为类型整理后的数据框。",
+   "input": "数据框 dat",
+   "output": "变量类型整理后的 dat",
+   "code": "dat$country <- factor(dat$country, levels = c(\"American\", \"Japanese\"))\ndat$gender <- factor(dat$gender)\ndat$heart_dis <- factor(dat$heart_dis)\ndat$hypertens <- factor(dat$hypertens)\ndat$stroke <- factor(dat$stroke)\ndat$diabetes <- factor(dat$diabetes)\ndat$educ <- as.numeric(dat$educ)"
+  },
+  {
+   "id": "s06",
+   "type": "estimator",
+   "name": "拟合含交互线性模型",
+   "description": "以对数变换后的连续变量为因变量，纳入协变量、分组变量及其与对数得分的交互项，拟合普通最小二乘线性回归。适用于考察分组变量对连续结局的调节效应，输出为含残差自由度的拟合模型对象。",
+   "input": "数据框 dat（含对数结局与整理后的协变量）",
+   "output": "线性模型对象 mod",
+   "code": "mod <- lm(hdl_chol_log ~ age + gender + educ + country * pos_affect_log +\n            neg_affect_log + heart_dis + hypertens + stroke + diabetes,\n          data = dat)"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion",
+   "name": "t值换算效应量",
+   "description": "提取模型中指定系数的t值与残差自由度，先按 r = √(t²/(t²+df))·sign(t) 换算为带符号相关系数，再按 d = 2r/√(1−r²) 换算为Cohen's d。适用于线性模型系数的效应量标准化，输出为带符号的效应量估计。",
+   "input": "线性模型 mod、数据框 dat",
+   "output": "tval、df、n_report、d_est 标量",
+   "code": "co <- summary(mod)$coefficients\ntval <- co[\"pos_affect_log\", \"t value\"]\ndf <- mod$df.residual\nn_report <- nrow(dat)\n\nr <- sqrt(tval^2 / (tval^2 + df))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s08",
+   "type": "reporting",
+   "name": "打印统计结果",
+   "description": "按固定格式将检验统计量、残差自由度、样本量与效应量估计输出到控制台。适用于分析流程末尾的结果汇总展示，输入为已计算的统计量与效应量数值。",
+   "input": "tval、df、n_report、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df, as.integer(n_report)))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08"
+ ],
+ "target_d": 0.108,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

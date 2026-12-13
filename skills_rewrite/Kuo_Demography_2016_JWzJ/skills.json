@@ -1,0 +1,74 @@
+{
+ "paper_id": "Kuo_Demography_2016_JWzJ",
+ "reference_d": -0.0369,
+ "target_definition": "2005–2010 时期（P13）对同居者向婚姻过渡（OUTCOME 多分类）的效应，以多分类 logit 系数对应的 z 值经 tanh 相关转换后换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据文件",
+   "description": "按候选文件列表的优先级依次检查文件是否存在，读取首个存在的 CSV 文件，保留原始列名并禁用字符串自动转因子，输出数据框。适用于后续分析前的数据载入步骤。",
+   "input": "论文目录下的 'Estimation Data - Kuo (JWzJ).csv' 或 'Data.csv'",
+   "output": "数据框 df（全部原始行与列）",
+   "code": "files <- c(\"Estimation Data - Kuo (JWzJ).csv\", \"Data.csv\")\nfile_use <- files[file.exists(files)][1]\ndf <- read.csv(file_use, stringsAsFactors = FALSE, check.names = FALSE)"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "完整案例筛选",
+   "description": "在指定的分析变量集合上做完整案例（listwise）筛选，仅保留所有变量均非缺失的观测，输出子样本数据框。适用于需要统一分析样本的多变量建模前置步骤。",
+   "input": "数据框 df",
+   "output": "完整案例子样本 dsub",
+   "code": "vars <- c(\"OUTCOME\", \"P95\", \"P02\", \"P10\", \"P13\", \"P15\", \"COH1DUR\", \"AGE\")\ndsub <- df[complete.cases(df[, vars, drop = FALSE]), , drop = FALSE]"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "拟合多项逻辑回归",
+   "description": "以多分类结局对若干连续预测变量拟合多项逻辑回归（multinom，最大迭代次数受限、不输出迭代轨迹），输出模型对象。适用于结局为三类及以上无序类别且预测变量为连续或虚拟变量的情形。",
+   "input": "完整案例子样本 dsub",
+   "output": "多项 logit 拟合对象 fit",
+   "code": "fit <- suppressWarnings(nnet::multinom(OUTCOME ~ P95 + P02 + P10 + P13 + P15 + COH1DUR + AGE,\n                                       data = dsub, maxit = 500, trace = FALSE))"
+  },
+  {
+   "id": "s04",
+   "type": "estimator+se_adjustment",
+   "name": "提取系数检验统计量",
+   "description": "从多项逻辑回归摘要中取系数矩阵除以标准误矩阵得到 Wald z 统计量，提取指定结局类别与指定预测变量的 z 值，并记录建模样本量。适用于需要单个系数显著性检验量的场景，输出 z 值与样本量。",
+   "input": "拟合对象 fit、完整案例子样本 dsub",
+   "output": "z_val（P13 在类别 3 上的 z 值）、n_val（样本量）",
+   "code": "sm <- summary(fit)\nzmat <- sm$coefficients / sm$standard.errors\nz_val <- zmat[\"3\", \"P13\"]\nn_val <- nrow(dsub)"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "换算效应量",
+   "description": "将 Wald z 统计量按 r = tanh(|z|·√(1/(n−3)))·sign(z) 换算为相关系数，再按 d = 2r/√(1−r²) 换算为 Cohen's d 并保留符号。适用于由检验统计量与样本量推导效应量的情形，输出 r 与 d。",
+   "input": "z_val、n_val",
+   "output": "d_est（cohen's d）",
+   "code": "r_val <- tanh(abs(z_val) * sqrt(1 / (n_val - 3))) * sign(z_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "输出结果",
+   "description": "按固定文本格式打印检验统计量、自由度、样本量与 Cohen's d 效应量，便于日志记录与结果汇总。适用于分析流程末尾的结果报告步骤。",
+   "input": "z_val、n_val、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z_val, 0, n_val))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": -0.0419,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

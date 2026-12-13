@@ -1,0 +1,88 @@
+{
+ "paper_id": "Kleven_AmEcoRev_2013_Jg9v",
+ "data_files": [
+  "data/data_graph/basesynthetic_control.dta"
+ ],
+ "codebook": [
+  {
+   "var": "country",
+   "meaning": "分类变量，国家/地区标识，取值为国家名称或代码。"
+  },
+  {
+   "var": "year",
+   "meaning": "连续变量，观测年份，取值如 2000-2020 等年份数值。"
+  },
+  {
+   "var": "atr_d",
+   "meaning": "连续变量，主队（或指定一方）的进攻/实力评分指标，取值依原始量表而定。"
+  },
+  {
+   "var": "atr_f",
+   "meaning": "连续变量，客队（或另一方）的进攻/实力评分指标，取值依原始量表而定。"
+  },
+  {
+   "var": "id",
+   "meaning": "标识变量，每条记录的唯一编号。"
+  },
+  {
+   "var": "country_coef_1",
+   "meaning": "连续变量，国家层面系数估计值，取值依模型输出而定。"
+  },
+  {
+   "var": "country_sumtotpts_rel",
+   "meaning": "连续变量，国家层面总积分相对值，取值依原始计算而定。"
+  },
+  {
+   "var": "uefa_coef_1",
+   "meaning": "连续变量，UEFA 层面系数估计值，取值依模型输出而定。"
+  },
+  {
+   "var": "quality",
+   "meaning": "连续变量，质量评分，取值依原始量表而定，数值越高表示质量越高。"
+  },
+  {
+   "var": "playquality2",
+   "meaning": "连续变量，比赛/表现质量评分（第二版本），取值依原始量表而定。"
+  },
+  {
+   "var": "foreigner",
+   "meaning": "连续或计数变量，外籍球员数量或比例，取值依原始统计而定。"
+  },
+  {
+   "var": "treattop",
+   "meaning": "二值变量，是否属于高处理组，通常 0/1 编码。"
+  },
+  {
+   "var": "treatlow",
+   "meaning": "二值变量，是否属于低处理组，通常 0/1 编码。"
+  },
+  {
+   "var": "mtr",
+   "meaning": "连续变量，指标 mtr 的取值，依原始量表而定。"
+  },
+  {
+   "var": "mtrf",
+   "meaning": "连续变量，指标 mtrf 的取值，依原始量表而定。"
+  },
+  {
+   "var": "mtrl",
+   "meaning": "连续变量，指标 mtrl 的取值，依原始量表而定。"
+  },
+  {
+   "var": "f",
+   "meaning": "连续变量，指标 f 的取值，依原始量表而定。"
+  },
+  {
+   "var": "dom",
+   "meaning": "连续变量，指标 dom 的取值，依原始量表而定。"
+  },
+  {
+   "var": "stop",
+   "meaning": "连续变量，指标 stop 的取值，依原始量表而定。"
+  },
+  {
+   "var": "slow",
+   "meaning": "连续变量，指标 slow 的取值，依原始量表而定。"
+  }
+ ]
+}

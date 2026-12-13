@@ -1,0 +1,85 @@
+{
+ "paper_id": "Behrman_JournPoliEco_2015_G55r",
+ "source": "human",
+ "reference_d": 1.1708,
+ "target_d": 1.1708,
+ "target_definition": "奖学金项目对数学成绩的效应，换算为 multi100 口径 cohen's d，符号保留",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "加载程序包",
+   "description": "加载用于读取外部统计软件数据格式与拟合稳健标准误回归模型的程序包。适用于分析前的环境准备，无输入数据，输出为已挂载的程序包命名空间。",
+   "input": "无",
+   "output": "无",
+   "code": "suppressMessages({library(haven); library(estimatr)})"
+  },
+  {
+   "id": "s02",
+   "type": "effect_size_conversion",
+   "name": "t 转 Cohen's d",
+   "description": "将 t 统计量与自由度换算为 Cohen's d 效应量。先由 r = √(t²/(t²+df))·sign(t) 得到相关系数，再按 d = 2r/√(1−r²) 换算，保留原符号。输入为 t 值与自由度，输出为标量效应量。",
+   "input": "t 值与自由度 df",
+   "output": "cohen's d",
+   "code": "d_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "s03",
+   "type": "data_loading",
+   "name": "读入数据",
+   "description": "读取外部统计软件格式的数据文件并转换为数据框对象。适用于后续变量构造与建模前的数据载入，输入为数据文件路径，输出为内存中的数据框。",
+   "input": "table_7_gr10_yr1.dta",
+   "output": "数据框 d",
+   "code": "d <- read_dta(\"table_7_gr10_yr1.dta\")\nd <- as.data.frame(d)"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "对照组回归插补",
+   "description": "在指定子样本上以普通最小二乘线性回归拟合结果变量，自变量为缺失值零填充后的取值及其缺失指示变量。适用于为缺失观测建立插补模型，输入为子样本数据，输出为回归系数向量。",
+   "input": "数据框 d",
+   "output": "系数向量 pc",
+   "code": "ctrl_nc <- subset(d, treatment == \"C\" & copier == 0)\nimp_v <- ifelse(is.na(ctrl_nc$mat_score_gr10), 0, ctrl_nc$mat_score_gr10)\nimp_m <- as.numeric(is.na(ctrl_nc$mat_score_gr10))\npc <- coef(lm(ctrl_nc$ali_stdscore_gr10 ~ imp_v + imp_m))"
+  },
+  {
+   "id": "s05",
+   "type": "variable_construction",
+   "name": "截断调整变量",
+   "description": "用已估计的插补系数在全样本上预测结果，并对满足特定条件且预测值低于实际值的观测用预测值替换，生成调整后变量。适用于构造截断校正的结果变量，输入为全样本数据与插补系数，输出为新增的调整变量列。",
+   "input": "数据框 d 与系数 pc",
+   "output": "数据框 d（含 ali_adj 列）",
+   "code": "dv <- ifelse(is.na(d$mat_score_gr10), 0, d$mat_score_gr10)\ndm <- as.numeric(is.na(d$mat_score_gr10))\npred <- pc[1] + pc[2] * dv + pc[3] * dm\n\nali_adj <- d$ali_stdscore_gr10\nsel <- d$copier == 1 & pred < d$ali_stdscore_gr10\nali_adj[sel] <- pred[sel]\nd$ali_adj <- ali_adj"
+  },
+  {
+   "id": "s06",
+   "type": "estimator+se_adjustment",
+   "name": "聚类稳健回归",
+   "description": "以普通最小二乘线性回归拟合调整后结果变量对处理组虚拟变量与协变量的模型，采用按聚类单位聚合的稳健标准误（Stata 口径）。适用于分组聚类数据的处理效应估计，输入为数据框与聚类标识，输出为含系数、统计量与样本量的回归对象。",
+   "input": "数据框 d",
+   "output": "模型对象 m",
+   "code": "m <- lm_robust(ali_adj ~ dum_treat2 + dum_treat3 + dum_treat4 +\n                 mean_mat_score_gr10_year1 + mean_mat_score_gr11_year1 +\n                 enlace12_math_score08 + enlace12_lang_score08 +\n                 dum_region2 + dum_region3 + dum_region4 +\n                 state7 + state12 + state11 + state21 + state24,\n               data = d, clusters = clavecct, se_type = \"stata\")"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "提取并换算效应量",
+   "description": "从回归对象中提取指定系数的 t 统计量、样本量与聚类数，并按 d = 2r/√(1−r²)（其中 r = √(t²/(t²+df))·sign(t)）换算 Cohen's d。适用于聚类稳健回归结果的效应量报告，输入为回归对象与自由度，输出为格式化文本结果。",
+   "input": "模型对象 m",
+   "output": "COHENS_D 一行",
+   "code": "i <- which(names(m$coefficients) == \"dum_treat4\")\ntt <- m$statistic[i]\nn <- m$nobs\nG <- length(unique(d$clavecct))\ndf1 <- 86\nd_est <- d_t(tt, df1)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d clusters=%d\\n', 't', tt, df1, n, G))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

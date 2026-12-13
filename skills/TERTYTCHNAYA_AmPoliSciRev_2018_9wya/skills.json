@@ -1,0 +1,84 @@
+{
+ "paper_id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya",
+ "reference_d": 0.0996,
+ "target_definition": "汇款金额变化（amountconverted）对总统信任变化（difftrustaltpres）的效应，采用聚类稳健标准误的线性回归系数，经 z 值换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s01",
+   "type": "data_loading",
+   "name": "加载包、定义 d_z 函数并读取 SPSS 数据",
+   "description": "加载 haven 与 sandwich 包，定义将 z 值换算为 cohen's d 的 d_z 函数，使用 haven::read_sav 读取论文数据文件 DataJasper.sav 并转为 data.frame。适用于分析起点，输入为工作目录下的 DataJasper.sav，输出为数据框 d 与 d_z 函数。",
+   "input": "DataJasper.sav",
+   "output": "data.frame d, d_z 函数",
+   "code": "library(haven)\nlibrary(sandwich)\n\nd_z <- function(z, n) {\n  r <- tanh(abs(z) * sqrt(1 / (n - 3)))\n  2 * r / sqrt(1 - r^2) * sign(z)\n}\n\nd <- as.data.frame(haven::read_sav(\"DataJasper.sav\"))"
+  },
+  {
+   "id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s02",
+   "type": "variable_construction",
+   "name": "定义变量角色与协变量集合",
+   "description": "指定因变量 difftrustaltpres、自变量 amountconverted、协变量 y2,y3,y4,agriloss,affected_landsl 及聚类变量 hhid，并仅保留数据中实际存在的协变量。适用于估计前的变量设定，输入为数据框 d，输出为变量名向量 dv/iv/ctrl/cl。",
+   "input": "data.frame d",
+   "output": "dv, iv, ctrl, cl 变量名",
+   "code": "dv <- \"difftrustaltpres\"\niv <- \"amountconverted\"\nctrl <- c(\"y2\", \"y3\", \"y4\", \"agriloss\", \"affected_landsl\")\nctrl <- ctrl[ctrl %in% names(d)]\ncl <- \"hhid\""
+  },
+  {
+   "id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s03",
+   "type": "sample_restriction",
+   "name": "完整案例样本筛选",
+   "description": "对因变量、自变量、协变量与聚类变量取完整案例（complete.cases），得到估计样本 dd。适用于估计前清理缺失值，输入为数据框 d 与变量名，输出为无缺失的 dd。",
+   "input": "data.frame d, dv/iv/ctrl/cl",
+   "output": "data.frame dd",
+   "code": "vars <- unique(c(dv, iv, ctrl, cl))\ndd <- d[complete.cases(d[, vars, drop = FALSE]), , drop = FALSE]"
+  },
+  {
+   "id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s04",
+   "type": "estimator",
+   "name": "线性回归估计",
+   "description": "构造 difftrustaltpres ~ amountconverted + 协变量的公式并拟合 OLS 线性模型。适用于完整案例样本 dd，输入为 dd 与变量名，输出为 lm 拟合对象 fit。",
+   "input": "data.frame dd, dv/iv/ctrl",
+   "output": "lm 对象 fit",
+   "code": "f <- as.formula(paste(dv, \"~\", paste(c(iv, ctrl), collapse = \" + \")))\nfit <- lm(f, data = dd)"
+  },
+  {
+   "id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s05",
+   "type": "se_adjustment",
+   "name": "聚类稳健标准误与 z 值",
+   "description": "用 sandwich::vcovCL 按 hhid 聚类计算 HC0 稳健协方差矩阵，提取自变量 amountconverted 的标准误，计算 z 值与样本量。适用于已拟合的 lm 对象，输入为 fit、dd、iv、cl，输出为 zval 与 nval。",
+   "input": "lm 对象 fit, data.frame dd, iv, cl",
+   "output": "zval, nval",
+   "code": "cf <- coef(fit)\nV <- sandwich::vcovCL(fit, cluster = dd[[cl]], type = \"HC0\")\nse <- sqrt(V[iv, iv])\nzval <- cf[[iv]] / se\nnval <- nobs(fit)"
+  },
+  {
+   "id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s06",
+   "type": "effect_size_conversion",
+   "name": "z 值换算 cohen's d",
+   "description": "调用已定义的 d_z 函数，将主效应 z 统计量与样本量换算为 cohen's d（保留符号）。适用于得到 z 值与 n 之后，输入为 zval、nval，输出为 d_est。",
+   "input": "zval, nval",
+   "output": "d_est",
+   "code": "d_est <- d_z(zval, nval)"
+  },
+  {
+   "id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s07",
+   "type": "reporting",
+   "name": "打印统计结果与 cohen's d",
+   "description": "按固定格式打印 RESULT 行（统计量 z、值、df、样本量）与 COHENS_D 行。适用于分析末尾输出复现结果，输入为 zval、nval、d_est，输出为控制台文本。",
+   "input": "zval, nval, d_est",
+   "output": "控制台输出",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', zval, 0, nval))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s01",
+  "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s02",
+  "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s03",
+  "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s04",
+  "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s05",
+  "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s06",
+  "TERTYTCHNAYA_AmPoliSciRev_2018_9wya_s07"
+ ],
+ "target_d": 0.1411,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

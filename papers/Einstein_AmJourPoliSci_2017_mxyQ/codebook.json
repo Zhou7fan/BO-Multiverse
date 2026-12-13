@@ -1,0 +1,64 @@
+{
+ "paper_id": "Einstein_AmJourPoliSci_2017_mxyQ",
+ "data_files": [
+  "HousingAuditAJPSFinalPublic_Unidentified.dta"
+ ],
+ "codebook": [
+  {
+   "var": "NumberAssignment",
+   "meaning": "分类变量，编码 1-6，分别对应 Tyrone=1、Shanice=2、Santiago=3、Gabriela=4、Brett=5、Emily=6，表示被分配到的姓名编号。"
+  },
+  {
+   "var": "TreatmentGroup",
+   "meaning": "分类变量，表示被试所属的实验处理组别。"
+  },
+  {
+   "var": "Response_Dichotomous",
+   "meaning": "二值变量，表示是否作出回应（如 0=未回应，1=回应）。"
+  },
+  {
+   "var": "WaitListFinal",
+   "meaning": "二值变量，表示是否属于最终候补名单（如 0=否，1=是）。"
+  },
+  {
+   "var": "ProperName",
+   "meaning": "分类变量，表示所使用的具体姓名（如 Tyrone、Shanice 等）。"
+  },
+  {
+   "var": "Respond24",
+   "meaning": "二值变量，表示是否在 24 小时内作出回应（如 0=否，1=是）。"
+  },
+  {
+   "var": "HardEmail",
+   "meaning": "二值变量，表示邮件是否为较难处理/较复杂类型（如 0=否，1=是）。"
+  },
+  {
+   "var": "HispanicEmailer",
+   "meaning": "二值变量，表示发件人是否为西班牙裔（如 0=否，1=是）。"
+  },
+  {
+   "var": "white_pop_third",
+   "meaning": "分类变量，白人人口占比三分位分组，编码 1=Lower Third、2=Middle Third、3=Top Third。"
+  },
+  {
+   "var": "black_pop_third",
+   "meaning": "分类变量，黑人人口占比三分位分组，编码 1=Lower Third、2=Middle Third、3=Top Third。"
+  },
+  {
+   "var": "hispanic_pop_third",
+   "meaning": "分类变量，西班牙裔人口占比三分位分组，编码 1=Lower Third、2=Middle Third、3=Top Third。"
+  },
+  {
+   "var": "total_pop_third",
+   "meaning": "分类变量，总人口三分位分组，编码 1=Lower Third、2=Middle Third、3=Top Third。"
+  },
+  {
+   "var": "poverty_pop_third",
+   "meaning": "分类变量，贫困人口占比三分位分组，编码 1=Lower Third、2=Middle Third、3=Top Third。"
+  },
+  {
+   "var": "assesment_third",
+   "meaning": "分类变量，评估值三分位分组，编码 1=Lower Third、2=Middle Third、3=Top Third。"
+  }
+ ]
+}

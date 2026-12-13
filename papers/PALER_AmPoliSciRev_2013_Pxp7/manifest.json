@@ -1,0 +1,14 @@
+{
+ "paper_id": "PALER_AmPoliSciRev_2013_Pxp7",
+ "target_d": 0.1252,
+ "original_statistic_report": "2.7001",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Data_Blora_Final.dta",
+  "Data_Blora_Final.tab",
+  "Doc_Blora_Codebook.xls",
+  "MANIFEST.TXT"
+ ],
+ "status": "todo"
+}

@@ -1,0 +1,124 @@
+{
+ "paper_id": "Chen_Demography_2018_yAPR",
+ "reference_d": 0.0497,
+ "target_definition": "女性样本中，在固定效应模型下，已婚（相对于同居）对主观幸福感（happiness）的效应，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取合并数据",
+   "description": "读取两个分号分隔的文本表，按标识列去重后以左连接合并为宽表，缺失值按空串与 NA 处理。适用于多来源表格按个体标识拼接的预处理场景，输出为合并后的数据框。",
+   "input": "data-gender.csv, data-wave1-6.csv, data-wave7-13.csv",
+   "output": "宽表 data（含 geslacht 与各波变量列）",
+   "code": "suppressMessages({library(dplyr); library(tidyr); library(plm)})\n\ngender <- read.csv('data-gender.csv', sep = ';', na.strings = c('NA', '')) %>%\n  select(nomem_encr, geslacht) %>%\n  distinct()\n\ndata <- read.csv('data-wave1-6.csv', sep = ';', na.strings = c('NA', '')) %>%\n  left_join(read.csv('data-wave7-13.csv', sep = ';', na.strings = c('NA', '')),\n            by = 'nomem_encr')"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "宽长表转换与变量映射",
+   "description": "按列名字符位置切分重命名，将宽表转为长表并拆分为问卷、波次、题号三列，再按题号编码映射为具名变量后展开为宽表。适用于多波次重复测量数据的重塑，输出为个体-波次层面的长宽转换结果。",
+   "input": "宽表 data",
+   "output": "长表 long（id, wave, happiness, satisfaction, cohabiting, married）",
+   "code": "names(data)[2:53] <- paste(sep = '_', substr(names(data)[2:53], 1, 4),\n                           substr(names(data)[2:53], 5, 5),\n                           substr(names(data)[2:53], 6, 8))\n\nlong <- data %>%\n  pivot_longer(cols = 2:53,\n               names_to = c('questionnaire', 'wave', 'question'),\n               names_sep = '_') %>%\n  rename(id = 1) %>%\n  mutate(question = as.numeric(question),\n         question = case_when(\n           question == 10 ~ 'happiness',\n           question == 16 ~ 'satisfaction',\n           question == 25 ~ 'cohabiting',\n           question == 30 ~ 'married',\n           TRUE ~ NA_character_)) %>%\n  filter(!is.na(question)) %>%\n  pivot_wider(names_from = question, values_from = value) %>%"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "重编码聚合与连接",
+   "description": "将二分类取值重编码为 0/1，按个体与波次对重复测量取均值聚合，将特殊缺失码与 NaN 置为缺失，并按标识左连接协变量表。适用于多题项合并为个体-波次层面得分的场景，输出为清洗后的分析数据框。",
+   "input": "长表 long, gender",
+   "output": "id-wave 层面数据 long（含 geslacht）",
+   "code": "mutate(married    = ifelse(married == 2, 0, married),\n         cohabiting = ifelse(cohabiting == 2, 0, cohabiting)) %>%\n  group_by(id, wave) %>%\n  summarise(happiness   = mean(happiness, na.rm = TRUE),\n            satisfaction = mean(satisfaction, na.rm = TRUE),\n            cohabiting  = mean(cohabiting, na.rm = TRUE),\n            married     = mean(married, na.rm = TRUE),\n            .groups = 'drop') %>%\n  mutate(happiness   = ifelse(happiness %in% c(-9, 999) | is.nan(happiness), NA, happiness),\n         satisfaction = ifelse(satisfaction %in% c(-9, 999) | is.nan(satisfaction), NA, satisfaction)) %>%\n  left_join(gender, by = c('id' = 'nomem_encr'))"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "构造三分类状态",
+   "description": "依据两个二分类变量的取值组合构造有序三分类状态变量，未匹配的组合设为缺失。适用于由多个二值指示变量合成单一状态分类的场景，输出为含三分类状态列的数据框。",
+   "input": "id-wave 数据 long",
+   "output": "新增 ps 列的 long",
+   "code": "long <- long %>%\n  mutate(ps = case_when(\n    married == 1 & cohabiting == 1 ~ 2L,\n    married == 0 & cohabiting == 1 ~ 1L,\n    married == 0 & cohabiting == 0 ~ 0L,\n    TRUE ~ NA_integer_))"
+  },
+  {
+   "id": "s05",
+   "type": "sample_restriction",
+   "name": "筛选分析子样本",
+   "description": "按性别取值、关键变量非缺失以及个体至少两波观测的条件筛选样本。适用于面板数据分析前的样本限制，输出为满足条件的子样本数据框。",
+   "input": "含 ps 的 long",
+   "output": "分析样本 d",
+   "code": "d <- long %>%\n  filter(geslacht == 2, !is.na(happiness), !is.na(ps)) %>%\n  group_by(id) %>%\n  filter(n() >= 2) %>%\n  ungroup()"
+  },
+  {
+   "id": "s06",
+   "type": "sample_restriction",
+   "name": "保留状态出现者",
+   "description": "仅保留观测期内至少出现一次目标状态的个体，并再次要求个体至少两波观测。适用于需要个体内状态变化的固定效应分析样本构造，输出为筛选后的面板数据。",
+   "input": "分析样本 d",
+   "output": "限制后的分析样本 d",
+   "code": "d <- d %>%\n  group_by(id) %>%\n  filter(any(ps %in% c(1L, 2L))) %>%\n  ungroup() %>%\n  group_by(id) %>%\n  filter(n() >= 2) %>%\n  ungroup()"
+  },
+  {
+   "id": "s07",
+   "type": "variable_construction",
+   "name": "构造状态虚拟变量",
+   "description": "基于三分类状态变量构造两个 0/1 虚拟变量，分别对应两类目标状态。适用于将分类状态转为回归解释变量的场景，输出为含虚拟变量列的数据框。",
+   "input": "限制后的分析样本 d",
+   "output": "新增 cohab、marr 列的 d",
+   "code": "d <- d %>% mutate(cohab = as.numeric(ps == 1), marr = as.numeric(ps == 2))"
+  },
+  {
+   "id": "s08",
+   "type": "estimator",
+   "name": "拟合固定效应模型",
+   "description": "以个体与波次为双重索引，拟合两个组内固定效应普通最小二乘线性回归模型，其中一个为无约束完整模型、另一个对系数施加线性等式约束。适用于面板数据的个体内效应估计，输出为两个 plm 模型对象。",
+   "input": "含 cohab、marr 的 d",
+   "output": "plm 模型对象 m_full, m_res",
+   "code": "m_full <- plm(happiness ~ cohab + marr, data = d, index = c('id', 'wave'), model = 'within')\nm_res  <- plm(happiness ~ I(cohab + marr), data = d, index = c('id', 'wave'), model = 'within')"
+  },
+  {
+   "id": "s09",
+   "type": "estimator+se_adjustment",
+   "name": "嵌套模型F检验",
+   "description": "由无约束与约束模型的残差平方和构造 F 统计量，按分子自由度 1 的 F 分布计算单侧 p 值，检验线性约束是否成立。适用于嵌套固定效应模型的系数约束检验，输出为 F 值与 p 值。",
+   "input": "m_full, m_res",
+   "output": "Fstat, df2, pval",
+   "code": "rss_full <- sum(residuals(m_full)^2)\nrss_res  <- sum(residuals(m_res)^2)\ndf2      <- m_full$df.residual\nFstat    <- ((rss_res - rss_full) / 1) / (rss_full / df2)\npval     <- pf(Fstat, 1, df2, lower.tail = FALSE)"
+  },
+  {
+   "id": "s10",
+   "type": "reporting",
+   "name": "报告系数与检验",
+   "description": "从模型摘要中提取各系数估计与标准误，并打印约束检验的 F 值、自由度、p 值以及观测数与个体数。适用于回归结果的文本汇总输出，无返回值。",
+   "input": "m_full, Fstat, df2, pval, d",
+   "output": "控制台文本输出",
+   "code": "cf <- coef(summary(m_full))\ncat(sprintf('FEMALE FE: b_cohab = %.4f (SE %.4f); b_married = %.4f (SE %.4f)\\n',\n            cf['cohab', 'Estimate'], cf['cohab', 'Std. Error'],\n            cf['marr',  'Estimate'], cf['marr',  'Std. Error']))\ncat(sprintf('TEST marriage == cohabitation: F(1, %.0f) = %.4f, p = %.5f, N = %d obs, %d women\\n',\n            df2, Fstat, pval, nrow(d), length(unique(d$id))))"
+  },
+  {
+   "id": "s11",
+   "type": "effect_size_conversion",
+   "name": "F值换算效应量",
+   "description": "由 F 统计量与残差自由度按 r = √(F/(F+df)) 计算偏相关，再按 d = 2r/√(1−r²) 换算为 Cohen's d，并输出效应量与统计信息。适用于单自由度检验的效应量换算，输出为数值与格式化文本。",
+   "input": "Fstat, df2, d",
+   "output": "d_est 及控制台输出",
+   "code": "r <- sqrt(Fstat / (Fstat + df2))\nd_est <- 2 * r / sqrt(1 - r^2)\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO %s %.6f df=%.1f n=%d\\n', 'F', Fstat, df2, nrow(d)))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09",
+  "s10",
+  "s11"
+ ],
+ "target_d": 0.0539,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

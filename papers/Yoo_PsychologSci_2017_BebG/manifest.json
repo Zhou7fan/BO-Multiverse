@@ -1,0 +1,13 @@
+{
+ "paper_id": "Yoo_PsychologSci_2017_BebG",
+ "target_d": 0.108,
+ "original_statistic_report": "2.0000",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "analysis-output.txt",
+  "dataset.RData",
+  "dataset.csv"
+ ],
+ "status": "todo"
+}

@@ -1,0 +1,11 @@
+{
+ "paper_id": "Woltin_JournExpSocPsych_2011_Wre",
+ "target_d": 0.8231,
+ "original_statistic_report": "5.7582",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "POWER MAST MANI and PT EC RECODED data.sav"
+ ],
+ "status": "todo"
+}

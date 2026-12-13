@@ -1,0 +1,19 @@
+{
+ "paper_id": "Behrman_JournPoliEco_2015_G55r",
+ "target_d": 1.1708,
+ "original_statistic_report": "5.4286",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "table_7_gr10_yr1.dta",
+  "table_7_gr10_yr2.dta",
+  "table_7_gr10_yr3.dta",
+  "table_7_gr11_yr1.dta",
+  "table_7_gr11_yr2.dta",
+  "table_7_gr11_yr3.dta",
+  "table_7_gr12_yr1.dta",
+  "table_7_gr12_yr2.dta",
+  "table_7_gr12_yr3.dta"
+ ],
+ "status": "todo"
+}

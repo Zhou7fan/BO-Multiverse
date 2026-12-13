@@ -1,0 +1,12 @@
+{
+ "paper_id": "Linkenauger_PsychologSci_2009_7WjP",
+ "target_d": -1.1349,
+ "original_statistic_report": "-2.1232",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "PerceivedArmLengthPsychScience.sav",
+  "PerceivedArmLengthPsychScience.sav.labels.txt"
+ ],
+ "status": "todo"
+}

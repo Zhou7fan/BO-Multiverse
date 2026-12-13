@@ -1,0 +1,94 @@
+{
+ "paper_id": "PALER_AmPoliSciRev_2013_Pxp7",
+ "reference_d": 0.1251,
+ "target_definition": "税收处理（tax）相对意外之财处理（windfall）对预算监督意愿的效应，以 Cohen's d 表示（符号保留，正值表示税收组监督意愿更高）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入数据文件",
+   "description": "从磁盘读取指定格式的原始数据文件并返回数据框，供后续变量构造与分析使用。适用于数据已落盘且格式受支持的情形，输出为未经任何清洗的原始数据框。",
+   "input": "Data_Blora_Final.dta（相对论文目录）",
+   "output": "experiment 数据框",
+   "code": "library(haven)\nexperiment <- read_dta(\"Data_Blora_Final.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "数值化与缺失码处理",
+   "description": "定义一组辅助函数，将因子、带标签数值等分类变量统一转换为数值，并把预设的缺失码置为 NA，同时可依据标签文本或标签值解析二值分组。适用于原始问卷编码混杂、需在建模前统一数值口径的情形，输出为数值向量。",
+   "input": "无（仅定义函数）",
+   "output": "numify、recode_missing、get_tax 三个函数",
+   "code": "numify <- function(x) {\n  if (is.factor(x)) {\n    xc <- as.character(x)\n    xn <- suppressWarnings(as.numeric(xc))\n    if (all(is.na(xn))) {\n      xl <- tolower(xc)\n      out <- rep(NA_real_, length(xc))\n      out[grepl(\"tax\", xl)] <- 1\n      out[grepl(\"wind\", xl)] <- 0\n      return(out)\n    }\n    return(xn)\n  }\n  suppressWarnings(as.numeric(x))\n}\nrecode_missing <- function(x) {\n  x <- numify(x)\n  x[x %in% c(-9, -8, -7, 90, 99, 999, 9999)] <- NA\n  x\n}\nget_tax <- function(x) {\n  if (is.factor(x)) {\n    xc <- tolower(as.character(x))\n    out <- suppressWarnings(as.numeric(xc))\n    out[grepl(\"tax\", xc)] <- 1\n    out[grepl(\"wind\", xc)] <- 0\n    return(out)\n  }\n  if (inherits(x, \"haven_labelled\")) {\n    labs <- attr(x, \"labels\")\n    vals <- suppressWarnings(as.numeric(x))\n    if (!is.null(labs)) {\n      ln <- names(labs)\n      if (!is.null(ln) && any(grepl(\"tax\", ln, ignore.case = TRUE))) {\n        tax_val <- unname(labs[grepl(\"tax\", ln, ignore.case = TRUE)][1])\n        wind_val <- unname(labs[grepl(\"wind\", ln, ignore.case = TRUE)][1])\n        out <- rep(NA_real_, length(vals))\n        out[vals == tax_val] <- 1\n        out[vals == wind_val] <- 0\n        if (all(is.na(out[!is.na(vals)]))) out <- vals\n        return(out)\n      }\n    }\n    return(vals)\n  }\n  suppressWarnings(as.numeric(x))\n}"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "构造二值处理变量",
+   "description": "解析分组变量并统一为 0/1 二值处理指示，剔除缺失码，并在取值仅为 1/2 时平移为 0/1。适用于两组实验设计的处理组指示构造，输出为与观测等长的 0/1 数值向量。",
+   "input": "experiment$taxgrp",
+   "output": "tax（0/1 数值向量，含 NA）",
+   "code": "tax <- get_tax(experiment$taxgrp)\ntax[!is.na(tax) & tax %in% c(-9, -8, -7, 90, 99, 999, 9999)] <- NA\nut <- sort(unique(na.omit(tax)))\nif (length(ut) == 2 && all(ut %in% c(1, 2)) && !all(ut %in% c(0, 1))) {\n  tax <- tax - 1\n}"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "定位并构造结果变量",
+   "description": "按名称模式匹配目标问卷变量，取首个匹配项转换为数值并将缺失码置空。适用于结果变量列名不固定、需按关键字定位的情形，输出为数值型结果向量。",
+   "input": "experiment 数据框",
+   "output": "y（数值向量，含 NA）",
+   "code": "candidates <- grep(\"q147\", names(experiment), value = TRUE, ignore.case = TRUE)\npref <- candidates[grep(\"REC2\", candidates, ignore.case = TRUE)]\nif (length(pref) == 0) pref <- candidates\nif (length(pref) == 0) stop(\"No q147 variable found\")\nv <- pref[1]\ny <- recode_missing(experiment[[v]])"
+  },
+  {
+   "id": "s05",
+   "type": "sample_restriction",
+   "name": "筛选完整观测并分组",
+   "description": "保留结果变量与处理指示均非缺失且处理取值合法的观测，并按处理组拆分为两组结果向量。适用于两独立样本比较前的样本限制，输出为两组数值向量。",
+   "input": "y、tax",
+   "output": "y_tax、y_wind（数值向量）",
+   "code": "ok <- complete.cases(y, tax) & tax %in% c(0, 1)\ny2 <- y[ok]\ng <- tax[ok]\ny_tax <- y2[g == 1]\ny_wind <- y2[g == 0]"
+  },
+  {
+   "id": "s06",
+   "type": "estimator",
+   "name": "等方差两样本t检验",
+   "description": "对两组独立样本执行等方差（合并方差）两样本 t 检验，并在统计量为负时交换组序以使效应方向为正。适用于连续结果在两独立组间的均值差异检验，输出为 t 统计量、自由度及定向后的两组样本。",
+   "input": "y_tax、y_wind",
+   "output": "tt、tval、y1、y0",
+   "code": "tt <- t.test(y_tax, y_wind, var.equal = TRUE)\ntval <- as.numeric(tt$statistic)\nif (tval < 0) {\n  tt <- t.test(y_wind, y_tax, var.equal = TRUE)\n  tval <- as.numeric(tt$statistic)\n  y1 <- y_wind\n  y0 <- y_tax\n} else {\n  y1 <- y_tax\n  y0 <- y_wind\n}"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion",
+   "name": "计算Cohen's d",
+   "description": "由两组样本量与样本方差计算合并标准差，以均值差除以合并标准差得到标准化效应量 d = (m1−m0)/s_p。适用于两独立组均值差异的效应量度，输出为单个数值。",
+   "input": "y1、y0",
+   "output": "n1、n0、sp、d_est",
+   "code": "n1 <- length(y1)\nn0 <- length(y0)\nsp <- sqrt(((n1 - 1) * var(y1) + (n0 - 1) * var(y0)) / (n1 + n0 - 2))\nd_est <- (mean(y1) - mean(y0)) / sp"
+  },
+  {
+   "id": "s08",
+   "type": "reporting",
+   "name": "打印统计量与效应量",
+   "description": "按固定文本格式输出检验统计量、自由度、总样本量与标准化效应量。适用于分析流程末端的结构化结果汇报，输出为控制台文本行。",
+   "input": "tval、tt、n1、n0、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, as.numeric(tt$parameter), as.integer(n1 + n0)))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08"
+ ],
+ "target_d": 0.1252,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

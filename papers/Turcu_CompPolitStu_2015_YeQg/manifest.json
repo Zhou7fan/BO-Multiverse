@@ -1,0 +1,11 @@
+{
+ "paper_id": "Turcu_CompPolitStu_2015_YeQg",
+ "target_d": 0.0754,
+ "original_statistic_report": "2.9156",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "diaspora_enfranchisement_data.dta"
+ ],
+ "status": "todo"
+}

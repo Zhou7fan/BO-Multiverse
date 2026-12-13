@@ -1,0 +1,132 @@
+{
+ "paper_id": "Thames_CompPolitStu_2010_l22v",
+ "data_files": [
+  "Women in Leg CPS Replication Data 1 19 2009_1.dta"
+ ],
+ "codebook": [
+  {
+   "var": "year",
+   "meaning": "年份；连续取值（如 1980–2020），表示观测所属的日历年。"
+  },
+  {
+   "var": "code",
+   "meaning": "国家/政体标识码；标识变量，取值为各国家或政体的唯一编码。"
+  },
+  {
+   "var": "oecd",
+   "meaning": "是否为 OECD 成员国；二值，0/1 编码，1 表示是 OECD 成员。"
+  },
+  {
+   "var": "polity2",
+   "meaning": "Polity 政体民主程度评分；连续，取值约 -10 至 10，分数越高越民主。"
+  },
+  {
+   "var": "fempctlabor",
+   "meaning": "女性占劳动力的百分比；连续，取值范围 0–100。"
+  },
+  {
+   "var": "yrssuffrage",
+   "meaning": "女性获得选举权的年数；计数，表示距女性取得选举权已过的年数。"
+  },
+  {
+   "var": "legsize",
+   "meaning": "立法机构规模；计数，表示议会/立法机关的席位总数。"
+  },
+  {
+   "var": "avg_ballot_0",
+   "meaning": "选区平均选票数（基础测量）；连续，表示平均每张选票所覆盖的候选人数或选票规模。"
+  },
+  {
+   "var": "avg_pool_0",
+   "meaning": "选区平均池化规模（基础测量）；连续，表示候选人被合并计票的平均选区规模。"
+  },
+  {
+   "var": "avg_vote_0",
+   "meaning": "选区平均得票数（基础测量）；连续，表示每选区平均投票人数或票数。"
+  },
+  {
+   "var": "logm_dist",
+   "meaning": "选区规模（区数/幅度）指标的对数；连续，取对数后的选区幅度测量值。"
+  },
+  {
+   "var": "avg_vote_0Xlogm_dist",
+   "meaning": "avg_vote_0 与 logm_dist 的交互项；连续，为两变量乘积。"
+  },
+  {
+   "var": "avg_pool_0Xlogm_dist",
+   "meaning": "avg_pool_0 与 logm_dist 的交互项；连续，为两变量乘积。"
+  },
+  {
+   "var": "avg_ballot_0Xlogm_dist",
+   "meaning": "avg_ballot_0 与 logm_dist 的交互项；连续，为两变量乘积。"
+  },
+  {
+   "var": "lnsgdppcuscon",
+   "meaning": "人均 GDP（不变价）的自然对数；连续，表示取对数后的人均实际产出。"
+  },
+  {
+   "var": "leftvotekeefer1",
+   "meaning": "左翼政党得票份额（Keefer 分类）；连续，取值范围 0–100，表示左翼政党得票百分比。"
+  },
+  {
+   "var": "npctwomenlegsal",
+   "meaning": "女性在立法机构中所占百分比；连续，取值范围 0–100。"
+  },
+  {
+   "var": "electionrank",
+   "meaning": "选举次序/排名；计数或序数，表示该次选举在序列中的位次。"
+  },
+  {
+   "var": "onewomenleg",
+   "meaning": "是否至少有一名女性议员；二值，0/1 编码，1 表示立法机构中有女性议员。"
+  },
+  {
+   "var": "dtsince80",
+   "meaning": "自 1980 年起的年数；计数，表示观测年份距 1980 年的年数。"
+  },
+  {
+   "var": "nnsalmonddv",
+   "meaning": "Almond 因变量测量值；连续，表示该因变量的数值。"
+  },
+  {
+   "var": "avg_pv_0",
+   "meaning": "选区平均得票率（基础测量）；连续，表示每选区平均得票比例。"
+  },
+  {
+   "var": "avg_pv_0Xlogm_dist",
+   "meaning": "avg_pv_0 与 logm_dist 的交互项；连续，为两变量乘积。"
+  },
+  {
+   "var": "govspgdp",
+   "meaning": "政府支出占 GDP 比重；连续，取值范围 0–100，表示百分比。"
+  },
+  {
+   "var": "noneuropwomen",
+   "meaning": "非欧洲女性相关测量值；连续，表示该变量的数值。"
+  },
+  {
+   "var": "country",
+   "meaning": "分类变量，国家或地区的名称标识，取值为数据集中各国家/地区的文本名称。"
+  },
+  {
+   "var": "wdi",
+   "meaning": "连续变量，世界银行世界发展指标（WDI）数据库中的国家标识代码，取值为该数据库对应的数值编码。"
+  },
+  {
+   "var": "ifs",
+   "meaning": "连续变量，国际金融统计（IFS）数据库中的国家标识代码，取值为该数据库对应的数值编码。"
+  },
+  {
+   "var": "ccode",
+   "meaning": "标识变量，国家代码（Correlates of War 风格的三位数字代码），取值为数值型国家编码。"
+  },
+  {
+   "var": "ctr",
+   "meaning": "分类变量，国家或地区的缩写/简称标识，取值为文本型国家代码。"
+  },
+  {
+   "var": "countrynumber",
+   "meaning": "标识变量，数据集中为每个国家/地区分配的序号，取值为整数编号。"
+  }
+ ]
+}

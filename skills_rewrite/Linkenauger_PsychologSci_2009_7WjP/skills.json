@@ -1,0 +1,64 @@
+{
+ "paper_id": "Linkenauger_PsychologSci_2009_7WjP",
+ "reference_d": -1.1349,
+ "target_definition": "右利手参与者左右手臂感知长度与实际长度比值（RatioLeft vs RatioRight）的配对差异，换算为 multi100 口径的 cohen's d，符号保留（右减左）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取统计软件数据",
+   "description": "使用 haven 包读取 SPSS/Stata/SAS 等统计软件格式的数据文件，返回每行一个观测的宽表数据框。适用于分析前的数据导入环节，输入为统计软件数据文件路径，输出为保留变量标签与类型属性的数据框。",
+   "input": "PerceivedArmLengthPsychScience.sav（工作目录相对路径）",
+   "output": "data.wide（宽格式数据框）",
+   "code": "library(haven)\n\ndata.wide <- read_sav(\"PerceivedArmLengthPsychScience.sav\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "按分类变量筛选样本",
+   "description": "依据分类变量的数值编码，保留等于指定类别的观测，生成分析用子集。适用于需要按分组条件限定分析样本的场景，输入为数据框与分类变量及目标编码，输出为筛选后的子集数据框。",
+   "input": "data.wide",
+   "output": "dat（右利手子样本）",
+   "code": "dat <- data.wide[as.numeric(data.wide$Handedness) == 2, ]"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "配对样本t检验",
+   "description": "对同一观测的两列测量值执行配对样本 t 检验，输出 t 统计量、自由度与有效配对样本量（两列均非缺失的配对数）。适用于两列重复测量或配对设计的均值差异检验，输入为两列等长数值向量，输出为检验统计量与样本量信息。",
+   "input": "dat",
+   "output": "t_ratio, tval, df_use, n_used",
+   "code": "t_ratio <- t.test(dat$RatioLeft, dat$RatioRight, paired = TRUE)\ntval <- as.numeric(t_ratio$statistic)\ndf_use <- as.numeric(t_ratio$parameter)\nn_used <- sum(!is.na(dat$RatioLeft) & !is.na(dat$RatioRight))"
+  },
+  {
+   "id": "s04",
+   "type": "effect_size_conversion",
+   "name": "t值换算Cohen's d",
+   "description": "由 t 统计量与自由度按 r = √(t²/(t²+df))·sign(t) 求相关系数，再按 d = 2r/√(1−r²) 换算为保留符号的标准化效应量 Cohen's d。适用于已有 t 检验结果需报告效应量的场景，输入为 t 值与自由度，输出为 d 估计值。",
+   "input": "tval, df_use",
+   "output": "d_est",
+   "code": "r <- sqrt(tval^2 / (tval^2 + df_use))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s05",
+   "type": "reporting",
+   "name": "打印检验结果与效应量",
+   "description": "按固定文本格式输出检验统计量、自由度、样本量与四位小数的效应量估计。适用于分析流程末尾的结果汇总与日志记录，输入为统计量、自由度、样本量与效应量数值，输出为格式化文本行。",
+   "input": "tval, df_use, n_used, d_est",
+   "output": "控制台打印的 RESULT / COHENS_D / STAT_INFO 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df_use, n_used))\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO t %.6f df=%.1f n=%d\\n', tval, df_use, n_used))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "target_d": -1.1349,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

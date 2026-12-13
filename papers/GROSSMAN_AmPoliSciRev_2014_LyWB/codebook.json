@@ -1,0 +1,568 @@
+{
+ "paper_id": "GROSSMAN_AmPoliSciRev_2014_LyWB",
+ "data_files": [
+  "DistrictFormation.dta"
+ ],
+ "codebook": [
+  {
+   "var": "id",
+   "meaning": "标识；观测单位（个体或家庭）的唯一编号。"
+  },
+  {
+   "var": "wave",
+   "meaning": "分类；调查轮次/波次编码，取值依数据中实际轮次而定。"
+  },
+  {
+   "var": "county_name",
+   "meaning": "分类；县（county）名称文本标签。"
+  },
+  {
+   "var": "county_id02",
+   "meaning": "标识；2002 年县（county）行政单位编码。"
+  },
+  {
+   "var": "countyid",
+   "meaning": "标识；县（county）行政单位编码。"
+  },
+  {
+   "var": "regions_67",
+   "meaning": "分类；1967 年区划/地区分类编码。"
+  },
+  {
+   "var": "district_80",
+   "meaning": "分类；1980 年所属 district（区/县）编码。"
+  },
+  {
+   "var": "district_91",
+   "meaning": "分类；1991 年所属 district（区/县）编码。"
+  },
+  {
+   "var": "district_96",
+   "meaning": "分类；1996 年所属 district（区/县）编码。"
+  },
+  {
+   "var": "district_01",
+   "meaning": "分类；2001 年所属 district（区/县）编码。"
+  },
+  {
+   "var": "district_02",
+   "meaning": "分类；2002 年所属 district（区/县）编码。"
+  },
+  {
+   "var": "district_06",
+   "meaning": "分类；2006 年所属 district（区/县）编码。"
+  },
+  {
+   "var": "district_07",
+   "meaning": "分类；2007 年所属 district（区/县）编码。"
+  },
+  {
+   "var": "regions",
+   "meaning": "分类；地区分类，1=CENTRAL（中部）、2=EASTERN（东部）、3=NORTHERN（北部）、4=WESTERN（西部）。"
+  },
+  {
+   "var": "district_11",
+   "meaning": "分类；2011 年所属 district（区/县）编码。"
+  },
+  {
+   "var": "ndist80",
+   "meaning": "计数；1980 年该观测单位对应的 district 数量。"
+  },
+  {
+   "var": "ndist91",
+   "meaning": "计数；1991 年该观测单位对应的 district 数量。"
+  },
+  {
+   "var": "ndist02",
+   "meaning": "计数；2002 年该观测单位对应的 district 数量。"
+  },
+  {
+   "var": "ndist06",
+   "meaning": "计数；2006 年该观测单位对应的 district 数量。"
+  },
+  {
+   "var": "ndist07",
+   "meaning": "计数；2007 年该观测单位对应的 district 数量。"
+  },
+  {
+   "var": "ndist11",
+   "meaning": "计数；2011 年该观测单位对应的 district 数量。"
+  },
+  {
+   "var": "n1991",
+   "meaning": "计数；1991 年该观测单位对应的样本/单位数量。"
+  },
+  {
+   "var": "n1996",
+   "meaning": "计数；1996 年该观测单位对应的样本/单位数量。"
+  },
+  {
+   "var": "n2001",
+   "meaning": "计数；2001 年该观测单位对应的样本/单位数量。"
+  },
+  {
+   "var": "n2006",
+   "meaning": "计数；2006 年该观测单位对应的样本/单位数量。"
+  },
+  {
+   "var": "ncounties",
+   "meaning": "计数变量；该选区所包含的县（county）数量。"
+  },
+  {
+   "var": "ctype",
+   "meaning": "分类变量；选区类型，1=县（COUNTY），2=市（MUNICIPALITY）。"
+  },
+  {
+   "var": "post_elections",
+   "meaning": "计数变量；该选区在观测期内举行的选举次数（选举后阶段）。"
+  },
+  {
+   "var": "prev_elections",
+   "meaning": "计数变量；该选区在观测期之前已举行的选举次数。"
+  },
+  {
+   "var": "scat_lag",
+   "meaning": "分类变量；滞后一期的选区类别编码。"
+  },
+  {
+   "var": "split_cat",
+   "meaning": "分类变量；分裂类型，0=未分裂（No Split），1=分离派（Splinter），2=母党（Mother）。"
+  },
+  {
+   "var": "splinter",
+   "meaning": "二值变量；1=该选区出现分离派，0=其他。"
+  },
+  {
+   "var": "mother",
+   "meaning": "二值变量；1=该选区为母党，0=其他。"
+  },
+  {
+   "var": "break_lag",
+   "meaning": "二值变量；滞后一期的分裂事件指示，1=发生分裂，0=未发生。"
+  },
+  {
+   "var": "breakup",
+   "meaning": "二值变量；当期是否发生分裂事件，1=是，0=否。"
+  },
+  {
+   "var": "alone",
+   "meaning": "二值变量；1=单独分裂（split alone），0=其他。"
+  },
+  {
+   "var": "together",
+   "meaning": "二值变量；1=与他人共同分裂（split with others），0=其他。"
+  },
+  {
+   "var": "election_year",
+   "meaning": "标识变量；选举年份。"
+  },
+  {
+   "var": "mshare_lag",
+   "meaning": "连续变量；滞后一期的得票份额（比例，0-1）。"
+  },
+  {
+   "var": "mshare_lag2",
+   "meaning": "连续变量；滞后两期的得票份额（比例，0-1）。"
+  },
+  {
+   "var": "mshare_county",
+   "meaning": "连续变量；该选区在县层面的得票份额（比例，0-1）。"
+  },
+  {
+   "var": "cshare_county",
+   "meaning": "连续变量；该选区在县层面的对手得票份额（比例，0-1）。"
+  },
+  {
+   "var": "mmargin_county",
+   "meaning": "连续变量；该选区在县层面的得票差距（份额差，取值约-1至1）。"
+  },
+  {
+   "var": "mshare",
+   "meaning": "连续变量；当期得票份额（比例，0-1）。"
+  },
+  {
+   "var": "mshare_cat",
+   "meaning": "分类变量；得票份额的分组编码。"
+  },
+  {
+   "var": "MP_nrm_share",
+   "meaning": "连续变量；全国抵抗运动（NRM）议员候选人的得票份额（比例，0-1）。"
+  },
+  {
+   "var": "home_winner",
+   "meaning": "二值变量；1=该选区为获胜者家乡，0=其他。"
+  },
+  {
+   "var": "tribe_winner",
+   "meaning": "分类变量；获胜者所属族群，按族群代码取值（如11=ACHOLI、17=BAGANDA、50=KARIMOJONG等）。"
+  },
+  {
+   "var": "support_winner",
+   "meaning": "二值变量；1=该选区支持获胜者，0=其他。"
+  },
+  {
+   "var": "opposed",
+   "meaning": "二值变量；1=该选区反对获胜者，0=其他。"
+  },
+  {
+   "var": "irregularity",
+   "meaning": "连续变量，表示选举或投票结果的不规则程度（如有效票与总票数之间的偏差比例），取值越大表示越不规则。"
+  },
+  {
+   "var": "home_loser",
+   "meaning": "二值变量（0/1），表示某候选人是否在本次选举中于其家乡地区落败，1 表示在家乡落败。"
+  },
+  {
+   "var": "tribe_loser",
+   "meaning": "分类变量，编码落败候选人所隶属的族群，取值对应 Acholi=11、Alur=12 等族群代码。"
+  },
+  {
+   "var": "support_loser",
+   "meaning": "连续变量，表示落败候选人在其所在选区获得的选票支持率或得票份额。"
+  },
+  {
+   "var": "politics_loser",
+   "meaning": "连续或分类变量，表示落败候选人的政治属性或政治倾向得分。"
+  },
+  {
+   "var": "mobilize_loser",
+   "meaning": "连续或计数变量，表示落败候选人的动员能力或动员活动强度。"
+  },
+  {
+   "var": "popdistrict",
+   "meaning": "计数变量，表示该选区所属地区的总人口数。"
+  },
+  {
+   "var": "popshare",
+   "meaning": "连续变量，表示某族群或群体在所属地区总人口中所占的比例（0-1）。"
+  },
+  {
+   "var": "DEC_rep",
+   "meaning": "二值或分类变量，表示该选区是否由某政党（DEC）代表或该党代表的存在情况。"
+  },
+  {
+   "var": "county_dec_share",
+   "meaning": "连续变量，表示某政党（DEC）在县级选区获得的选票份额（0-1）。"
+  },
+  {
+   "var": "ethnic_min",
+   "meaning": "二值变量（0/1），表示该个体或选区是否属于少数族群，1 表示少数族群。"
+  },
+  {
+   "var": "ethnicity_dec_major",
+   "meaning": "分类变量，编码某政党（DEC）主要支持者所属族群，取值对应 Acholi=11、Alur=12 等族群代码。"
+  },
+  {
+   "var": "control_dec_ethnicity",
+   "meaning": "分类变量，编码某政党（DEC）控制或主导地区的主要族群，取值对应各族群代码。"
+  },
+  {
+   "var": "ethdiff",
+   "meaning": "连续变量，表示不同族群之间在人口份额或选票份额上的差异程度。"
+  },
+  {
+   "var": "dom_ethnic02",
+   "meaning": "分类变量，编码某地区占主导地位的族群，取值对应 Acholi=11、Alur=12 等族群代码。"
+  },
+  {
+   "var": "share_dom_ethnic02",
+   "meaning": "连续变量，表示主导族群在该地区总人口中所占的比例（0-1）。"
+  },
+  {
+   "var": "turn_majority",
+   "meaning": "连续变量，表示多数派或多数群体的投票率（0-1）。"
+  },
+  {
+   "var": "logpop",
+   "meaning": "连续变量，表示总人口数的自然对数值。"
+  },
+  {
+   "var": "popcounty",
+   "meaning": "计数变量，表示该县选区的总人口数。"
+  },
+  {
+   "var": "pop12",
+   "meaning": "计数变量，表示某地区在 2012 年的人口数。"
+  },
+  {
+   "var": "elf02",
+   "meaning": "连续变量，表示族群分化指数（ELF），取值 0-1，数值越大表示族群越分散。"
+  },
+  {
+   "var": "bantushare",
+   "meaning": "连续变量，表示班图语族群在总人口中所占的比例（0-1）。"
+  },
+  {
+   "var": "bantudummy",
+   "meaning": "二值变量（0/1），表示该地区或个体是否属于班图语族群，1 表示属于。"
+  },
+  {
+   "var": "westernshare",
+   "meaning": "连续变量，表示西部族群在总人口中所占的比例（0-1）。"
+  },
+  {
+   "var": "banyanshare",
+   "meaning": "连续变量，表示 Banyankole 族群在总人口中所占的比例（0-1）。"
+  },
+  {
+   "var": "schools_tot_conc",
+   "meaning": "连续变量，学校总数（conc 口径），取值为非负计数。"
+  },
+  {
+   "var": "primary_tot_conc",
+   "meaning": "连续/计数变量，小学总数（conc 口径），取值为非负整数。"
+  },
+  {
+   "var": "primary_tot_pop",
+   "meaning": "连续/计数变量，小学总数（pop 口径），取值为非负整数。"
+  },
+  {
+   "var": "primary_tot",
+   "meaning": "连续/计数变量，小学总数，取值为非负整数。"
+  },
+  {
+   "var": "sec_tot_conc",
+   "meaning": "连续/计数变量，中学总数（conc 口径），取值为非负整数。"
+  },
+  {
+   "var": "gov_primary_conc",
+   "meaning": "连续/计数变量，公立小学数（conc 口径），取值为非负整数。"
+  },
+  {
+   "var": "gov_sec_conc",
+   "meaning": "连续/计数变量，公立中学数（conc 口径），取值为非负整数。"
+  },
+  {
+   "var": "clinics_tot_conc",
+   "meaning": "连续/计数变量，诊所总数（conc 口径），取值为非负整数。"
+  },
+  {
+   "var": "eduattain",
+   "meaning": "连续变量，教育获得水平指标，取值依原始量表而定。"
+  },
+  {
+   "var": "literacy",
+   "meaning": "连续变量，识字率或识字水平指标，取值依原始量表而定。"
+  },
+  {
+   "var": "pl02",
+   "meaning": "连续变量，2002 年小学相关指标（pl 口径），取值依原始数据而定。"
+  },
+  {
+   "var": "pg02",
+   "meaning": "连续变量，2002 年小学相关指标（pg 口径），取值依原始数据而定。"
+  },
+  {
+   "var": "pi02",
+   "meaning": "连续变量，2002 年小学相关指标（pi 口径），取值依原始数据而定。"
+  },
+  {
+   "var": "npoor02",
+   "meaning": "连续/计数变量，2002 年贫困人口数或贫困指标，取值为非负数。"
+  },
+  {
+   "var": "elf91",
+   "meaning": "连续变量，1991 年 ELF 指标，取值依原始数据而定。"
+  },
+  {
+   "var": "logarea",
+   "meaning": "连续变量，面积的对数值，取值为实数。"
+  },
+  {
+   "var": "area",
+   "meaning": "连续变量，地区面积，取值为正数。"
+  },
+  {
+   "var": "pop91",
+   "meaning": "连续/计数变量，1991 年人口数，取值为非负整数。"
+  },
+  {
+   "var": "pl91",
+   "meaning": "连续变量，1991 年 pl 指标，取值依原始数据而定。"
+  },
+  {
+   "var": "pg91",
+   "meaning": "连续变量，1991 年 pg 指标，取值依原始数据而定。"
+  },
+  {
+   "var": "gini91",
+   "meaning": "连续变量，1991 年基尼系数，取值约在 0 到 1 之间。"
+  },
+  {
+   "var": "popdensity91",
+   "meaning": "连续变量，1991 年人口密度，取值为非负数。"
+  },
+  {
+   "var": "censuspop91",
+   "meaning": "连续/计数变量，1991 年普查人口数，取值为非负整数。"
+  },
+  {
+   "var": "perclit91",
+   "meaning": "连续变量，1991 年识字人口百分比，取值 0-100。"
+  },
+  {
+   "var": "percillit91",
+   "meaning": "连续变量，1991 年文盲人口百分比，取值 0-100。"
+  },
+  {
+   "var": "distance_border",
+   "meaning": "连续变量，表示到国界的距离（单位未注明），数值越大距离越远。"
+  },
+  {
+   "var": "contig_border",
+   "meaning": "二值变量，编码为 0/1，表示该单元是否与国界接壤。"
+  },
+  {
+   "var": "distance_kampala",
+   "meaning": "连续变量，表示到坎帕拉的距离（单位未注明），数值越大距离越远。"
+  },
+  {
+   "var": "pio",
+   "meaning": "连续变量，表示某地点的 pio 指标取值（含义依原始数据而定），数值大小反映该指标水平。"
+  },
+  {
+   "var": "employee",
+   "meaning": "计数变量，表示某单元的雇员人数。"
+  },
+  {
+   "var": "nag_pio",
+   "meaning": "连续变量，表示相邻单元 pio 指标的聚合值（如均值或总和），数值大小反映邻域该指标水平。"
+  },
+  {
+   "var": "nag_employee",
+   "meaning": "连续变量，表示相邻单元雇员人数的聚合值（如均值或总和），数值越大邻域雇员规模越大。"
+  },
+  {
+   "var": "pop_county18",
+   "meaning": "计数变量，表示 2018 年该县的人口数量。"
+  },
+  {
+   "var": "latitude",
+   "meaning": "连续变量，表示单元质心的纬度坐标（度）。"
+  },
+  {
+   "var": "longitude",
+   "meaning": "连续变量，表示单元质心的经度坐标（度）。"
+  },
+  {
+   "var": "x_countycntr",
+   "meaning": "连续变量，表示县质心的投影 x 坐标（平面坐标）。"
+  },
+  {
+   "var": "y_countycntr",
+   "meaning": "连续变量，表示县质心的投影 y 坐标（平面坐标）。"
+  },
+  {
+   "var": "ID_1",
+   "meaning": "标识变量，表示空间单元的第一级唯一编号。"
+  },
+  {
+   "var": "ID_2",
+   "meaning": "标识变量，表示空间单元的第二级唯一编号。"
+  },
+  {
+   "var": "CC_2",
+   "meaning": "标识变量，表示空间单元所属县或行政区的代码。"
+  },
+  {
+   "var": "TYPE_2",
+   "meaning": "分类变量，表示空间单元的类型编码，取值依原始分类体系而定。"
+  },
+  {
+   "var": "Shape_Leng",
+   "meaning": "连续变量，表示空间单元边界的周长（地图单位）。"
+  },
+  {
+   "var": "Shape_Area",
+   "meaning": "连续变量，表示空间单元的面积（地图单位平方）。"
+  },
+  {
+   "var": "areaGIS",
+   "meaning": "连续变量，表示由 GIS 计算的单元面积（单位未注明）。"
+  },
+  {
+   "var": "popdensity02",
+   "meaning": "连续变量，表示 2002 年的人口密度（人/单位面积）。"
+  },
+  {
+   "var": "nonpoor",
+   "meaning": "连续变量，表示非贫困人口比例或非贫困指标，取值依原始定义而定。"
+  },
+  {
+   "var": "margA",
+   "meaning": "连续变量，表示边际化指数 A 的取值，数值大小反映边际化程度。"
+  },
+  {
+   "var": "margA_B",
+   "meaning": "连续变量，表示边际化指数 A 的 B 版本或调整值，数值大小反映边际化程度。"
+  },
+  {
+   "var": "MARG",
+   "meaning": "连续变量，表示综合边际化指数，数值越大边际化程度越高。"
+  },
+  {
+   "var": "econA",
+   "meaning": "连续变量，表示经济维度指数 A 的取值，数值大小反映经济状况水平。"
+  },
+  {
+   "var": "econA_B",
+   "meaning": "经济类服务可及性得分的二值标识；0/1 编码，1 表示该观测属于经济类服务可及性评估组。"
+  },
+  {
+   "var": "ECON",
+   "meaning": "经济类服务可及性得分；连续取值，数值越高表示经济类服务可及性越好。"
+  },
+  {
+   "var": "servicesA",
+   "meaning": "服务可及性综合得分；连续取值，数值越高表示服务可及性越好。"
+  },
+  {
+   "var": "servicesA_B",
+   "meaning": "服务可及性综合得分的二值标识；0/1 编码，1 表示该观测属于服务可及性评估组。"
+  },
+  {
+   "var": "SERVICES",
+   "meaning": "服务可及性指标值；连续取值，数值越高表示服务可及性水平越高。"
+  },
+  {
+   "var": "dist",
+   "meaning": "距离变量；连续取值，表示所测地点到参照点的距离（单位依数据设定）。"
+  },
+  {
+   "var": "region1",
+   "meaning": "地区分组标识；0/1 编码，1 表示该观测属于第 1 地区。"
+  },
+  {
+   "var": "region2",
+   "meaning": "地区分组标识；0/1 编码，1 表示该观测属于第 2 地区。"
+  },
+  {
+   "var": "region3",
+   "meaning": "地区分组标识；0/1 编码，1 表示该观测属于第 3 地区。"
+  },
+  {
+   "var": "region4",
+   "meaning": "地区分组标识；0/1 编码，1 表示该观测属于第 4 地区。"
+  },
+  {
+   "var": "nosplit",
+   "meaning": "未拆分标识；0/1 编码，1 表示该观测未被拆分处理。"
+  },
+  {
+   "var": "period1",
+   "meaning": "时期分组标识；0/1 编码，1 表示该观测属于第 1 时期。"
+  },
+  {
+   "var": "period2",
+   "meaning": "时期分组标识；0/1 编码，1 表示该观测属于第 2 时期。"
+  },
+  {
+   "var": "period3",
+   "meaning": "时期分组标识；0/1 编码，1 表示该观测属于第 3 时期。"
+  },
+  {
+   "var": "period4",
+   "meaning": "时期分组标识；0/1 编码，1 表示该观测属于第 4 时期。"
+  }
+ ]
+}

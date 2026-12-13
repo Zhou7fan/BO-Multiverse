@@ -1,0 +1,84 @@
+{
+ "paper_id": "Steinmetz_JournPerSocPsy_2016_E4Am",
+ "reference_d": 0.4874,
+ "target_definition": "被观察（相机）与未被观察条件下被试回忆所吃食物份量的差异，换算为 multi100 口径的 Cohen's d（Camera 减 No camera，符号保留）。",
+ "skills": [
+  {
+   "id": "Steinmetz_JournPerSocPsy_2016_E4Am_s01",
+   "type": "data_loading",
+   "name": "读取 SPSS 数据文件",
+   "description": "使用 haven::read_sav 读入论文的 Study1.sav 原始数据，得到数据框 dat。适用于复现起点：拿到 .sav 文件后第一步加载。输入：Study1.sav 路径；输出：原始数据框 dat（含 condition 与 Q27.0 等列）。",
+   "input": "Study1.sav",
+   "output": "dat（原始数据框）",
+   "code": "suppressPackageStartupMessages(library(haven))\n\ndat <- read_sav(\"Study1.sav\")"
+  },
+  {
+   "id": "Steinmetz_JournPerSocPsy_2016_E4Am_s02",
+   "type": "variable_construction",
+   "name": "规范化实验条件变量",
+   "description": "从 dat$condition 提取条件变量并统一编码：若为 haven_labelled 则用 as_factor 转字符，否则 as.character；去首尾空格、转小写后，把 '1'/'camera'/'observed' 映射为 'Camera'，把 '2'/'no camera'/'unobserved' 映射为 'No camera'，其余保留原字符串。适用于原始条件列存在标签或多种文本编码需要统一为两水平因子的情形。输入：dat$condition；输出：字符向量 cond2（取值 Camera / No camera）。",
+   "input": "dat$condition",
+   "output": "cond2（字符向量）",
+   "code": "cond_raw <- dat$condition\nif (inherits(cond_raw, \"haven_labelled\")) {\n  cond_chr <- as.character(haven::as_factor(cond_raw))\n} else {\n  cond_chr <- as.character(cond_raw)\n}\ncond_chr <- trimws(cond_chr)\ncond_l <- tolower(cond_chr)\ncond2 <- ifelse(cond_l %in% c(\"1\", \"camera\", \"observed\"), \"Camera\",\n         ifelse(cond_l %in% c(\"2\", \"no camera\", \"unobserved\"), \"No camera\", cond_chr))"
+  },
+  {
+   "id": "Steinmetz_JournPerSocPsy_2016_E4Am_s03",
+   "type": "variable_construction",
+   "name": "构造分析用数据框",
+   "description": "把因变量（Q27.0 回忆的食物份量，转 numeric）与规范化后的条件变量（factor，水平顺序 Camera、No camera）组装成分析数据框 dat_clean。适用于需要把原始列重命名为语义变量名并固定因子参照顺序的场合。输入：dat$Q27.0 与 cond2；输出：dat_clean（列 p_food_size、condition）。",
+   "input": "dat$Q27.0, cond2",
+   "output": "dat_clean",
+   "code": "dat_clean <- data.frame(\n  p_food_size = as.numeric(dat$Q27.0),\n  condition = factor(cond2, levels = c(\"Camera\", \"No camera\")),\n  stringsAsFactors = FALSE\n)"
+  },
+  {
+   "id": "Steinmetz_JournPerSocPsy_2016_E4Am_s04",
+   "type": "sample_restriction",
+   "name": "剔除缺失值样本",
+   "description": "在 dat_clean 上做完整案例分析：仅保留 p_food_size 与 condition 均非缺失的行，得到分析样本 d。适用于估计前的样本筛选步骤。输入：dat_clean；输出：d（无缺失的分析样本）。",
+   "input": "dat_clean",
+   "output": "d",
+   "code": "d <- dat_clean[!is.na(dat_clean$p_food_size) & !is.na(dat_clean$condition), , drop = FALSE]"
+  },
+  {
+   "id": "Steinmetz_JournPerSocPsy_2016_E4Am_s05",
+   "type": "estimator",
+   "name": "等方差独立样本 t 检验",
+   "description": "对分析样本 d 以 p_food_size ~ condition 做两独立样本、假定方差相等的 t 检验（var.equal = TRUE），得到 t 统计量与自由度。适用于两水平组间均值比较的主检验。输入：d；输出：t.test 结果对象 tt（含 statistic、parameter）。",
+   "input": "d",
+   "output": "tt",
+   "code": "tt <- t.test(p_food_size ~ condition, data = d, var.equal = TRUE)"
+  },
+  {
+   "id": "Steinmetz_JournPerSocPsy_2016_E4Am_s06",
+   "type": "effect_size_conversion",
+   "name": "由 t 值换算 Cohen's d",
+   "description": "提取样本量 n、t 统计量 stat 与自由度 df，并分别计算两组样本量 n1（Camera）与 n2（No camera）；用 d = t * sqrt(1/n1 + 1/n2) 把等方差 t 检验结果换算为 Cohen's d（Camera 减 No camera 方向，符号保留）。适用于需要把组间 t 检验结果统一到 multi100 的 d 口径。输入：d、tt；输出：n、stat、df、n1、n2、d_est。",
+   "input": "d, tt",
+   "output": "n, stat, df, n1, n2, d_est",
+   "code": "n <- nrow(d)\nstat <- unname(tt$statistic)\ndf <- unname(tt$parameter)\n\nn1 <- sum(d$condition == \"Camera\")\nn2 <- sum(d$condition == \"No camera\")\nd_est <- stat * sqrt(1 / n1 + 1 / n2)"
+  },
+  {
+   "id": "Steinmetz_JournPerSocPsy_2016_E4Am_s07",
+   "type": "reporting",
+   "name": "打印检验结果与 Cohen's d",
+   "description": "按固定格式输出检验摘要（RESULT stat=t value=... df=... n=...）与最终效应量（COHENS_D ...，四位小数），供结果核对与下游抓取。适用于分析流程末尾的结果汇报。输入：stat、df、n、d_est；输出：控制台文本（含 COHENS_D 行）。",
+   "input": "stat, df, n, d_est",
+   "output": "控制台输出文本",
+   "code": "cat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', stat, df, n))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Steinmetz_JournPerSocPsy_2016_E4Am_s01",
+  "Steinmetz_JournPerSocPsy_2016_E4Am_s02",
+  "Steinmetz_JournPerSocPsy_2016_E4Am_s03",
+  "Steinmetz_JournPerSocPsy_2016_E4Am_s04",
+  "Steinmetz_JournPerSocPsy_2016_E4Am_s05",
+  "Steinmetz_JournPerSocPsy_2016_E4Am_s06",
+  "Steinmetz_JournPerSocPsy_2016_E4Am_s07"
+ ],
+ "target_d": 0.4929,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

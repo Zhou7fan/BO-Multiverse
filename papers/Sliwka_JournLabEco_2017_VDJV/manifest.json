@@ -1,0 +1,11 @@
+{
+ "paper_id": "Sliwka_JournLabEco_2017_VDJV",
+ "target_d": 0.297,
+ "original_statistic_report": "2.1313",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Data_Wage_Increases_JOLE.dta"
+ ],
+ "status": "todo"
+}

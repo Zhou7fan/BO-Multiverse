@@ -1,0 +1,11 @@
+{
+ "paper_id": "Gerber_BritJournPoliSci_2018_3WmY",
+ "target_d": 0.3016,
+ "original_statistic_report": "1.9643",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "SANDERS_Replication.dta"
+ ],
+ "status": "todo"
+}

@@ -1,0 +1,1056 @@
+{
+ "paper_id": "Jiang_AmJourPoliSci_2018_Rjp9",
+ "data_files": [
+  "replication.dta"
+ ],
+ "codebook": [
+  {
+   "var": "cityid",
+   "meaning": "城市标识码；分类/标识变量，取值为城市唯一编号。"
+  },
+  {
+   "var": "cname",
+   "meaning": "城市名称；分类变量，取值为城市的中文名称。"
+  },
+  {
+   "var": "year",
+   "meaning": "年份；计数/时间变量，取值为观测所在公历年份。"
+  },
+  {
+   "var": "msec",
+   "meaning": "市委书记姓名；分类/标识变量，取值为该年任职市委书记的姓名。"
+  },
+  {
+   "var": "mayor",
+   "meaning": "市长姓名；分类/标识变量，取值为该年任职市长的姓名。"
+  },
+  {
+   "var": "province",
+   "meaning": "省份名称；分类变量，取值为城市所属省级行政区的中文名称。"
+  },
+  {
+   "var": "provid",
+   "meaning": "省份标识码；分类/标识变量，取值为省级行政区的唯一编号。"
+  },
+  {
+   "var": "current_psec",
+   "meaning": "现任市委书记姓名；分类/标识变量，取值为当前在任市委书记的姓名。"
+  },
+  {
+   "var": "current_gvn",
+   "meaning": "现任市长姓名；分类/标识变量，取值为当前在任市长的姓名。"
+  },
+  {
+   "var": "citylevel",
+   "meaning": "城市行政级别；分类变量，取值为城市所属行政层级类别编码。"
+  },
+  {
+   "var": "fy_msec",
+   "meaning": "市委书记任职起始年份；计数/时间变量，取值为该任市委书记到任的公历年份。"
+  },
+  {
+   "var": "fy_mayor",
+   "meaning": "市长任职起始年份；计数/时间变量，取值为该任市长到任的公历年份。"
+  },
+  {
+   "var": "msec_tenure",
+   "meaning": "市委书记任职时长；连续/计数变量，取值为截至观测年的在任年数。"
+  },
+  {
+   "var": "mayor_tenure",
+   "meaning": "市长任职时长；连续/计数变量，取值为截至观测年的在任年数。"
+  },
+  {
+   "var": "psec_arrival",
+   "meaning": "市委书记到任日期；时间变量，取值为到任的具体日期。"
+  },
+  {
+   "var": "psec_arrival_ym",
+   "meaning": "市委书记到任年月；时间变量，取值为到任的年月。"
+  },
+  {
+   "var": "psec_arrival_aspsec",
+   "meaning": "前任市委书记到任日期；时间变量，取值为上一任市委书记到任的具体日期。"
+  },
+  {
+   "var": "psec_arrival_aspsec_ym",
+   "meaning": "前任市委书记到任年月；时间变量，取值为上一任市委书记到任的年月。"
+  },
+  {
+   "var": "psec_departure",
+   "meaning": "市委书记离任日期；时间变量，取值为离任的具体日期。"
+  },
+  {
+   "var": "psec_age",
+   "meaning": "市委书记年龄；连续变量，取值为观测时该市委书记的年龄（岁）。"
+  },
+  {
+   "var": "gvn_arrival",
+   "meaning": "市长到任日期；时间变量，取值为到任的具体日期。"
+  },
+  {
+   "var": "gvn_departure",
+   "meaning": "市长离任日期；时间变量，取值为离任的具体日期。"
+  },
+  {
+   "var": "gvn_age",
+   "meaning": "市长年龄；连续变量，取值为观测时该市长的年龄（岁）。"
+  },
+  {
+   "var": "msec_rank",
+   "meaning": "市委书记排名；分类/序数变量，取值为该市委书记在相应序列中的位次编码。"
+  },
+  {
+   "var": "mayor_rank",
+   "meaning": "市长排名；分类/序数变量，取值为该市长在相应序列中的位次编码。"
+  },
+  {
+   "var": "msec2currentsec",
+   "meaning": "分类变量，表示市委书记是否由本市（本地）晋升为现职（如 0/1 编码），中性记录其来源类型。"
+  },
+  {
+   "var": "msec2currentsec2",
+   "meaning": "分类变量，表示市委书记晋升至现职的另一细分来源类型（如 0/1 编码），中性记录其来源类别。"
+  },
+  {
+   "var": "msec2currentgvn",
+   "meaning": "分类变量，表示市委书记是否由省级或上级机关调任现职（如 0/1 编码），中性记录其来源类型。"
+  },
+  {
+   "var": "mayor2currentsec",
+   "meaning": "分类变量，表示市长是否由本市（本地）晋升为现职（如 0/1 编码），中性记录其来源类型。"
+  },
+  {
+   "var": "mayor2currentsec2",
+   "meaning": "分类变量，表示市长晋升至现职的另一细分来源类型（如 0/1 编码），中性记录其来源类别。"
+  },
+  {
+   "var": "mayor2currentgvn",
+   "meaning": "分类变量，表示市长是否由省级或上级机关调任现职（如 0/1 编码），中性记录其来源类型。"
+  },
+  {
+   "var": "mayor_localtime",
+   "meaning": "连续变量，表示市长在本地（本市）任职的时长，取值以时间单位计。"
+  },
+  {
+   "var": "msec_localtime",
+   "meaning": "连续变量，表示市委书记在本地（本市）任职的时长，取值以时间单位计。"
+  },
+  {
+   "var": "msec_prov_exp",
+   "meaning": "连续变量，表示市委书记在省级机关工作的经历时长，取值以时间单位计。"
+  },
+  {
+   "var": "mayor_prov_exp",
+   "meaning": "连续变量，表示市长在省级机关工作的经历时长，取值以时间单位计。"
+  },
+  {
+   "var": "msec_central_exp",
+   "meaning": "连续变量，表示市委书记在中央机关工作的经历时长，取值以时间单位计。"
+  },
+  {
+   "var": "mayor_central_exp",
+   "meaning": "连续变量，表示市长在中央机关工作的经历时长，取值以时间单位计。"
+  },
+  {
+   "var": "msec_edu",
+   "meaning": "分类变量，表示市委书记的最高学历层次（按学历等级编码）。"
+  },
+  {
+   "var": "msec_edu_year",
+   "meaning": "连续变量，表示市委书记受教育年限，取值以年计。"
+  },
+  {
+   "var": "msec_soe_exp",
+   "meaning": "连续变量，表示市委书记在国有企业工作的经历时长，取值以时间单位计。"
+  },
+  {
+   "var": "msec_univ_exp",
+   "meaning": "连续变量，表示市委书记在高校或科研机构工作的经历时长，取值以时间单位计。"
+  },
+  {
+   "var": "msec_league",
+   "meaning": "分类变量，表示市委书记是否有共青团系统工作经历（如 0/1 编码）。"
+  },
+  {
+   "var": "msec_county_exp",
+   "meaning": "连续变量，表示市委书记在县级基层工作的经历时长，取值以时间单位计。"
+  },
+  {
+   "var": "msec_finance",
+   "meaning": "分类变量，表示市委书记是否有金融或财经领域工作背景（如 0/1 编码）。"
+  },
+  {
+   "var": "msec_firstyearml",
+   "meaning": "连续变量，表示市委书记首次担任地厅级（市厅级）职务的年份。"
+  },
+  {
+   "var": "msec_firstymml",
+   "meaning": "连续变量，表示市委书记首次担任地厅级（市厅级）职务时的年龄或任职月数，取值以相应单位计。"
+  },
+  {
+   "var": "mayor_edu",
+   "meaning": "分类变量，表示市长的最高学历层次（按学历等级编码）。"
+  },
+  {
+   "var": "mayor_edu_year",
+   "meaning": "连续变量，表示市长受教育年限，取值以年计。"
+  },
+  {
+   "var": "mayor_soe_exp",
+   "meaning": "连续变量，表示市长在国有企业工作的经历时长，取值以时间单位计。"
+  },
+  {
+   "var": "mayor_univ_exp",
+   "meaning": "连续变量，表示市长在高校或科研机构工作的经历时长，取值以时间单位计。"
+  },
+  {
+   "var": "mayor_league",
+   "meaning": "分类变量，表示市长所属行政层级或城市类别，取值为类别编码。"
+  },
+  {
+   "var": "mayor_county_exp",
+   "meaning": "连续或计数变量，表示市长在县级岗位的任职经历年数或经历次数。"
+  },
+  {
+   "var": "mayor_finance",
+   "meaning": "分类或连续变量，表示市长的财政相关背景或财政工作经历，取值为相应编码。"
+  },
+  {
+   "var": "mayor_firstyearml",
+   "meaning": "连续变量，表示市长首次担任地级市领导职务的年份。"
+  },
+  {
+   "var": "mayor_firstymml",
+   "meaning": "连续变量，表示市长首次担任县级市领导职务的年份。"
+  },
+  {
+   "var": "order",
+   "meaning": "标识或计数变量，表示样本记录的顺序编号。"
+  },
+  {
+   "var": "msec_sex",
+   "meaning": "分类变量，表示市委书记的性别，取值为性别类别编码。"
+  },
+  {
+   "var": "msec_ethnicity",
+   "meaning": "分类变量，表示市委书记的民族，取值为民族类别编码。"
+  },
+  {
+   "var": "msec_birthyear",
+   "meaning": "连续变量，表示市委书记的出生年份。"
+  },
+  {
+   "var": "msec_province",
+   "meaning": "分类变量，表示市委书记任职所在地所属省份，取值为省份编码。"
+  },
+  {
+   "var": "msec_city",
+   "meaning": "分类变量，表示市委书记任职所在城市，取值为城市编码。"
+  },
+  {
+   "var": "msec_dob",
+   "meaning": "日期或连续变量，表示市委书记的出生日期。"
+  },
+  {
+   "var": "msec_highest_edu",
+   "meaning": "分类变量，表示市委书记的最高学历，取值为学历层级编码。"
+  },
+  {
+   "var": "msec_party",
+   "meaning": "分类变量，表示市委书记的党派身份，取值为党派类别编码。"
+  },
+  {
+   "var": "msec_status",
+   "meaning": "分类变量，表示市委书记的任职状态或职务状态，取值为状态类别编码。"
+  },
+  {
+   "var": "mayor_sex",
+   "meaning": "分类变量，表示市长的性别，取值为性别类别编码。"
+  },
+  {
+   "var": "mayor_ethnicity",
+   "meaning": "分类变量，表示市长的民族，取值为民族类别编码。"
+  },
+  {
+   "var": "mayor_birthyear",
+   "meaning": "连续变量，表示市长的出生年份。"
+  },
+  {
+   "var": "mayor_province",
+   "meaning": "分类变量，表示市长任职所在地所属省份，取值为省份编码。"
+  },
+  {
+   "var": "mayor_city",
+   "meaning": "分类变量，表示市长任职所在城市，取值为城市编码。"
+  },
+  {
+   "var": "mayor_dob",
+   "meaning": "日期或连续变量，表示市长的出生日期。"
+  },
+  {
+   "var": "mayor_highest_edu",
+   "meaning": "分类变量，表示市长的最高学历，取值为学历层级编码。"
+  },
+  {
+   "var": "mayor_party",
+   "meaning": "分类变量，表示市长的党派身份，取值为党派类别编码。"
+  },
+  {
+   "var": "mayor_status",
+   "meaning": "分类变量，表示市长的任职状态或职务状态，取值为状态类别编码。"
+  },
+  {
+   "var": "minor_region",
+   "meaning": "分类变量，表示样本所属的次区域划分，取值为区域类别编码。"
+  },
+  {
+   "var": "western",
+   "meaning": "二值变量，表示城市是否位于西部地区（1=西部，0=非西部）"
+  },
+  {
+   "var": "east_region",
+   "meaning": "二值变量，表示城市是否位于东部地区（1=东部，0=非东部）"
+  },
+  {
+   "var": "auto_city",
+   "meaning": "二值变量，表示城市是否为某一行政或政策类别城市（1=是，0=否）"
+  },
+  {
+   "var": "farwest",
+   "meaning": "二值变量，表示城市是否位于远西部地区（1=是，0=否）"
+  },
+  {
+   "var": "msec_female",
+   "meaning": "连续变量，表示市级政府秘书长中女性所占比例"
+  },
+  {
+   "var": "mayor_female",
+   "meaning": "二值变量，表示市长是否为女性（1=女性，0=非女性）"
+  },
+  {
+   "var": "gdpidx",
+   "meaning": "连续变量，表示基于夜间灯光或经济数据估算的市级 GDP 指数"
+  },
+  {
+   "var": "gdpidx_1st",
+   "meaning": "连续变量，表示滞后一期（上一期）的市级 GDP 指数"
+  },
+  {
+   "var": "gdpidx_2nd",
+   "meaning": "连续变量，表示滞后二期（上两期）的市级 GDP 指数"
+  },
+  {
+   "var": "gdpidx_3rd",
+   "meaning": "连续变量，表示滞后三期（上三期）的市级 GDP 指数"
+  },
+  {
+   "var": "G20_topic0",
+   "meaning": "连续变量，表示文本中第 1 个 G20 主题（topic0）的占比或权重"
+  },
+  {
+   "var": "G20_topic1",
+   "meaning": "连续变量，表示文本中第 2 个 G20 主题（topic1）的占比或权重"
+  },
+  {
+   "var": "G20_topic2",
+   "meaning": "连续变量，表示文本中第 3 个 G20 主题（topic2）的占比或权重"
+  },
+  {
+   "var": "G20_topic3",
+   "meaning": "连续变量，表示文本中第 4 个 G20 主题（topic3）的占比或权重"
+  },
+  {
+   "var": "G20_topic4",
+   "meaning": "连续变量，表示文本中第 5 个 G20 主题（topic4）的占比或权重"
+  },
+  {
+   "var": "G20_topic5",
+   "meaning": "连续变量，表示文本中第 6 个 G20 主题（topic5）的占比或权重"
+  },
+  {
+   "var": "G20_topic6",
+   "meaning": "连续变量，表示文本中第 7 个 G20 主题（topic6）的占比或权重"
+  },
+  {
+   "var": "G20_topic7",
+   "meaning": "连续变量，表示文本中第 8 个 G20 主题（topic7）的占比或权重"
+  },
+  {
+   "var": "G20_topic8",
+   "meaning": "连续变量，表示文本中第 9 个 G20 主题（topic8）的占比或权重"
+  },
+  {
+   "var": "G20_topic9",
+   "meaning": "连续变量，表示文本中第 10 个 G20 主题（topic9）的占比或权重"
+  },
+  {
+   "var": "G20_topic10",
+   "meaning": "连续变量，表示文本中第 11 个 G20 主题（topic10）的占比或权重"
+  },
+  {
+   "var": "G20_topic11",
+   "meaning": "连续变量，表示文本中第 12 个 G20 主题（topic11）的占比或权重"
+  },
+  {
+   "var": "G20_topic12",
+   "meaning": "连续变量，表示文本中第 13 个 G20 主题（topic12）的占比或权重"
+  },
+  {
+   "var": "G20_topic13",
+   "meaning": "连续变量，表示文本中第 14 个 G20 主题（topic13）的占比或权重"
+  },
+  {
+   "var": "G20_topic14",
+   "meaning": "连续变量，表示文本中第 15 个 G20 主题（topic14）的占比或权重"
+  },
+  {
+   "var": "G20_topic15",
+   "meaning": "G20 主题 15 的取值；连续型，数值大小表示该主题的得分或强度。"
+  },
+  {
+   "var": "G20_topic16",
+   "meaning": "G20 主题 16 的取值；连续型，数值大小表示该主题的得分或强度。"
+  },
+  {
+   "var": "G20_topic17",
+   "meaning": "G20 主题 17 的取值；连续型，数值大小表示该主题的得分或强度。"
+  },
+  {
+   "var": "G20_topic18",
+   "meaning": "G20 主题 18 的取值；连续型，数值大小表示该主题的得分或强度。"
+  },
+  {
+   "var": "G20_topic19",
+   "meaning": "G20 主题 19 的取值；连续型，数值大小表示该主题的得分或强度。"
+  },
+  {
+   "var": "anysez_pv",
+   "meaning": "是否发生任何特殊经济区（SEZ）事件的二值标识；0/1 编码，1 表示发生、0 表示未发生。"
+  },
+  {
+   "var": "anysez_nat",
+   "meaning": "国家级特殊经济区（SEZ）是否存在的二值标识；0/1 编码，1 表示存在、0 表示不存在。"
+  },
+  {
+   "var": "loggdp",
+   "meaning": "地区生产总值的自然对数值；连续型，取值为实数。"
+  },
+  {
+   "var": "logpop",
+   "meaning": "人口规模的自然对数值；连续型，取值为实数。"
+  },
+  {
+   "var": "logloan",
+   "meaning": "贷款余额的自然对数值；连续型，取值为实数。"
+  },
+  {
+   "var": "growrev",
+   "meaning": "财政收入增长率；连续型，通常以比例或百分比表示。"
+  },
+  {
+   "var": "govsize",
+   "meaning": "政府规模指标；连续型，通常为财政支出占 GDP 的比重。"
+  },
+  {
+   "var": "logltavg",
+   "meaning": "长期平均值的自然对数值；连续型，取值为实数。"
+  },
+  {
+   "var": "log_allarea",
+   "meaning": "总面积的自然对数值；连续型，取值为实数。"
+  },
+  {
+   "var": "startmsec_loggdp",
+   "meaning": "起始任期时市委书记与 loggdp 的交互项；连续型，取值为实数。"
+  },
+  {
+   "var": "startmayor_loggdp",
+   "meaning": "起始任期时市长与 loggdp 的交互项；连续型，取值为实数。"
+  },
+  {
+   "var": "startmsec_logpop",
+   "meaning": "起始任期时市委书记与 logpop 的交互项；连续型，取值为实数。"
+  },
+  {
+   "var": "startmayor_logpop",
+   "meaning": "起始任期时市长与 logpop 的交互项；连续型，取值为实数。"
+  },
+  {
+   "var": "startmsec_loginvest",
+   "meaning": "起始任期时市委书记与 loginvest 的交互项；连续型，取值为实数。"
+  },
+  {
+   "var": "startmayor_loginvest",
+   "meaning": "起始任期时市长与 loginvest 的交互项；连续型，取值为实数。"
+  },
+  {
+   "var": "startmsec_gdpidx",
+   "meaning": "起始任期时市委书记与 gdpidx 的交互项；连续型，取值为实数。"
+  },
+  {
+   "var": "startmayor_gdpidx",
+   "meaning": "起始任期时市长与 gdpidx 的交互项；连续型，取值为实数。"
+  },
+  {
+   "var": "f2gdpidx",
+   "meaning": "GDP 指数（gdpidx）的二期前导值；连续型，取值为实数。"
+  },
+  {
+   "var": "dep",
+   "meaning": "因变量取值；连续型，具体含义依数据集设定。"
+  },
+  {
+   "var": "laws",
+   "meaning": "法律或法规数量；计数型，取非负整数。"
+  },
+  {
+   "var": "psec_dominant",
+   "meaning": "分类变量，标识个体所属的主导政治派系/阵营类别，取值为派系编码。"
+  },
+  {
+   "var": "growgap",
+   "meaning": "连续变量，表示总体增长差距（实际增长与参照增长之差），取值越大差距越大。"
+  },
+  {
+   "var": "grow_gap_freight",
+   "meaning": "连续变量，表示货运/物流维度的增长差距，取值越大差距越大。"
+  },
+  {
+   "var": "grow_gap_power",
+   "meaning": "连续变量，表示电力/能源维度的增长差距，取值越大差距越大。"
+  },
+  {
+   "var": "grow_gap_light",
+   "meaning": "连续变量，表示夜间灯光维度的增长差距，取值越大差距越大。"
+  },
+  {
+   "var": "lgdpidx",
+   "meaning": "连续变量，表示取对数后的地区生产总值指数（GDP指数），数值越大经济规模越大。"
+  },
+  {
+   "var": "mv3_gdpidx_1st",
+   "meaning": "连续变量，表示GDP指数移动平均序列的第1期取值，数值越大经济规模越大。"
+  },
+  {
+   "var": "mv3_gdpidx_2nd",
+   "meaning": "连续变量，表示GDP指数移动平均序列的第2期取值，数值越大经济规模越大。"
+  },
+  {
+   "var": "mv3_gdpidx_3rd",
+   "meaning": "连续变量，表示GDP指数移动平均序列的第3期取值，数值越大经济规模越大。"
+  },
+  {
+   "var": "mv3_growpop",
+   "meaning": "连续变量，表示人口增长率的移动平均取值，数值越大人口增长越快。"
+  },
+  {
+   "var": "mv3_growexp",
+   "meaning": "连续变量，表示支出/财政增长率的移动平均取值，数值越大增长越快。"
+  },
+  {
+   "var": "mleader2currentsec",
+   "meaning": "计数变量，表示从某领导任期到当前部门（sec）之间经历的领导更替次数。"
+  },
+  {
+   "var": "bin_mleader2currentsec",
+   "meaning": "二值变量，取0/1，表示从某领导任期到当前部门之间是否发生过领导更替。"
+  },
+  {
+   "var": "bin_mleader2currentsec2",
+   "meaning": "二值变量，取0/1，表示从某领导任期到当前部门之间领导更替是否达到某一阈值的分类标记。"
+  },
+  {
+   "var": "bin_mleader2currentgvn",
+   "meaning": "二值变量，取0/1，表示从某领导任期到当前政府（gvn）之间是否发生过领导更替。"
+  },
+  {
+   "var": "bin_mleader2pleader",
+   "meaning": "二值变量，取0/1，表示从某领导任期到当前上级/主要领导人（pleader）之间是否发生过领导更替。"
+  },
+  {
+   "var": "prior1",
+   "meaning": "连续变量，表示事件前第1期的观测取值。"
+  },
+  {
+   "var": "prior2",
+   "meaning": "连续变量，表示事件前第2期的观测取值。"
+  },
+  {
+   "var": "prior3",
+   "meaning": "连续变量，表示事件前第3期的观测取值。"
+  },
+  {
+   "var": "prior4",
+   "meaning": "连续变量，表示事件前第4期的观测取值。"
+  },
+  {
+   "var": "prior5",
+   "meaning": "连续变量，表示事件前第5期的观测取值。"
+  },
+  {
+   "var": "post1",
+   "meaning": "连续变量，表示事件后第1期的观测取值。"
+  },
+  {
+   "var": "post2",
+   "meaning": "连续变量，表示事件后第2期的观测取值。"
+  },
+  {
+   "var": "post3",
+   "meaning": "连续变量，表示事件后第3期的观测取值。"
+  },
+  {
+   "var": "post4",
+   "meaning": "连续变量，表示事件后第4期的观测取值。"
+  },
+  {
+   "var": "conn1",
+   "meaning": "分类变量，表示第一个连接/关系类别的编码取值。"
+  },
+  {
+   "var": "conn2",
+   "meaning": "分类变量，表示第二个连接/关系类别的编码取值。"
+  },
+  {
+   "var": "conn3",
+   "meaning": "分类变量，表示第三个连接/关系类别的编码取值。"
+  },
+  {
+   "var": "msecage",
+   "meaning": "连续变量，表示 msec 对应个体的年龄（岁）。"
+  },
+  {
+   "var": "mayorage",
+   "meaning": "连续变量，表示 mayor 对应个体的年龄（岁）。"
+  },
+  {
+   "var": "clientage",
+   "meaning": "连续变量，表示 client 对应个体的年龄（岁）。"
+  },
+  {
+   "var": "psec_age60",
+   "meaning": "连续或计数变量，表示 psec 在年龄 60 类别上的取值/数量。"
+  },
+  {
+   "var": "psec_age61",
+   "meaning": "连续或计数变量，表示 psec 在年龄 61 类别上的取值/数量。"
+  },
+  {
+   "var": "psec_age62",
+   "meaning": "连续或计数变量，表示 psec 在年龄 62 类别上的取值/数量。"
+  },
+  {
+   "var": "psec_age63",
+   "meaning": "连续或计数变量，表示 psec 在年龄 63 类别上的取值/数量。"
+  },
+  {
+   "var": "psec_age64",
+   "meaning": "连续或计数变量，表示 psec 在年龄 64 类别上的取值/数量。"
+  },
+  {
+   "var": "psec_age65",
+   "meaning": "连续或计数变量，表示 psec 在年龄 65 类别上的取值/数量。"
+  },
+  {
+   "var": "gvn_age60",
+   "meaning": "连续或计数变量，表示 gvn 在年龄 60 类别上的取值/数量。"
+  },
+  {
+   "var": "gvn_age61",
+   "meaning": "连续或计数变量，表示 gvn 在年龄 61 类别上的取值/数量。"
+  },
+  {
+   "var": "gvn_age62",
+   "meaning": "连续或计数变量，表示 gvn 在年龄 62 类别上的取值/数量。"
+  },
+  {
+   "var": "gvn_age63",
+   "meaning": "连续或计数变量，表示 gvn 在年龄 63 类别上的取值/数量。"
+  },
+  {
+   "var": "gvn_age64",
+   "meaning": "连续或计数变量，表示 gvn 在年龄 64 类别上的取值/数量。"
+  },
+  {
+   "var": "gvn_age65",
+   "meaning": "连续或计数变量，表示 gvn 在年龄 65 类别上的取值/数量。"
+  },
+  {
+   "var": "msec_top_exp",
+   "meaning": "连续变量，表示 msec 对应个体最高层级经验的取值。"
+  },
+  {
+   "var": "mayor_top_exp",
+   "meaning": "连续变量，表示 mayor 对应个体最高层级经验的取值。"
+  },
+  {
+   "var": "msec_localshare",
+   "meaning": "连续变量，表示 msec 对应个体的本地份额比例。"
+  },
+  {
+   "var": "mayor_localshare",
+   "meaning": "连续变量，表示 mayor 对应个体的本地份额比例。"
+  },
+  {
+   "var": "msec_minor",
+   "meaning": "二值或分类变量，表示 msec 对应个体是否属于少数群体/少数属性的编码。"
+  },
+  {
+   "var": "mayor_minor",
+   "meaning": "二值或分类变量，表示 mayor 对应个体是否属于少数群体/少数属性的编码。"
+  },
+  {
+   "var": "msec_in1",
+   "meaning": "二值或分类变量，表示 msec 对应个体在第一个指标上的状态编码。"
+  },
+  {
+   "var": "msec_in3",
+   "meaning": "分类变量，表示省委书记（msec）在第3类连接情形下的编码，取值依数据编码方案而定，含义中性。"
+  },
+  {
+   "var": "msec_in5",
+   "meaning": "分类变量，表示省委书记（msec）在第5类连接情形下的编码，取值依数据编码方案而定，含义中性。"
+  },
+  {
+   "var": "mayor_in1",
+   "meaning": "分类变量，表示省长/市长（mayor）在第1类连接情形下的编码，取值依数据编码方案而定，含义中性。"
+  },
+  {
+   "var": "mayor_in3",
+   "meaning": "分类变量，表示省长/市长（mayor）在第3类连接情形下的编码，取值依数据编码方案而定，含义中性。"
+  },
+  {
+   "var": "mayor_in5",
+   "meaning": "分类变量，表示省长/市长（mayor）在第5类连接情形下的编码，取值依数据编码方案而定，含义中性。"
+  },
+  {
+   "var": "msec_tenure3",
+   "meaning": "分类变量，表示省委书记任期长度分组，编码为 1年=0、2年=1、3年=2、≥4年=3。"
+  },
+  {
+   "var": "mayor_tenure3",
+   "meaning": "分类变量，表示省长/市长任期长度分组，编码为 1年=0、2年=1、3年=2、≥4年=3。"
+  },
+  {
+   "var": "msec_tenure_sq",
+   "meaning": "连续变量，表示省委书记任期的平方项，取值为任期长度的平方。"
+  },
+  {
+   "var": "msec_tenure_cb",
+   "meaning": "连续变量，表示省委书记任期的立方项，取值为任期长度的三次方。"
+  },
+  {
+   "var": "mayor_tenure_sq",
+   "meaning": "连续变量，表示省长/市长任期的平方项，取值为任期长度的平方。"
+  },
+  {
+   "var": "mayor_tenure_cb",
+   "meaning": "连续变量，表示省长/市长任期的立方项，取值为任期长度的三次方。"
+  },
+  {
+   "var": "count",
+   "meaning": "计数变量，表示观测单位在相应范围内的计数，取值依数据而定。"
+  },
+  {
+   "var": "final_conntime_msec",
+   "meaning": "连续变量，表示省委书记最终连接时长（连接时间），取值依数据而定。"
+  },
+  {
+   "var": "final_conntime_mayor",
+   "meaning": "连续变量，表示省长/市长最终连接时长（连接时间），取值依数据而定。"
+  },
+  {
+   "var": "change",
+   "meaning": "分类或连续变量，表示连接状态或时长的变化量，取值依数据编码方案而定。"
+  },
+  {
+   "var": "conngroup",
+   "meaning": "分类变量，表示连接情形所属的分组，取值依数据编码方案而定。"
+  },
+  {
+   "var": "cg",
+   "meaning": "分类变量，表示连接分组（connection group）的编码，取值依数据编码方案而定。"
+  },
+  {
+   "var": "noconntime",
+   "meaning": "连续变量，表示无连接（未连接）的时长，取值依数据而定。"
+  },
+  {
+   "var": "final_conntime_either",
+   "meaning": "连续变量，表示省委书记或省长/市长任一方的最终连接时长，取值依数据而定。"
+  },
+  {
+   "var": "psec_id",
+   "meaning": "标识变量，表示省委书记（psec）的个人编号，取值 1–102 对应具体人名（如 1=习近平、2=令狐安 等）。"
+  },
+  {
+   "var": "lastpsec",
+   "meaning": "标识或分类变量，表示上一任省委书记的编号或标识，取值依数据编码方案而定。"
+  },
+  {
+   "var": "lastpsec_age",
+   "meaning": "连续变量，表示上一任省委书记的年龄，取值依数据而定。"
+  },
+  {
+   "var": "lastpsec_age_all",
+   "meaning": "连续变量，表示上一任省委书记的年龄（全样本口径），取值依数据而定。"
+  },
+  {
+   "var": "lastpsec_retire",
+   "meaning": "二值变量，表示上一任省委书记是否退休，通常 0=否、1=是。"
+  },
+  {
+   "var": "conn_provretire",
+   "meaning": "分类或二值变量，表示与省委书记退休相关的连接情形编码，取值依数据编码方案而定。"
+  },
+  {
+   "var": "conn_provtransfer",
+   "meaning": "连续变量，表示与省级转移支付相关的连接（交互）项取值，数值大小反映该连接项的强度。"
+  },
+  {
+   "var": "connXdominant",
+   "meaning": "连续变量，表示连接项与支配性（dominant）变量的交互乘积项取值。"
+  },
+  {
+   "var": "psec_corrupt",
+   "meaning": "连续变量，表示省级层面腐败程度指标的取值，数值越高表示腐败程度越高。"
+  },
+  {
+   "var": "connXcorrupt",
+   "meaning": "连续变量，表示连接项与腐败程度指标的交互乘积项取值。"
+  },
+  {
+   "var": "psec_corrupt_amount",
+   "meaning": "连续变量，表示省级层面腐败涉案金额指标的取值，数值越大表示涉案金额越高。"
+  },
+  {
+   "var": "connXcorrupt_amount",
+   "meaning": "连续变量，表示连接项与腐败涉案金额指标的交互乘积项取值。"
+  },
+  {
+   "var": "connXclientage50",
+   "meaning": "连续变量，表示连接项与客户年龄50岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "connXclientage55",
+   "meaning": "连续变量，表示连接项与客户年龄55岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "connXclientage56",
+   "meaning": "连续变量，表示连接项与客户年龄56岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "connXclientage57",
+   "meaning": "连续变量，表示连接项与客户年龄57岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "connXclientage58",
+   "meaning": "连续变量，表示连接项与客户年龄58岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "connXpsecage57",
+   "meaning": "连续变量，表示连接项与省级官员年龄57岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "connXpsecage62",
+   "meaning": "连续变量，表示连接项与省级官员年龄62岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "connXpsecage63",
+   "meaning": "连续变量，表示连接项与省级官员年龄63岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "connXpsecage64",
+   "meaning": "连续变量，表示连接项与省级官员年龄64岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "connXpsecage65",
+   "meaning": "连续变量，表示连接项与省级官员年龄65岁指示变量的交互乘积项取值。"
+  },
+  {
+   "var": "prodevelopment",
+   "meaning": "连续变量，表示对发展导向（pro-development）态度或取向的评分，数值越高表示越倾向发展导向。"
+  },
+  {
+   "var": "prosocial",
+   "meaning": "连续变量，表示对社会导向（pro-social）态度或取向的评分，数值越高表示越倾向社会导向。"
+  },
+  {
+   "var": "proculture",
+   "meaning": "连续变量，表示对文化导向（pro-culture）态度或取向的评分，数值越高表示越倾向文化导向。"
+  },
+  {
+   "var": "proadminreform",
+   "meaning": "连续变量，表示对行政改革导向（pro-administrative reform）态度或取向的评分，数值越高表示越倾向行政改革。"
+  },
+  {
+   "var": "msec_relyr",
+   "meaning": "连续变量，表示市级层面相对年份（rel yr）指标的取值。"
+  },
+  {
+   "var": "mayor_relyr",
+   "meaning": "连续变量，表示市长相对年份（rel yr）指标的取值。"
+  },
+  {
+   "var": "msec_tr",
+   "meaning": "连续变量，表示市级层面处理（treatment）指标的取值。"
+  },
+  {
+   "var": "mayor_tr",
+   "meaning": "连续变量，表示市长处理（treatment）指标的取值。"
+  },
+  {
+   "var": "msec_tr0",
+   "meaning": "连续变量，表示市级层面基准期处理（treatment at baseline）指标的取值。"
+  },
+  {
+   "var": "mayor_tr0",
+   "meaning": "连续变量，表示 mayor 在 tr0（基线/初始时点）的取值，具体单位依 mayor 的定义而定。"
+  },
+  {
+   "var": "msec_justbefore1",
+   "meaning": "连续变量，表示第 1 次事件发生前一刻的时间点，单位为毫秒。"
+  },
+  {
+   "var": "mayor_justbefore1",
+   "meaning": "连续变量，表示第 1 次事件发生前一刻的 mayor 取值。"
+  },
+  {
+   "var": "msec_justafter1",
+   "meaning": "连续变量，表示第 1 次事件发生后一刻的时间点，单位为毫秒。"
+  },
+  {
+   "var": "mayor_justafter1",
+   "meaning": "连续变量，表示第 1 次事件发生后一刻的 mayor 取值。"
+  },
+  {
+   "var": "msec_justbefore2",
+   "meaning": "连续变量，表示第 2 次事件发生前一刻的时间点，单位为毫秒。"
+  },
+  {
+   "var": "mayor_justbefore2",
+   "meaning": "连续变量，表示第 2 次事件发生前一刻的 mayor 取值。"
+  },
+  {
+   "var": "msec_justafter2",
+   "meaning": "连续变量，表示第 2 次事件发生后一刻的时间点，单位为毫秒。"
+  },
+  {
+   "var": "mayor_justafter2",
+   "meaning": "连续变量，表示第 2 次事件发生后一刻的 mayor 取值。"
+  },
+  {
+   "var": "msec_justbefore3",
+   "meaning": "连续变量，表示第 3 次事件发生前一刻的时间点，单位为毫秒。"
+  },
+  {
+   "var": "mayor_justbefore3",
+   "meaning": "连续变量，表示第 3 次事件发生前一刻的 mayor 取值。"
+  },
+  {
+   "var": "msec_justafter3",
+   "meaning": "连续变量，表示第 3 次事件发生后一刻的时间点，单位为毫秒。"
+  },
+  {
+   "var": "mayor_justafter3",
+   "meaning": "连续变量，表示第 3 次事件发生后一刻的 mayor 取值。"
+  },
+  {
+   "var": "msec_justbefore_2more",
+   "meaning": "连续变量，表示后续（第 2 次及以后）事件发生前一刻的时间点，单位为毫秒。"
+  },
+  {
+   "var": "mayor_justbefore_2more",
+   "meaning": "连续变量，表示后续（第 2 次及以后）事件发生前一刻的 mayor 取值。"
+  },
+  {
+   "var": "msec_justafter_2more",
+   "meaning": "连续变量，表示后续（第 2 次及以后）事件发生后一刻的时间点，单位为毫秒。"
+  },
+  {
+   "var": "mayor_justafter_2more",
+   "meaning": "连续变量，表示后续（第 2 次及以后）事件发生后一刻的 mayor 取值。"
+  },
+  {
+   "var": "bin_mleader_justbefore1",
+   "meaning": "二值变量，表示第 1 次事件发生前一刻是否处于 mleader 状态，取值为 0/1。"
+  },
+  {
+   "var": "bin_mleader_justbefore2",
+   "meaning": "二值变量，表示第 2 次事件发生前一刻是否处于 mleader 状态，取值为 0/1。"
+  },
+  {
+   "var": "bin_mleader_justafter1",
+   "meaning": "二值变量，表示第 1 次事件发生后一刻是否处于 mleader 状态，取值为 0/1。"
+  },
+  {
+   "var": "bin_mleader2_aftermore1",
+   "meaning": "二值变量，表示第 1 次之后后续事件发生后一刻是否处于 mleader2 状态，取值为 0/1。"
+  },
+  {
+   "var": "Lmsec_tenure",
+   "meaning": "连续变量，表示 tenure 的时长（以毫秒计的时间长度）。"
+  },
+  {
+   "var": "startmsec_msec_tenure",
+   "meaning": "连续变量，表示 tenure 起始时刻的时间点，单位为毫秒。"
+  },
+  {
+   "var": "startmayor_msec_tenure",
+   "meaning": "连续变量，表示 tenure 起始时刻对应的 mayor 取值。"
+  },
+  {
+   "var": "Lmayor_tenure",
+   "meaning": "连续变量，表示 tenure 期间 mayor 的取值或时长度量。"
+  },
+  {
+   "var": "startmsec_mayor_tenure",
+   "meaning": "连续变量；表示市长任期开始时距该市市长任期起点的时长（毫秒），取值依数据而定，数值越大表示任期开始越晚。"
+  },
+  {
+   "var": "startmayor_mayor_tenure",
+   "meaning": "连续变量；表示市长任期开始时距该市市长任期起点的时长（以市长任期时间单位计），数值越大表示任期开始越晚。"
+  },
+  {
+   "var": "Lmsecage",
+   "meaning": "连续变量；表示市长任期开始时年龄（以秒计）的自然对数，取值依数据而定，数值越大表示年龄越大。"
+  },
+  {
+   "var": "startmsec_msecage",
+   "meaning": "连续变量；表示市长任期开始时年龄（以毫秒计），取值依数据而定，数值越大表示年龄越大。"
+  },
+  {
+   "var": "startmayor_msecage",
+   "meaning": "连续变量；表示市长任期开始时年龄（以市长任期时间单位计），取值依数据而定，数值越大表示年龄越大。"
+  },
+  {
+   "var": "Lmayorage",
+   "meaning": "连续变量；表示市长任期开始时年龄（以年计）的自然对数，取值依数据而定，数值越大表示年龄越大。"
+  },
+  {
+   "var": "startmsec_mayorage",
+   "meaning": "连续变量；表示市长任期开始时年龄（以毫秒计），取值依数据而定，数值越大表示年龄越大。"
+  },
+  {
+   "var": "startmayor_mayorage",
+   "meaning": "连续变量；表示市长任期开始时年龄（以年计），取值依数据而定，数值越大表示年龄越大。"
+  },
+  {
+   "var": "bin_mleader2currentsec_regular",
+   "meaning": "二值变量；表示现任市长是否属于常规类别（1=是，0=否）。"
+  },
+  {
+   "var": "bin_mleader2currentsec_irregular",
+   "meaning": "二值变量；表示现任市长是否属于非常规类别（1=是，0=否）。"
+  },
+  {
+   "var": "bin_mleader2currentsec_nofirst6",
+   "meaning": "二值变量；表示现任市长是否不属于前6个月类别（1=是，0=否）。"
+  },
+  {
+   "var": "bin_mleader2currentsec_first6",
+   "meaning": "二值变量；表示现任市长是否属于前6个月类别（1=是，0=否）。"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "paper_id": "Angrist_AmEcoRev_2009_Gv3O",
+ "target_d": 0.0799,
+ "original_statistic_report": "1.7226",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "base00.dta",
+  "base01.dta",
+  "base02.dta",
+  "base99.dta",
+  "final_data.csv"
+ ],
+ "status": "todo"
+}

@@ -1,0 +1,74 @@
+{
+ "paper_id": "Einstein_AmJourPoliSci_2017_mxyQ",
+ "reference_d": 0.3297,
+ "target_definition": "Hispanic 姓名申请人相对 white 姓名申请人获得友好问候（ProperName）的效应，以线性概率模型系数换算为 multi100 口径的 Cohen's d，符号保留（预期为负）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "载入数据",
+   "description": "静默加载数据处理与稳健回归所需程序包，并将本地 Stata 格式数据文件读入为原始数据框。适用于分析前的数据准备阶段，输出为未经任何变量变换的原始数据框。",
+   "input": "HousingAuditAJPSFinalPublic_Unidentified.dta（工作目录内）",
+   "output": "原始数据框 df",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(dplyr)\n  library(estimatr)\n})\n\ndf <- read_stata(\"HousingAuditAJPSFinalPublic_Unidentified.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "派生分析变量",
+   "description": "基于缺失模式与文本模式匹配，派生排除标记、分组变量、二值响应指示变量，并将结果变量强制转换为数值型。适用于原始数据框的预处理，输出为含新增派生列的数据框。",
+   "input": "原始数据框 df",
+   "output": "含 is_excluded、race_group、is_respond、ProperName 的数据框 df",
+   "code": "df <- df %>%\n  mutate(\n    is_excluded = is.na(Response_Dichotomous),\n    race_group = case_when(\n      grepl(\"hispanic\", TreatmentGroup, ignore.case = TRUE) ~ \"hisp\",\n      grepl(\"black\", TreatmentGroup, ignore.case = TRUE) ~ \"black\",\n      grepl(\"white\", TreatmentGroup, ignore.case = TRUE) ~ \"white\",\n      TRUE ~ NA_character_\n    ),\n    is_respond = case_when(\n      Response_Dichotomous == 1 ~ TRUE,\n      Response_Dichotomous == 0 ~ FALSE,\n      TRUE ~ NA\n    ),\n    ProperName = suppressWarnings(as.numeric(ProperName))\n  )"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "筛选样本设参照",
+   "description": "按排除标记、响应指示及关键变量非缺失条件筛选分析样本，并将分组变量转为因子并指定参照水平。适用于构建回归分析数据集，输出为可用于建模的样本数据框。",
+   "input": "含派生变量的数据框 df",
+   "output": "分析样本 df_analytic_responds（race_group 为因子，white 为参照）",
+   "code": "df_analytic_responds <- df %>%\n  filter(!is_excluded, is_respond == TRUE, !is.na(ProperName), !is.na(race_group)) %>%\n  mutate(race_group = factor(race_group, levels = c(\"hisp\", \"black\", \"white\")))"
+  },
+  {
+   "id": "s04",
+   "type": "estimator+se_adjustment",
+   "name": "稳健标准误回归",
+   "description": "以普通最小二乘线性回归拟合分组对数值结果的主效应，采用 HC2 异方差稳健标准误估计系数与检验统计量。适用于横截面数据的组间均值差异推断，输出为含系数、稳健标准误与检验统计量的模型对象。",
+   "input": "分析样本 df_analytic_responds",
+   "output": "lm_robust 模型对象 model",
+   "code": "model <- lm_robust(ProperName ~ race_group, data = df_analytic_responds, se_type = \"HC2\")"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "统计量换算效应量",
+   "description": "提取目标组别的检验统计量并取绝对值，按 r = tanh(|z|·√(1/(n−3))) 换算为相关系数，再按 d = 2r/√(1−r²) 转换为标准化效应量并保留符号。适用于由回归检验统计量与样本量反推效应量，输出为标量效应量。",
+   "input": "lm_robust 模型对象 model",
+   "output": "标量 stat、n、d_est",
+   "code": "stat <- unname(model$statistic[\"race_groupwhite\"])\nif (is.na(stat) || length(stat) == 0) {\n  cf <- model$statistic\n  idx <- grep(\"white\", names(cf))\n  if (length(idx) > 0) {\n    stat <- unname(cf[idx[1]])\n  } else {\n    stop(\"Cannot find white coefficient\")\n  }\n}\nstat <- abs(stat)\n\nn <- as.integer(nobs(model))\nrz <- tanh(abs(stat) * sqrt(1 / (n - 3)))\nd_est <- sign(stat) * 2 * rz / sqrt(1 - rz^2)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印结果",
+   "description": "按固定文本格式输出检验统计量、自由度、样本量与标准化效应量，供下游程序解析。适用于分析流程末端的结构化结果汇报，输出为控制台文本行。",
+   "input": "stat、n、d_est",
+   "output": "标准输出中的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', stat, 0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.3204,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

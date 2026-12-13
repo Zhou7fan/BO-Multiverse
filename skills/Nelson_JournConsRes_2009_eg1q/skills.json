@@ -1,0 +1,55 @@
+{
+ "paper_id": "Nelson_JournConsRes_2009_eg1q",
+ "source": "human",
+ "reference_d": 0.4893,
+ "target_d": 0.4893,
+ "target_definition": "条件组对相对享乐程度的效应，换算为 multi100 口径 cohen's d，符号保留",
+ "skills": [
+  {
+   "id": "Nelson_JournConsRes_2009_eg1q_s01",
+   "type": "data_loading",
+   "name": "加载 readxl",
+   "description": "加载 readxl 包用于读取 Excel 数据。",
+   "input": "无",
+   "output": "无",
+   "code": "library(readxl)"
+  },
+  {
+   "id": "Nelson_JournConsRes_2009_eg1q_s02",
+   "type": "effect_size_conversion",
+   "name": "t 统计量转 cohen's d",
+   "description": "定义辅助函数：把 t 统计量与自由度换算为 cohen's d（r = sqrt(t^2/(t^2+df))，d = 2r/sqrt(1-r^2)，符号同 t）。",
+   "input": "t 值与自由度 df",
+   "output": "cohen's d",
+   "code": "d_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "Nelson_JournConsRes_2009_eg1q_s03",
+   "type": "estimator",
+   "name": "等方差 t 检验",
+   "description": "读入 study 2 data.xlsx，把 condition 转因子（good/no），对 enjoyrelativ 按 condition 做等方差两样本 t 检验。",
+   "input": "study 2 data.xlsx",
+   "output": "t 检验结果 t_res",
+   "code": "dat <- read_excel(\"study 2 data.xlsx\")\ndat$condition <- factor(dat$condition, levels = c(\"good\", \"no\"))\nt_res <- t.test(enjoyrelativ ~ condition, data = dat, var.equal = TRUE)"
+  },
+  {
+   "id": "Nelson_JournConsRes_2009_eg1q_s04",
+   "type": "reporting",
+   "name": "换算并输出 cohen's d",
+   "description": "取 t 统计量、自由度与完整观测数，用辅助函数换算 cohen's d 并打印 COHENS_D。",
+   "input": "t 检验结果 t_res",
+   "output": "COHENS_D 一行",
+   "code": "t_stat <- unname(t_res$statistic)\ndf <- unname(t_res$parameter)\nn <- sum(complete.cases(dat$enjoyrelativ, dat$condition))\n\nd_est <- d_t(t_stat, df)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', t_stat, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Nelson_JournConsRes_2009_eg1q_s01",
+  "Nelson_JournConsRes_2009_eg1q_s02",
+  "Nelson_JournConsRes_2009_eg1q_s03",
+  "Nelson_JournConsRes_2009_eg1q_s04"
+ ],
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

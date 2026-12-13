@@ -1,0 +1,13 @@
+{
+ "paper_id": "Baker_WorldPolitics_2011_9lBL",
+ "target_d": -0.9622,
+ "original_statistic_report": "-2.5394",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "DataJasper2.sav",
+  "kenimputes2.dta",
+  "kenimputes6.dta"
+ ],
+ "status": "todo"
+}

@@ -1,0 +1,12 @@
+{
+ "paper_id": "Goerg_JournLabEco_2010_WLpV",
+ "target_d": 0.3539,
+ "original_statistic_report": "2.8970",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "data_revision.dta",
+  "readMe.txt"
+ ],
+ "status": "todo"
+}

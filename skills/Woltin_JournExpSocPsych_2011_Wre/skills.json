@@ -1,0 +1,84 @@
+{
+ "paper_id": "Woltin_JournExpSocPsych_2011_Wre",
+ "reference_d": 0.8231,
+ "target_definition": "权力启动（power priming，cond 1 vs 2）对共情关怀（x_ecall）的效应，以 F 检验（F(1,34)=5.76, p=.022, partial eta squared=.15）报告，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "Woltin_JournExpSocPsych_2011_Wre_s01",
+   "type": "data_loading",
+   "name": "加载 haven 并定义 t 到 d 换算函数",
+   "description": "加载 haven 包用于读取 SPSS 数据，并定义辅助函数 d_t：由 t 统计量及其自由度计算 Cohen's d，公式为 r=sqrt(t^2/(t^2+df))，d=2r/sqrt(1-r^2)*sign(t)，保留效应方向。适用于分析起点；输入为 t 值与自由度，输出为带符号的 Cohen's d。",
+   "input": "t, df",
+   "output": "d（Cohen's d，带符号）",
+   "code": "suppressMessages(library(haven))\n\nd_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "Woltin_JournExpSocPsych_2011_Wre_s02",
+   "type": "data_loading",
+   "name": "读取 SPSS 数据",
+   "description": "使用 haven::read_sav 读入论文数据文件 'POWER MAST MANI and PT EC RECODED data.sav'，得到原始数据框 data。适用于分析起点；输入为工作目录下的 .sav 文件，输出为含 cond、x_ecall 等变量的数据框。",
+   "input": "POWER MAST MANI and PT EC RECODED data.sav",
+   "output": "data（原始数据框）",
+   "code": "data <- read_sav(\"POWER MAST MANI and PT EC RECODED data.sav\")"
+  },
+  {
+   "id": "Woltin_JournExpSocPsych_2011_Wre_s03",
+   "type": "variable_construction",
+   "name": "将 cond 设为两水平因子",
+   "description": "把条件变量 cond 转为因子并固定水平顺序为 c(1, 2)，使回归中第 2 个系数对应 cond=2 相对 cond=1 的对比。适用于需要明确处理组编码方向的估计前步骤；输入为含数值 cond 的数据框，输出为 cond 为因子的数据框。",
+   "input": "data（含数值型 cond）",
+   "output": "data（cond 为两水平因子）",
+   "code": "data$cond <- factor(data$cond, levels = c(1, 2))"
+  },
+  {
+   "id": "Woltin_JournExpSocPsych_2011_Wre_s04",
+   "type": "sample_restriction",
+   "name": "剔除关键变量缺失样本",
+   "description": "仅保留共情关怀 x_ecall 与条件 cond 均非缺失的观测，构成分析样本 model_data。适用于估计前的完整案例筛选；输入为 data，输出为 model_data。",
+   "input": "data",
+   "output": "model_data（无缺失的分析样本）",
+   "code": "model_data <- subset(data, !is.na(x_ecall) & !is.na(cond))"
+  },
+  {
+   "id": "Woltin_JournExpSocPsych_2011_Wre_s05",
+   "type": "estimator",
+   "name": "拟合单因素方差分析回归模型",
+   "description": "以 x_ecall 为因变量、cond 为唯一自变量拟合线性模型（等价于单因素 ANOVA），用于检验权力启动对共情关怀的效应。适用于两水平组间比较；输入为 model_data，输出为 lm 拟合对象 fit。",
+   "input": "model_data",
+   "output": "fit（lm 对象）",
+   "code": "fit <- lm(x_ecall ~ cond, data = model_data)"
+  },
+  {
+   "id": "Woltin_JournExpSocPsych_2011_Wre_s06",
+   "type": "estimator+reporting",
+   "name": "提取 F 检验统计量与样本量",
+   "description": "从模型摘要中提取 F 统计量、分子自由度 df1、分母自由度 df2、样本量 n 以及 cond 系数的 t 值，供报告与效应量换算。适用于拟合完成后；输入为 fit，输出为标量 Fval、df1、df2、n、tval。",
+   "input": "fit",
+   "output": "Fval, df1, df2, n, tval",
+   "code": "fs <- summary(fit)$fstatistic\nFval <- unname(fs[\"value\"])\ndf1 <- unname(fs[\"numdf\"])\ndf2 <- unname(fs[\"dendf\"])\nn <- nobs(fit)\ntval <- summary(fit)$coefficients[2, \"t value\"]"
+  },
+  {
+   "id": "Woltin_JournExpSocPsych_2011_Wre_s07",
+   "type": "effect_size_conversion+reporting",
+   "name": "计算并打印 F 统计量与 Cohen's d",
+   "description": "用 d_t 将 cond 系数的 t 值与残差自由度 df2 换算为 Cohen's d，并打印 RESULT 行（F 值、df2、n）与 COHENS_D 行，供 multi100 结果解析。适用于分析末尾；输入为 Fval、df2、n、tval，输出为控制台结果文本。",
+   "input": "Fval, df2, n, tval",
+   "output": "打印的 RESULT 与 COHENS_D 文本",
+   "code": "d_est <- d_t(tval, df2)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'F', Fval, df2, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Woltin_JournExpSocPsych_2011_Wre_s01",
+  "Woltin_JournExpSocPsych_2011_Wre_s02",
+  "Woltin_JournExpSocPsych_2011_Wre_s03",
+  "Woltin_JournExpSocPsych_2011_Wre_s04",
+  "Woltin_JournExpSocPsych_2011_Wre_s05",
+  "Woltin_JournExpSocPsych_2011_Wre_s06",
+  "Woltin_JournExpSocPsych_2011_Wre_s07"
+ ],
+ "target_d": 0.8231,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

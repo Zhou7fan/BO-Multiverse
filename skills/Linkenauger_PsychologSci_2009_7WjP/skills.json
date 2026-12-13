@@ -1,0 +1,64 @@
+{
+ "paper_id": "Linkenauger_PsychologSci_2009_7WjP",
+ "reference_d": -1.1349,
+ "target_definition": "右利手参与者左右手臂感知长度与实际长度比值（RatioLeft vs RatioRight）的配对差异，换算为 multi100 口径的 cohen's d，符号保留（右减左）。",
+ "skills": [
+  {
+   "id": "Linkenauger_PsychologSci_2009_7WjP_s01",
+   "type": "data_loading",
+   "name": "读取 SPSS 宽表数据",
+   "description": "使用 haven::read_sav 读取论文目录下的 PerceivedArmLengthPsychScience.sav，得到宽格式数据框 data.wide（每行一名被试，含 Handedness、RatioLeft、RatioRight 等列）。适用于分析起点：需要从原始 .sav 文件载入数据时。输入：无（依赖工作目录中的 sav 文件）；输出：data.wide 数据框。",
+   "input": "PerceivedArmLengthPsychScience.sav（工作目录相对路径）",
+   "output": "data.wide（宽格式数据框）",
+   "code": "library(haven)\n\ndata.wide <- read_sav(\"PerceivedArmLengthPsychScience.sav\")"
+  },
+  {
+   "id": "Linkenauger_PsychologSci_2009_7WjP_s02",
+   "type": "sample_restriction",
+   "name": "筛选右利手被试",
+   "description": "依据 Handedness 变量的数值编码，仅保留 as.numeric(Handedness) == 2 的被试（即右利手样本），生成分析用数据框 dat。适用于论文只对右利手参与者做配对比较时；输入：data.wide；输出：dat（仅右利手被试）。",
+   "input": "data.wide",
+   "output": "dat（右利手子样本）",
+   "code": "dat <- data.wide[as.numeric(data.wide$Handedness) == 2, ]"
+  },
+  {
+   "id": "Linkenauger_PsychologSci_2009_7WjP_s03",
+   "type": "estimator",
+   "name": "左右臂比值配对 t 检验",
+   "description": "对右利手子样本的 RatioLeft 与 RatioRight 做配对样本 t 检验（paired = TRUE），提取 t 统计量、自由度与有效配对样本量 n。适用于同一被试内两条件（左臂/右臂感知-实际长度比）的均值差异检验；输入：dat；输出：t_ratio（htest 对象）、tval、df_use、n_used。",
+   "input": "dat",
+   "output": "t_ratio, tval, df_use, n_used",
+   "code": "t_ratio <- t.test(dat$RatioLeft, dat$RatioRight, paired = TRUE)\ntval <- as.numeric(t_ratio$statistic)\ndf_use <- as.numeric(t_ratio$parameter)\nn_used <- sum(!is.na(dat$RatioLeft) & !is.na(dat$RatioRight))"
+  },
+  {
+   "id": "Linkenauger_PsychologSci_2009_7WjP_s04",
+   "type": "effect_size_conversion",
+   "name": "配对 t 转换为 Cohen's d",
+   "description": "由配对 t 检验的 t 值与自由度计算相关系数 r = sqrt(t^2/(t^2+df))，再换算为配对设计的标准化效应量 d = sign(t) * 2r / sqrt(1-r^2)，保留差异方向符号。适用于已获得配对 t 检验结果、需报告 multi100 口径 cohen's d 时；输入：tval、df_use；输出：d_est。",
+   "input": "tval, df_use",
+   "output": "d_est",
+   "code": "r <- sqrt(tval^2 / (tval^2 + df_use))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Linkenauger_PsychologSci_2009_7WjP_s05",
+   "type": "reporting",
+   "name": "打印检验结果与效应量",
+   "description": "按固定格式输出三行结果：RESULT（统计量类型、t 值、自由度、样本量）、COHENS_D（四位小数效应量，供 multi100 提取）、STAT_INFO（t、df、n 复核信息）。适用于分析末尾的结果汇报；输入：tval、df_use、n_used、d_est；输出：控制台文本。",
+   "input": "tval, df_use, n_used, d_est",
+   "output": "控制台打印的 RESULT / COHENS_D / STAT_INFO 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df_use, n_used))\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO t %.6f df=%.1f n=%d\\n', tval, df_use, n_used))"
+  }
+ ],
+ "pipeline_order": [
+  "Linkenauger_PsychologSci_2009_7WjP_s01",
+  "Linkenauger_PsychologSci_2009_7WjP_s02",
+  "Linkenauger_PsychologSci_2009_7WjP_s03",
+  "Linkenauger_PsychologSci_2009_7WjP_s04",
+  "Linkenauger_PsychologSci_2009_7WjP_s05"
+ ],
+ "target_d": -1.1349,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

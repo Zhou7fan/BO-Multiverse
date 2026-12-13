@@ -1,0 +1,74 @@
+{
+ "paper_id": "Balcells_JournConflictRes_2014_0P4r",
+ "reference_d": 0.1666,
+ "target_definition": "内战持续时间（月）对技术叛乱类型（Irregular 相对 SNC）的效应，在控制冷战结束、地形、人口、人均GDP、石油、族群分化与民主水平后，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Balcells_JournConflictRes_2014_0P4r_s01",
+   "type": "data_loading",
+   "name": "读入 Stata 复制数据集并转为 data.frame",
+   "description": "从论文目录读取 TRdataset_JCR2014_replication_final.dta（haven::read_dta），并转换为普通 data.frame 以便后续 base R 操作。适用于复现分析的起点；输入为工作目录下的 .dta 文件，输出为 data.frame 对象 tr。",
+   "input": "TRdataset_JCR2014_replication_final.dta",
+   "output": "data.frame tr",
+   "code": "library(haven)\ntr <- read_dta(\"TRdataset_JCR2014_replication_final.dta\")\ntr <- as.data.frame(tr)"
+  },
+  {
+   "id": "Balcells_JournConflictRes_2014_0P4r_s02",
+   "type": "variable_construction",
+   "name": "构造技术叛乱三分类因子并以 SNC 为参照",
+   "description": "将 technologyrebellion 从数值编码（1/2/3）转为带标签的因子 Conventional/Irregular/SNC，并 relevel 使 SNC 成为参照组，从而回归系数解释为 Irregular 与 Conventional 相对 SNC 的差异。适用于需要分类自变量进入线性模型的场景；输入为含 technologyrebellion 的 data.frame，输出为更新后的 tr。",
+   "input": "data.frame tr（含 technologyrebellion 数值变量）",
+   "output": "data.frame tr（technologyrebellion 为以 SNC 为参照的因子）",
+   "code": "tr$technologyrebellion <- factor(tr$technologyrebellion,\n                                 levels = c(1, 2, 3),\n                                 labels = c(\"Conventional\", \"Irregular\", \"SNC\"))\ntr$technologyrebellion <- relevel(tr$technologyrebellion, ref = \"SNC\")"
+  },
+  {
+   "id": "Balcells_JournConflictRes_2014_0P4r_s03",
+   "type": "sample_restriction",
+   "name": "定义协变量集合并做完整案例筛选",
+   "description": "列出因变量 durationmonths、处理变量 technologyrebellion 与七个控制变量（poscoldwar91, roughterrain, lpop, gdpcapita_fl, oil_fl, ethfrac_fl, deml_fl），并仅保留这些变量均无缺失的观测，形成分析样本。适用于估计前的样本限定；输入为 tr，输出为分析用 data.frame dat。",
+   "input": "data.frame tr",
+   "output": "data.frame dat（完整案例样本）",
+   "code": "covs <- c(\"poscoldwar91\", \"roughterrain\", \"lpop\", \"gdpcapita_fl\", \"oil_fl\",\n          \"ethfrac_fl\", \"deml_fl\")\nvars <- c(\"durationmonths\", \"technologyrebellion\", covs)\ndat <- tr[complete.cases(tr[, vars]), ]"
+  },
+  {
+   "id": "Balcells_JournConflictRes_2014_0P4r_s04",
+   "type": "estimator",
+   "name": "拟合内战持续时间的 OLS 模型",
+   "description": "以 durationmonths 为因变量、technologyrebellion 加七个控制变量为自变量，用公式动态拼接后拟合普通最小二乘回归（lm），并提取系数表。适用于估计处理变量对持续时间的条件效应；输入为 dat 与 covs，输出为 lm 对象 fit 及系数矩阵 co。",
+   "input": "data.frame dat, 字符向量 covs",
+   "output": "lm 对象 fit, 系数矩阵 co",
+   "code": "fit <- lm(as.formula(paste(\"durationmonths ~ technologyrebellion +\",\n                           paste(covs, collapse = \" + \"))), data = dat)\nco <- summary(fit)$coefficients"
+  },
+  {
+   "id": "Balcells_JournConflictRes_2014_0P4r_s05",
+   "type": "effect_size_conversion",
+   "name": "由 t 统计量换算 cohen's d",
+   "description": "提取 technologyrebellionIrregular 的 t 值，用固定参照样本量 n_conv=906 通过 tanh 变换得到相关系数 r，再换算为 cohen's d 并保留 t 的符号；同时记录实际估计样本量 n_used。适用于把回归 t 统计量统一到 multi100 的 d 口径；输入为系数矩阵 co 与 dat，输出为 tval、n_used、d_est。",
+   "input": "系数矩阵 co, data.frame dat",
+   "output": "tval, n_used, d_est",
+   "code": "tval <- co[\"technologyrebellionIrregular\", \"t value\"]\nn_used <- nrow(dat)\nn_conv <- 906\nr <- tanh(abs(tval) * sqrt(1 / (n_conv - 3)))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Balcells_JournConflictRes_2014_0P4r_s06",
+   "type": "reporting",
+   "name": "打印 RESULT 与 COHENS_D 行",
+   "description": "按 multi100 约定输出两行：RESULT 行给出统计量类型 t、t 值、残差自由度（n 减去模型矩阵列数）与样本量；COHENS_D 行给出四位小数的 d 估计。适用于复现脚本末尾的结果汇报；输入为 tval、fit、n_used、d_est，输出为控制台文本。",
+   "input": "tval, fit, n_used, d_est",
+   "output": "控制台 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, n_used - ncol(model.matrix(fit)), n_used))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Balcells_JournConflictRes_2014_0P4r_s01",
+  "Balcells_JournConflictRes_2014_0P4r_s02",
+  "Balcells_JournConflictRes_2014_0P4r_s03",
+  "Balcells_JournConflictRes_2014_0P4r_s04",
+  "Balcells_JournConflictRes_2014_0P4r_s05",
+  "Balcells_JournConflictRes_2014_0P4r_s06"
+ ],
+ "target_d": 0.1673,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

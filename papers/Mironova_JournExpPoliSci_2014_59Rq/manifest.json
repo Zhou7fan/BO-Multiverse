@@ -1,0 +1,11 @@
+{
+ "paper_id": "Mironova_JournExpPoliSci_2014_59Rq",
+ "target_d": 0.9255,
+ "original_statistic_report": "4.0314",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "JEPS_replication_data.dta"
+ ],
+ "status": "todo"
+}

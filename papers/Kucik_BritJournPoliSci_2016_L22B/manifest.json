@@ -1,0 +1,11 @@
+{
+ "paper_id": "Kucik_BritJournPoliSci_2016_L22B",
+ "target_d": 0.7216,
+ "original_statistic_report": "2.3932",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "S0007123414000520sup002.dta"
+ ],
+ "status": "todo"
+}

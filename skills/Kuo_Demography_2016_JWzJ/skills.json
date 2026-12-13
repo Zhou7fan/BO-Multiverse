@@ -1,0 +1,74 @@
+{
+ "paper_id": "Kuo_Demography_2016_JWzJ",
+ "reference_d": -0.0369,
+ "target_definition": "2005–2010 时期（P13）对同居者向婚姻过渡（OUTCOME 多分类）的效应，以多分类 logit 系数对应的 z 值经 tanh 相关转换后换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Kuo_Demography_2016_JWzJ_s01",
+   "type": "data_loading",
+   "name": "读取估计数据文件",
+   "description": "在论文目录下按优先级查找并读入估计数据：优先使用 'Estimation Data - Kuo (JWzJ).csv'，若不存在则回退到 'Data.csv'；以字符串不转因子、保留原始列名的方式读入。适用于分析开始时的数据载入步骤。输入：目录下的 CSV 文件；输出：数据框 df。",
+   "input": "论文目录下的 'Estimation Data - Kuo (JWzJ).csv' 或 'Data.csv'",
+   "output": "数据框 df（全部原始行与列）",
+   "code": "files <- c(\"Estimation Data - Kuo (JWzJ).csv\", \"Data.csv\")\nfile_use <- files[file.exists(files)][1]\ndf <- read.csv(file_use, stringsAsFactors = FALSE, check.names = FALSE)"
+  },
+  {
+   "id": "Kuo_Demography_2016_JWzJ_s02",
+   "type": "sample_restriction",
+   "name": "按分析变量做完整案例筛选",
+   "description": "定义多分类 logit 所需的分析变量集合（结局 OUTCOME、时期虚拟变量 P95/P02/P10/P13/P15、同居时长 COH1DUR、年龄 AGE），并仅保留这些变量全部非缺失的观测。适用于估计前的样本限定。输入：数据框 df；输出：完整案例子样本 dsub。",
+   "input": "数据框 df",
+   "output": "完整案例子样本 dsub",
+   "code": "vars <- c(\"OUTCOME\", \"P95\", \"P02\", \"P10\", \"P13\", \"P15\", \"COH1DUR\", \"AGE\")\ndsub <- df[complete.cases(df[, vars, drop = FALSE]), , drop = FALSE]"
+  },
+  {
+   "id": "Kuo_Demography_2016_JWzJ_s03",
+   "type": "estimator",
+   "name": "拟合多分类 logit 模型",
+   "description": "以 OUTCOME 为多分类结局，对时期虚拟变量（P95、P02、P10、P13、P15）、同居时长 COH1DUR 与年龄 AGE 拟合多项 logit 模型（nnet::multinom，maxit=500，关闭迭代输出）。适用于检验同居者向婚姻过渡趋势的基准估计。输入：完整案例子样本 dsub；输出：拟合对象 fit。",
+   "input": "完整案例子样本 dsub",
+   "output": "多项 logit 拟合对象 fit",
+   "code": "fit <- suppressWarnings(nnet::multinom(OUTCOME ~ P95 + P02 + P10 + P13 + P15 + COH1DUR + AGE,\n                                       data = dsub, maxit = 500, trace = FALSE))"
+  },
+  {
+   "id": "Kuo_Demography_2016_JWzJ_s04",
+   "type": "estimator+se_adjustment",
+   "name": "提取系数标准误并计算目标 z 值",
+   "description": "从拟合对象取系数矩阵与标准误矩阵，逐元素相除得到 z 矩阵，并提取第 3 个结局类别（婚姻过渡）上 P13（2005–2010 时期）的 z 值；同时记录估计样本量 n。适用于从多分类 logit 结果中定位关键时期效应的推断统计量。输入：拟合对象 fit 与子样本 dsub；输出：z_val（标量）与 n_val（样本量）。",
+   "input": "拟合对象 fit、完整案例子样本 dsub",
+   "output": "z_val（P13 在类别 3 上的 z 值）、n_val（样本量）",
+   "code": "sm <- summary(fit)\nzmat <- sm$coefficients / sm$standard.errors\nz_val <- zmat[\"3\", \"P13\"]\nn_val <- nrow(dsub)"
+  },
+  {
+   "id": "Kuo_Demography_2016_JWzJ_s05",
+   "type": "effect_size_conversion",
+   "name": "z 值换算为 cohen's d",
+   "description": "将目标 z 值按 r = tanh(|z| * sqrt(1/(n-3))) * sign(z) 转换为相关系数，再经 d = 2r/sqrt(1-r^2) 换算为 cohen's d，保留效应方向。适用于把回归 z 统计量统一到 multi100 的 d 口径。输入：z_val、n_val；输出：d_est。",
+   "input": "z_val、n_val",
+   "output": "d_est（cohen's d）",
+   "code": "r_val <- tanh(abs(z_val) * sqrt(1 / (n_val - 3))) * sign(z_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "Kuo_Demography_2016_JWzJ_s06",
+   "type": "reporting",
+   "name": "打印统计量与 cohen's d",
+   "description": "按固定格式输出 RESULT 行（统计量名、z 值、df、样本量）与 COHENS_D 行（四位小数的 d 值），供复现结果比对。适用于分析末尾的结果汇报。输入：z_val、n_val、d_est；输出：控制台文本。",
+   "input": "z_val、n_val、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z_val, 0, n_val))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Kuo_Demography_2016_JWzJ_s01",
+  "Kuo_Demography_2016_JWzJ_s02",
+  "Kuo_Demography_2016_JWzJ_s03",
+  "Kuo_Demography_2016_JWzJ_s04",
+  "Kuo_Demography_2016_JWzJ_s05",
+  "Kuo_Demography_2016_JWzJ_s06"
+ ],
+ "target_d": -0.0419,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

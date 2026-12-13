@@ -1,0 +1,60 @@
+{
+ "paper_id": "Petersen_Cognition_2017_yJwG",
+ "data_files": [
+  "1-s2.0-S0010027717300987-mmc1.csv"
+ ],
+ "codebook": [
+  {
+   "var": "ID",
+   "meaning": "受试者标识符；取值为个体编号，用于唯一区分样本。"
+  },
+  {
+   "var": "Gender",
+   "meaning": "性别分类变量；按数据中的类别编码（如 1/2 或 0/1）表示受试者性别。"
+  },
+  {
+   "var": "Age",
+   "meaning": "年龄连续变量；取值为受试者年龄（岁）。"
+  },
+  {
+   "var": "v_NoCue",
+   "meaning": "无提示（NoCue）条件下的漂移率参数；连续取值，表示证据积累速率。"
+  },
+  {
+   "var": "t0_NoCue",
+   "meaning": "无提示（NoCue）条件下的非决策时间参数；连续取值，单位为秒。"
+  },
+  {
+   "var": "pg_NoCue",
+   "meaning": "无提示（NoCue）条件下的猜测/反应执行参数；连续取值。"
+  },
+  {
+   "var": "VarExp_NoCue",
+   "meaning": "无提示（NoCue）条件下模型拟合的方差解释量；连续取值，通常为比例。"
+  },
+  {
+   "var": "v_85dBCue",
+   "meaning": "85 dB 提示（85dBCue）条件下的漂移率参数；连续取值，表示证据积累速率。"
+  },
+  {
+   "var": "t0_85dBCue",
+   "meaning": "85 dB 提示（85dBCue）条件下的非决策时间参数；连续取值，单位为秒。"
+  },
+  {
+   "var": "pg_85dBCue",
+   "meaning": "85 dB 提示（85dBCue）条件下的猜测/反应执行参数；连续取值。"
+  },
+  {
+   "var": "VarExp_85dBCue",
+   "meaning": "85 dB 提示（85dBCue）条件下模型拟合的方差解释量；连续取值，通常为比例。"
+  },
+  {
+   "var": "LogLik_2x3model",
+   "meaning": "2×3 模型的似然函数对数值；连续取值，数值越大表示拟合优度越高。"
+  },
+  {
+   "var": "LogLik_1x3model",
+   "meaning": "1×3 模型的似然函数对数值；连续取值，数值越大表示拟合优度越高。"
+  }
+ ]
+}

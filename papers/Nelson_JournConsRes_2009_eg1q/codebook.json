@@ -1,0 +1,40 @@
+{
+ "paper_id": "Nelson_JournConsRes_2009_eg1q",
+ "data_files": [
+  "study 2 data.xlsx"
+ ],
+ "codebook": [
+  {
+   "var": "Subject",
+   "meaning": "受试者标识符；取值为受试者编号，用于唯一识别每个个体。"
+  },
+  {
+   "var": "condition",
+   "meaning": "分类变量；表示受试者所属的实验条件或分组，取值对应不同实验处理。"
+  },
+  {
+   "var": "Date",
+   "meaning": "日期型变量；记录观测或实验进行的日期。"
+  },
+  {
+   "var": "gender",
+   "meaning": "分类变量；表示受试者性别，按类别编码。"
+  },
+  {
+   "var": "age",
+   "meaning": "连续变量；表示受试者年龄，以岁为单位。"
+  },
+  {
+   "var": "enjoyrelativ",
+   "meaning": "连续变量；表示相对享受程度评分，取值越高表示享受程度越高。"
+  },
+  {
+   "var": "wtp",
+   "meaning": "连续变量；表示支付意愿金额，取值越高表示支付意愿越强。"
+  },
+  {
+   "var": "log(wtp)",
+   "meaning": "连续变量；表示支付意愿金额的自然对数值。"
+  }
+ ]
+}

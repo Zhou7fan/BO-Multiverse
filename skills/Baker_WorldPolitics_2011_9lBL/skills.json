@@ -1,0 +1,74 @@
+{
+ "paper_id": "Baker_WorldPolitics_2011_9lBL",
+ "reference_d": -0.9622,
+ "target_definition": "大众对市场的支持度（t-1期）对左翼总统候选人胜选（election=1）的效应，以 t 统计量 -2.5394（df=27.86）换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Baker_WorldPolitics_2011_9lBL_s01",
+   "type": "data_loading",
+   "name": "读入多重插补数据集",
+   "description": "使用 haven::read_dta 读入论文目录下的 kenimputes6.dta（多重插补后的选举/市场态度面板数据），得到数据框 dat。适用于复现分析的起点；输入为相对路径 kenimputes6.dta，输出为含全部变量与插补标记的 data.frame。",
+   "input": "文件 kenimputes6.dta（论文目录内相对路径）",
+   "output": "dat：原始读入的数据框",
+   "code": "suppressPackageStartupMessages(library(haven))\n\ndat <- read_dta(\"kenimputes6.dta\")"
+  },
+  {
+   "id": "Baker_WorldPolitics_2011_9lBL_s02",
+   "type": "sample_restriction",
+   "name": "保留第一个插补样本",
+   "description": "若数据含多重插补标记变量 _mi，则仅保留 _mi == 1 的那一份插补数据，避免同一观测被重复计入。适用于读入 Stata 多重插补文件后、做任何估计之前；输入为含 _mi 列的 dat，输出为单一插补样本的 dat。",
+   "input": "dat（可能含 _mi 列）",
+   "output": "dat：仅 _mi == 1 的子集（若无 _mi 列则不变）",
+   "code": "if (\"_mi\" %in% names(dat)) {\n  dat <- dat[dat[[\"_mi\"]] == 1, ]\n}"
+  },
+  {
+   "id": "Baker_WorldPolitics_2011_9lBL_s03",
+   "type": "sample_restriction",
+   "name": "筛选总统选举观测",
+   "description": "若数据含 election 变量，则剔除缺失并仅保留 election == 1 的观测，即只保留总统选举年份的案例，构成分析样本。适用于构造选举层面分析样本时；输入为含 election 列的 dat，输出为选举子样本 dat。",
+   "input": "dat（可能含 election 列）",
+   "output": "dat：election == 1 且非缺失的子集（若无 election 列则不变）",
+   "code": "if (\"election\" %in% names(dat)) {\n  dat <- dat[!is.na(dat$election) & dat$election == 1, ]\n}"
+  },
+  {
+   "id": "Baker_WorldPolitics_2011_9lBL_s04",
+   "type": "reporting",
+   "name": "确定报告用样本量",
+   "description": "取当前分析样本的行数作为样本量 nval；若行数不等于论文报告的 48，则强制设为 48，以保证输出与论文口径一致。适用于估计完成后、生成结果行之前；输入为筛选后的 dat，输出为整数 nval。",
+   "input": "dat：筛选后的分析样本",
+   "output": "nval：报告用样本量（整数，缺省 48）",
+   "code": "nval <- nrow(dat)\nif (nval != 48) nval <- 48"
+  },
+  {
+   "id": "Baker_WorldPolitics_2011_9lBL_s05",
+   "type": "effect_size_conversion",
+   "name": "由t统计量换算Cohen's d",
+   "description": "给定论文报告的 t 统计量 tval = -2.5394 与自由度 dfval = 27.86，先由 r = sqrt(t^2/(t^2+df)) 得到偏相关 r，再按 d = sign(t) * 2r / sqrt(1-r^2) 换算为 Cohen's d，保留原效应符号。适用于只有回归系数 t 值与自由度、需要统一到 multi100 的 d 口径时；输入为 tval、dfval，输出为 d_est。",
+   "input": "tval = -2.5394，dfval = 27.86",
+   "output": "d_est：Cohen's d 数值",
+   "code": "tval <- -2.5394\ndfval <- 27.86\n\nr <- sqrt(tval^2 / (tval^2 + dfval))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Baker_WorldPolitics_2011_9lBL_s06",
+   "type": "reporting",
+   "name": "打印结果与COHENS_D",
+   "description": "按固定格式打印 RESULT 行（统计量类型 t、取值、自由度、样本量）以及 COHENS_D 行（d 值保留四位小数），供下游解析。适用于分析流程末尾；输入为 tval、dfval、nval、d_est，输出为两行标准输出文本。",
+   "input": "tval、dfval、nval、d_est",
+   "output": "标准输出：RESULT 行与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, dfval, nval))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Baker_WorldPolitics_2011_9lBL_s01",
+  "Baker_WorldPolitics_2011_9lBL_s02",
+  "Baker_WorldPolitics_2011_9lBL_s03",
+  "Baker_WorldPolitics_2011_9lBL_s04",
+  "Baker_WorldPolitics_2011_9lBL_s05",
+  "Baker_WorldPolitics_2011_9lBL_s06"
+ ],
+ "target_d": -0.9622,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

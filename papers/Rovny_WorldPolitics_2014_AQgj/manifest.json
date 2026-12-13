@@ -1,0 +1,13 @@
+{
+ "paper_id": "Rovny_WorldPolitics_2014_AQgj",
+ "target_d": -0.4736,
+ "original_statistic_report": "-11.7447",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Multi100 Data.sav",
+  "T2_Multi100 Data.sav",
+  "ZA4054.dta"
+ ],
+ "status": "todo"
+}

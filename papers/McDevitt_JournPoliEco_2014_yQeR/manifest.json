@@ -1,0 +1,11 @@
+{
+ "paper_id": "McDevitt_JournPoliEco_2014_yQeR",
+ "target_d": -0.2836,
+ "original_statistic_report": "-6.7881",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "final_data.dta"
+ ],
+ "status": "todo"
+}

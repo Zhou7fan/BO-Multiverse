@@ -1,0 +1,16 @@
+{
+ "paper_id": "Alves_PsychologSci_2018_AvOr",
+ "data_files": [
+  "Exp1.dat"
+ ],
+ "codebook": [
+  {
+   "var": "V1",
+   "meaning": "变量 V1 的取值或编码含义（类型与取值范围待补充）。"
+  },
+  {
+   "var": "V2",
+   "meaning": "变量 V2 的取值或编码含义（类型与取值范围待补充）。"
+  }
+ ]
+}

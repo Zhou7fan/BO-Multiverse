@@ -1,0 +1,84 @@
+{
+ "paper_id": "Petersen_Cognition_2017_yJwG",
+ "reference_d": -1.8121,
+ "target_definition": "在85 dB听觉提示（cue）与无提示（no cue）两种条件下，TVA模型估计的视觉处理速度v的差异，以配对t检验的t统计量换算为multi100口径的Cohen's d（dz），符号保留（cue减no cue）。",
+ "skills": [
+  {
+   "id": "Petersen_Cognition_2017_yJwG_s01",
+   "type": "effect_size_conversion",
+   "name": "由t统计量与自由度换算Cohen's d",
+   "description": "定义一个辅助函数 d_t(t, df)，把配对t检验的t统计量及其自由度转换为Cohen's d（dz）。适用条件：已有t值与df，需要报告标准化效应量。输入：t值（数值）、df（数值）；输出：带符号的Cohen's d（数值）。",
+   "input": "t统计量 t、自由度 df",
+   "output": "Cohen's d（数值，符号与t一致）",
+   "code": "d_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "Petersen_Cognition_2017_yJwG_s02",
+   "type": "data_loading",
+   "name": "读入实验1的TVA处理速度数据",
+   "description": "从论文补充材料CSV（1-s2.0-S0010027717300987-mmc1.csv）读入实验1每位参与者在两种条件下的TVA处理速度v，保留原始列名（check.names=FALSE），字符串不转因子。适用条件：脚本在论文目录内运行、文件存在。输入：CSV文件路径；输出：数据框exp1（含v_NoCue、v_85dBCue等列）。",
+   "input": "1-s2.0-S0010027717300987-mmc1.csv",
+   "output": "数据框 exp1",
+   "code": "exp1 <- read.csv(\"1-s2.0-S0010027717300987-mmc1.csv\", header = TRUE, stringsAsFactors = FALSE, check.names = FALSE)"
+  },
+  {
+   "id": "Petersen_Cognition_2017_yJwG_s03",
+   "type": "variable_construction",
+   "name": "将两种条件的v列强制转为数值",
+   "description": "把exp1的v_NoCue与v_85dBCue两列先转字符再转数值，无法解析的值变为NA（抑制警告）。适用条件：读入的CSV中这两列可能为字符型或含非数值内容。输入：数据框exp1；输出：exp1（两列变为数值型）。",
+   "input": "数据框 exp1（含 v_NoCue、v_85dBCue 列）",
+   "output": "exp1（v_NoCue、v_85dBCue 为数值型）",
+   "code": "exp1$v_NoCue <- suppressWarnings(as.numeric(as.character(exp1$v_NoCue)))\nexp1$v_85dBCue <- suppressWarnings(as.numeric(as.character(exp1$v_85dBCue)))"
+  },
+  {
+   "id": "Petersen_Cognition_2017_yJwG_s04",
+   "type": "sample_restriction",
+   "name": "保留两种条件v均非缺失的参与者",
+   "description": "仅保留v_NoCue与v_85dBCue均非NA的行，形成配对t检验的完整配对样本。适用条件：配对分析要求同一参与者在两条件下都有有效值。输入：数据框exp1；输出：筛选后的exp1（配对完整样本）。",
+   "input": "数据框 exp1",
+   "output": "筛选后的 exp1（两条件均非缺失）",
+   "code": "exp1 <- exp1[!is.na(exp1$v_NoCue) & !is.na(exp1$v_85dBCue), ]"
+  },
+  {
+   "id": "Petersen_Cognition_2017_yJwG_s05",
+   "type": "estimator",
+   "name": "配对t检验比较cue与no cue的处理速度",
+   "description": "对v_NoCue与v_85dBCue做配对（paired=TRUE）双尾t检验，检验85 dB提示是否提高TVA处理速度v。适用条件：已完成配对样本筛选。输入：exp1的v_NoCue、v_85dBCue；输出：htest对象tt（含statistic、parameter）。",
+   "input": "exp1$v_NoCue、exp1$v_85dBCue",
+   "output": "配对t检验结果对象 tt",
+   "code": "tt <- t.test(exp1$v_NoCue, exp1$v_85dBCue, paired = TRUE)"
+  },
+  {
+   "id": "Petersen_Cognition_2017_yJwG_s06",
+   "type": "estimator+effect_size_conversion",
+   "name": "提取t值与df、计算样本量与Cohen's d",
+   "description": "从配对t检验结果中提取t统计量与自由度，记录配对样本量n，并用d_t把t、df换算为Cohen's d（dz）。适用条件：已有配对t检验结果tt与筛选后的exp1。输入：tt、exp1；输出：tval、df1、n、d_est。",
+   "input": "tt、exp1",
+   "output": "tval、df1、n、d_est",
+   "code": "tval <- unname(tt$statistic)\ndf1 <- unname(tt$parameter)\nn <- nrow(exp1)\n\nd_est <- d_t(tval, df1)"
+  },
+  {
+   "id": "Petersen_Cognition_2017_yJwG_s07",
+   "type": "reporting",
+   "name": "打印检验结果与COHENS_D",
+   "description": "按固定格式输出RESULT行（统计量类型、t值、df、n）与COHENS_D行（保留4位小数），供multi100结果抽取。适用条件：已完成估计与效应量换算。输入：tval、df1、n、d_est；输出：标准输出文本。",
+   "input": "tval、df1、n、d_est",
+   "output": "控制台文本（RESULT 行与 COHENS_D 行）",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df1, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Petersen_Cognition_2017_yJwG_s01",
+  "Petersen_Cognition_2017_yJwG_s02",
+  "Petersen_Cognition_2017_yJwG_s03",
+  "Petersen_Cognition_2017_yJwG_s04",
+  "Petersen_Cognition_2017_yJwG_s05",
+  "Petersen_Cognition_2017_yJwG_s06",
+  "Petersen_Cognition_2017_yJwG_s07"
+ ],
+ "target_d": -1.8121,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

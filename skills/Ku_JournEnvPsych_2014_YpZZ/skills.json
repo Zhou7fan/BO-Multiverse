@@ -1,0 +1,64 @@
+{
+ "paper_id": "Ku_JournEnvPsych_2014_YpZZ",
+ "reference_d": -1.0965,
+ "target_definition": "内在（相对外在）价值观组与外在价值观组在保护环境支付意愿（WTP）上的均值差异，以独立样本 t 检验（方差齐性）估计并换算为 multi100 口径的 Cohen's d，符号保留（内在组减外在组）。",
+ "skills": [
+  {
+   "id": "Ku_JournEnvPsych_2014_YpZZ_s01",
+   "type": "data_loading",
+   "name": "读入 SPSS 数据并转为数值型 data.frame",
+   "description": "从论文目录读取原始 SPSS 文件 study 1 revision_1.sav（haven::read_sav），对每一列用 zap_labels 去除变量标签后强制转为 numeric，组装为 data.frame 并恢复原始列名。适用于所有后续分析前的数据准备；输入为 .sav 文件路径，输出为纯数值 data.frame（列名与原始文件一致）。",
+   "input": "study 1 revision_1.sav（论文目录下）",
+   "output": "数值型 data.frame dat，列名同原始 SPSS 变量名",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(dplyr)\n})\n\nfn  <- \"study 1 revision_1.sav\"\nraw <- read_sav(fn)\n\ndat <- as.data.frame(suppressWarnings(\n  lapply(raw, function(x) as.numeric(haven::zap_labels(x)))\n))\nnames(dat) <- names(raw)"
+  },
+  {
+   "id": "Ku_JournEnvPsych_2014_YpZZ_s02",
+   "type": "variable_construction",
+   "name": "构造 WTP 复合分数（三题行均值）",
+   "description": "将支付意愿的三个题项 income_en、tax_en、not_my_money_re 按行取均值（na.rm=TRUE）构造复合因变量 wtp_test。适用于需要把多题项合成为单一 WTP 指标的场合；输入为含这三列的 data.frame，输出为新增 wtp_test 列的 data.frame。",
+   "input": "data.frame dat（含 income_en、tax_en、not_my_money_re）",
+   "output": "data.frame dat（新增 wtp_test 列）",
+   "code": "dat$wtp_test <- rowMeans(cbind(dat$income_en, dat$tax_en,\n                               dat$not_my_money_re), na.rm = TRUE)"
+  },
+  {
+   "id": "Ku_JournEnvPsych_2014_YpZZ_s03",
+   "type": "estimator",
+   "name": "两组独立样本 t 检验（方差齐性）",
+   "description": "以 wtp_test 为因变量、gp_E_I 为分组变量，剔除任一变量非有限值的个案后做方差齐性的独立样本 t 检验，提取 t 统计量、自由度与有效样本量 n。适用于两组均值比较的主检验；输入为含 wtp_test 与 gp_E_I 的 data.frame，输出为 tval、dfval、n 三个标量。",
+   "input": "data.frame dat（含 wtp_test、gp_E_I）",
+   "output": "标量 tval、dfval、n",
+   "code": "x  <- dat$wtp_test\ngg <- dat$gp_E_I\nok <- is.finite(x) & is.finite(gg)\ntt <- suppressWarnings(t.test(x[ok] ~ gg[ok], var.equal = TRUE))\ntval <- unname(tt$statistic)\ndfval <- unname(tt$parameter)\nn <- sum(ok)"
+  },
+  {
+   "id": "Ku_JournEnvPsych_2014_YpZZ_s04",
+   "type": "effect_size_conversion",
+   "name": "由 t 与 df 换算 Cohen's d（保留符号）",
+   "description": "由 t 检验的 t 值与自由度计算点二列相关 r = sqrt(t^2/(t^2+df))，再换算为 Cohen's d = 2r/sqrt(1-r^2)，并乘以 sign(t) 保留方向（内在组减外在组）。适用于只有 t 检验结果、需要 multi100 口径标准化效应量的场合；输入为 tval、dfval，输出为标量 d_est。",
+   "input": "标量 tval、dfval",
+   "output": "标量 d_est（Cohen's d，带符号）",
+   "code": "r <- sqrt(tval^2 / (tval^2 + dfval))\nd_est <- 2 * r / sqrt(1 - r^2) * sign(tval)"
+  },
+  {
+   "id": "Ku_JournEnvPsych_2014_YpZZ_s05",
+   "type": "reporting",
+   "name": "打印检验统计量与 COHENS_D",
+   "description": "按固定格式输出 RESULT 行（统计量名、t 值、自由度、样本量）与 COHENS_D 行（四位小数），供 multi100 结果解析。适用于分析流程末尾的结果汇报；输入为 tval、dfval、n、d_est，输出为控制台文本。",
+   "input": "标量 tval、dfval、n、d_est",
+   "output": "控制台打印 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, dfval, n))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Ku_JournEnvPsych_2014_YpZZ_s01",
+  "Ku_JournEnvPsych_2014_YpZZ_s02",
+  "Ku_JournEnvPsych_2014_YpZZ_s03",
+  "Ku_JournEnvPsych_2014_YpZZ_s04",
+  "Ku_JournEnvPsych_2014_YpZZ_s05"
+ ],
+ "target_d": -1.0965,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

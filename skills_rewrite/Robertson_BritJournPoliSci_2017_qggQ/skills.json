@@ -1,0 +1,84 @@
+{
+ "paper_id": "Robertson_BritJournPoliSci_2017_qggQ",
+ "reference_d": 0.1217,
+ "target_definition": "在俄罗斯受访者中，了解 Golos 组织（golos_correct）对认为杜马选举存在舞弊（fraud_ordered）的效应，在控制政治倾向、媒体使用与人口学变量后，以有序 logistic 回归系数对应的 z 值换算为 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据文件",
+   "description": "使用 haven 包读取本地二进制数据文件（如 Stata 格式）并返回数据框，同时加载 MASS 包备用。适用于后续建模前的数据载入环节，输入为文件路径，输出为数据框对象。",
+   "input": "election monitors BJPS.dta（论文目录下）",
+   "output": "robertson 数据框（原始变量）",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(MASS)\n})\n\nrobertson <- haven::read_dta(\"election monitors BJPS.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "构造三分类因子",
+   "description": "由三个互斥的 0/1 哑变量按优先级合并构造一个三水平分类因子，并显式设定水平顺序与参照水平。适用于将多类别投票或分组指示变量整合为单一分类变量，输入为若干哑变量，输出为因子向量。",
+   "input": "robertson 数据框（含 non_voter、opp_voter、regime_voter）",
+   "output": "robertson 数据框（新增 vote 因子）",
+   "code": "robertson$vote <- 0\nrobertson$vote[robertson$non_voter == 1] <- \"Non-voter\"\nrobertson$vote[robertson$opp_voter == 1] <- \"Opposition\"\nrobertson$vote[robertson$regime_voter == 1] <- \"Regime\"\nrobertson$vote <- factor(robertson$vote, levels = c(\"Opposition\", \"Regime\", \"Non-voter\"))"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "变量因子化",
+   "description": "将数值型变量转换为分类因子，以便在回归模型中作为分类预测变量处理。适用于需要按类别而非连续量进入模型的变量，输入为数值向量，输出为因子向量。",
+   "input": "robertson 数据框（含 golos_correct）",
+   "output": "robertson 数据框（golos_correct 为因子）",
+   "code": "robertson$golos_correct <- factor(robertson$golos_correct)"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "有序逻辑回归",
+   "description": "使用 MASS::polr 拟合比例优势有序逻辑回归（logit 连接），模型包含一个交互项及若干协变量。适用于有序多分类响应变量与混合类型预测变量的关系建模，输入为数据框与公式，输出为拟合模型对象。",
+   "input": "robertson 数据框（含 fraud_ordered、vote、golos_correct 及控制变量）",
+   "output": "polr 模型对象 fit",
+   "code": "fit <- MASS::polr(ordered(fraud_ordered) ~ vote * golos_correct +\n                    polnews + state_tv + vkont + odno + livej + facebook +\n                    org_empl + fin_stat + educ + sex + age + moscow + famecon + round,\n                  data = robertson, method = \"logistic\")"
+  },
+  {
+   "id": "s05",
+   "type": "estimator+se_adjustment",
+   "name": "提取系数与标准误",
+   "description": "从拟合模型中提取指定系数的点估计及其方差-协方差矩阵对角元开方得到的标准误，并据此计算 z 统计量与模型所用样本量。适用于对单个系数做 Wald 型推断前的准备，输入为拟合模型，输出为系数、标准误、z 值与样本量。",
+   "input": "polr 模型对象 fit",
+   "output": "b、se、z_val、n_obs",
+   "code": "b <- coef(fit)[\"golos_correct1\"]\nse <- sqrt(vcov(fit)[\"golos_correct1\", \"golos_correct1\"])\nz_val <- as.numeric(b / se)\nn_obs <- nrow(model.frame(fit))"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "换算效应量",
+   "description": "先将 z 值经 r = tanh(|z|·√(1/(n−3)))·sign(z) 换算为相关系数，再经 d = 2r/√(1−r²) 转换为 Cohen's d，并保留原方向符号。适用于将检验统计量标准化为可比较的效应量，输入为 z 值与样本量，输出为相关系数与 d 值。",
+   "input": "z_val、n_obs",
+   "output": "r_val、d_est",
+   "code": "r_val <- tanh(abs(z_val) * sqrt(1 / (n_obs - 3))) * sign(z_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "输出结果行",
+   "description": "按约定的固定文本格式打印检验统计量、自由度、样本量与 Cohen's d 效应量，便于下游解析。适用于分析流程末尾的结果汇报环节，输入为数值结果，输出为格式化文本行。",
+   "input": "z_val、n_obs、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z_val, 0, n_obs))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 0.1217,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

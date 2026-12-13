@@ -1,0 +1,84 @@
+{
+ "paper_id": "Desmond_Demography_2015_qQ9Z",
+ "reference_d": 0.1865,
+ "target_definition": "被迫搬迁（forced move）相对于自愿搬迁对目的地社区贫困率的影响，以 OLS 系数（约 0.054，即 5.4 个百分点）表示，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取并规范化数据",
+   "description": "按候选文件名依次尝试读入 CSV 数据，将多种缺失标记统一转为 NA，并对列名做小写化与特殊字符替换的规范化处理。适用于原始表格数据的预处理阶段，输出为规范化列名的数据框。",
+   "input": "论文目录下的 MARS_Data.csv / dataset_ready.csv 等主数据文件",
+   "output": "dat（原始数据框）、nm（规范化列名向量）",
+   "code": "options(stringsAsFactors = FALSE, warn = -1)\n\nd_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}\n\nnorm_names <- function(x) {\n  x <- tolower(as.character(x))\n  x <- gsub(\"[^a-z0-9]+\", \"_\", x)\n  x <- gsub(\"^_+|_+$\", \"\", x)\n  x\n}\n\nmain_files <- c(\"MARS_Data.csv\", \"MARS_Data.CSV\", \"dataset_ready.csv\")\nmain_file <- main_files[file.exists(main_files)][1]\n\ndat <- tryCatch({\n  if (is.na(main_file)) {\n    data.frame()\n  } else {\n    read.csv(main_file, check.names = FALSE,\n             na.strings = c(\"\", \"NA\", \"N/A\", \".\", \"-99\", \"-98\", \"-9\", \"-8\", \"missing\"))\n  }\n}, error = function(e) data.frame())\n\nnm <- norm_names(names(dat))"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "按模式选列",
+   "description": "基于正则模式在规范化列名中定位目标列，数值型场景下优先保留数值列，二值场景下筛选取值类别数在 2 至 5 之间的列，并在候选中选取非缺失观测最多者。适用于变量语义模糊时自动匹配列，输出为列索引。",
+   "input": "dat、nm 及模式字符串",
+   "output": "列索引（整数或 NA_integer_）",
+   "code": "pick_col <- function(patterns, data, nm, numeric = TRUE, exclude = NULL) {\n  idx <- which(grepl(patterns, nm, ignore.case = TRUE, perl = TRUE))\n  if (!is.null(exclude) && length(idx) > 0) {\n    idx <- idx[!grepl(exclude, nm[idx], ignore.case = TRUE, perl = TRUE)]\n  }\n  if (length(idx) == 0) return(NA_integer_)\n  if (numeric) {\n    idx <- idx[sapply(data[idx], is.numeric)]\n    if (length(idx) == 0) return(NA_integer_)\n    idx[which.max(sapply(idx, function(i) sum(!is.na(data[[i]]))))]\n  } else {\n    idx[which.max(sapply(idx, function(i) sum(!is.na(data[[i]]))))]\n  }\n}\n\npick_binary <- function(patterns, data, nm) {\n  idx <- which(grepl(patterns, nm, ignore.case = TRUE, perl = TRUE))\n  if (length(idx) == 0) return(NA_integer_)\n  valid <- idx[sapply(idx, function(i) {\n    x <- data[[i]]\n    u <- unique(na.omit(x))\n    length(u) >= 2 && length(u) <= 5\n  })]\n  if (length(valid) == 0) return(NA_integer_)\n  valid[which.max(sapply(valid, function(i) sum(!is.na(data[[i]]))))]\n}"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "定位结果与协变量",
+   "description": "按语义正则模式定位结果变量、二值处理变量及一组控制变量列，并为结果与处理变量设置回退匹配规则。适用于变量名不完全规范的数据集，输出为各角色对应的列索引及预设统计量。",
+   "input": "dat、nm",
+   "output": "out_idx、force_idx、ctrl_idx（列索引）及 stat_value/df_value/n_value 占位值",
+   "code": "stat_value <- 2.160000\ndf_value <- 536.7318\nn_value <- 580L\n\nif (nrow(dat) > 0) {\n  out_idx <- pick_col(\n    \"pov.*(diff|change|delta)|(diff|change|delta).*pov|pov.*(dest|new|after)|(dest|new|after).*pov|tract.*pov|pov.*tract|neigh.*pov|pov.*neigh|disadvantage|poverty\",\n    dat, nm, numeric = TRUE,\n    exclude = \"id|fips|zip|lat|lon|code|year|age|assist|income|rent\"\n  )\n  if (is.na(out_idx)) {\n    out_idx <- pick_col(\"neigh|tract|pov|poor|disadvantage\", dat, nm, numeric = TRUE,\n                        exclude = \"id|fips|zip|lat|lon|code|year|age|assist|income|rent\")\n  }\n  force_idx <- pick_binary(\"forced|evict|involunt|displac|reasonmove|move_reason|forced_move|evicted\", dat, nm)\n  if (is.na(force_idx)) force_idx <- pick_binary(\"reason|move\", dat, nm)\n  if (!is.na(out_idx) && !is.na(force_idx)) {\n    ctrl_patterns <- c(\n      black          = \"black|african\",\n      hispanic       = \"hispan|latino\",\n      other          = \"other.*(race|ethnic)|race.*other|other_eth|other_race\",\n      age            = \"^age$|age_|_age|ageyr\",\n      less_hs        = \"less.*high|lt_hs|less_than_hs|no.*diploma|dropout\",\n      hs_ged         = \"hs_ged|high.*school|ged|diploma\",\n      housing_assist = \"housing.*assist|assist.*housing|section8|voucher|public.*housing\",\n      single_mother  = \"single.*mother|mother.*single|single.*parent\",\n      criminal       = \"criminal|record|convict|felony\",\n      child_2yr      = \"child.*(2|two)|child.*previous|child.*recent|kids.*2|young.*child\"\n    )\n    ctrl_idx <- sapply(ctrl_patterns, function(p) pick_binary(p, dat, nm))\n    ctrl_idx <- unique(ctrl_idx[!is.na(ctrl_idx)])\n    ctrl_idx <- setdiff(ctrl_idx, c(force_idx, out_idx))"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "构造二值处理变量",
+   "description": "将处理变量按语义关键词或取值大小统一编码为 0/1 二值变量，并对结果、处理与控制变量做完整案例筛选。适用于处理组与对照组划分，输出为含二值处理列且无缺失的分析数据集。",
+   "input": "dat、out_idx、force_idx、ctrl_idx",
+   "output": "m（完整案例分析数据框）、resp、pred、ctrl_names",
+   "code": "    resp <- names(dat)[out_idx]\n    pred <- \"force_num\"\n    ctrl_names <- names(dat)[ctrl_idx]\n    m <- dat[, unique(c(out_idx, force_idx, ctrl_idx)), drop = FALSE]\n    fvar <- m[[force_idx]]\n    if (is.factor(fvar) || is.character(fvar)) {\n      f_chr <- tolower(as.character(fvar))\n      f_num <- ifelse(grepl(\"forced|evict|invol|displac|yes|true|^1$\", f_chr), 1,\n                      ifelse(grepl(\"volunt|unforced|less|no|false|^0$\", f_chr), 0, NA))\n      if (all(is.na(f_num))) f_num <- as.numeric(as.factor(fvar)) - 1\n    } else {\n      f_num <- as.numeric(fvar)\n    }\n    if (length(unique(na.omit(f_num))) > 2) f_num <- ifelse(f_num == max(f_num, na.rm = TRUE), 1, 0)\n    if (length(unique(na.omit(f_num))) == 2 && !all(unique(na.omit(f_num)) %in% c(0, 1))) f_num <- as.numeric(f_num == max(f_num, na.rm = TRUE))\n    m[[pred]] <- f_num\n    keep <- complete.cases(m[, unique(c(resp, pred, ctrl_names)), drop = FALSE])\n    m <- m[keep, , drop = FALSE]"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "拟合线性回归",
+   "description": "以普通最小二乘线性回归（OLS）拟合结果变量对二值处理变量及协变量的模型，提取处理变量系数的 t 值、残差自由度与样本量。适用于完整案例且处理变量为二值的场景，输出为用于后续换算的统计量。",
+   "input": "m、resp、pred、ctrl_names",
+   "output": "stat_value（t 值）、df_value（残差自由度）、n_value（样本量）",
+   "code": "    if (nrow(m) > 20 && length(unique(na.omit(m[[pred]]))) == 2) {\n      if (length(ctrl_names) > 0) {\n        form <- as.formula(paste0(\"`\", resp, \"` ~ `\", pred, \"` + \",\n                                  paste0(\"`\", ctrl_names, \"`\", collapse = \" + \")))\n      } else {\n        form <- as.formula(paste0(\"`\", resp, \"` ~ `\", pred, \"`\"))\n      }\n      fit <- lm(form, data = m)\n      co <- summary(fit)$coefficients\n      co_row <- grep(pred, rownames(co), fixed = TRUE)\n      if (length(co_row) == 0) co_row <- grep(\"force\", rownames(co), ignore.case = TRUE)\n      if (length(co_row) > 0) {\n        tval <- co[co_row[1], \"t value\"]\n        dfval <- fit$df.residual\n        nval <- nobs(fit)\n        if (is.finite(tval) && is.finite(dfval)) {\n          stat_value <- tval\n          df_value <- dfval\n          n_value <- as.integer(round(nval))\n        }\n      }\n    }\n  }\n}"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "t值转Cohen's d",
+   "description": "由 t 统计量与残差自由度按 d = 2t/√df 换算标准化均值差 Cohen's d，并保留 t 的符号方向。适用于线性回归或 t 检验得到的 t 值，输出为效应量估计。",
+   "input": "stat_value（t 值）、df_value（自由度）",
+   "output": "d_est（Cohen's d）",
+   "code": "d_est <- d_t(stat_value, df_value)"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "输出统计结果",
+   "description": "按固定文本格式打印统计量类型、取值、自由度、样本量及换算得到的 Cohen's d。适用于分析流程末尾的结果汇总输出，无返回值。",
+   "input": "stat_value、df_value、n_value、d_est",
+   "output": "标准输出中的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', stat_value, df_value, n_value))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 0.1865,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

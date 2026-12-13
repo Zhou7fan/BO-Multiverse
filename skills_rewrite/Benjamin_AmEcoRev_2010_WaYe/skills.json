@@ -1,0 +1,65 @@
+{
+ "paper_id": "Benjamin_AmEcoRev_2010_WaYe",
+ "source": "human",
+ "reference_d": 0.8249,
+ "target_d": 0.8249,
+ "target_definition": "问卷干预对参与倾向的效应，换算为 multi100 口径 cohen's d，符号保留",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据文件",
+   "description": "使用 haven 包读取外部统计软件格式的数据表并载入为数据框。适用于需要导入二进制数据文件的场景，输入为数据文件路径，输出为内存中的数据框对象。",
+   "input": "Experiment1.dta",
+   "output": "数据框 df_1",
+   "code": "suppressPackageStartupMessages(library(haven))\n\ndf_1 <- read_dta(\"Experiment1.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "按条件筛选样本",
+   "description": "依据某一分类变量的取值对数据框做行子集筛选，保留取指定值的行并丢弃其余样本。输入为数据框与筛选条件，输出为筛选后的数据框，不改变列结构。",
+   "input": "数据框 df_1",
+   "output": "数据框 df_1A",
+   "code": "df_1A <- df_1[df_1$raceA == 1, , drop = FALSE]"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "构造比例得分",
+   "description": "对指定列集合统一转为小写字符后，逐行统计等于目标取值的比例作为连续得分，并提取分组因子与有效样本标记。输入为数据框与列索引范围，输出为得分向量、分组因子及非缺失且有限值的逻辑标记。",
+   "input": "数据框 df_1A",
+   "output": "向量 pc、trt、ok",
+   "code": "idx <- setdiff(29:74, c(32, 73))\nmat <- df_1A[, idx, drop = FALSE]\nmat <- lapply(mat, function(x) tolower(as.character(x)))\nmat <- as.data.frame(mat, stringsAsFactors = FALSE)\nis_code <- as.matrix(mat == \"a\")\npc <- rowSums(is_code, na.rm = TRUE) / length(idx)\ntrt <- df_1A$qnaire\nok <- !is.na(pc) & is.finite(pc) & !is.na(trt)\ng <- factor(trt[ok])"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "等方差两样本t检验",
+   "description": "按二分类分组对连续得分做两样本等方差（pooled）t 检验，输出 t 统计量、自由度与组间均值差。适用于两组独立样本且假定方差齐性的场景，输入为得分向量与分组因子。",
+   "input": "向量 pc 与因子 g",
+   "output": "t 检验对象 tt",
+   "code": "tt <- t.test(pc[ok] ~ g, var.equal = TRUE)"
+  },
+  {
+   "id": "s05",
+   "type": "reporting",
+   "name": "换算并输出效应量",
+   "description": "由两样本 t 检验的 t 统计量与自由度按 d = 2t/√df 换算 Cohen's d，并打印统计量、自由度、样本量与效应量。适用于等方差两样本 t 检验结果的效应量报告，输入为检验对象与有效样本标记。",
+   "input": "t 检验对象 tt 与向量 ok",
+   "output": "COHENS_D 一行",
+   "code": "t_val <- as.numeric(tt$statistic)\ndf <- as.numeric(tt$parameter)\nn <- sum(ok)\n\nd_est <- 2 * t_val / sqrt(df)\n\ncat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', t_val, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

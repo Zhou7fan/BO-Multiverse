@@ -1,0 +1,14 @@
+{
+ "paper_id": "Shahar_JournConflictRes_2018_J0Yv",
+ "target_d": 1.3913,
+ "original_statistic_report": "10.0086",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "DUQBC .sav",
+  "Study 1.sav",
+  "Study 2.sav",
+  "Study 3.sav"
+ ],
+ "status": "todo"
+}

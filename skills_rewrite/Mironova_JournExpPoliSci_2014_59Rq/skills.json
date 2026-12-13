@@ -1,0 +1,64 @@
+{
+ "paper_id": "Mironova_JournExpPoliSci_2014_59Rq",
+ "reference_d": 0.9193,
+ "target_definition": "Kosovo 样本中（排除 regions==1 的混合地区）主要塞族地区居民（serbregion）与主要阿族地区居民在 d12outgroup（对 out-group 的利他/规范行为）上的均值差异，换算为 Cohen's d（符号保留：正值表示塞族地区更高）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入数据并转数值",
+   "description": "从本地数据文件读取数据表，并将指定的分类变量强制转换为数值型编码。适用于后续需要以数值形式参与建模或检验的分类变量，输出为转换后的数据框。",
+   "input": "JEPS_replication_data.dta（论文目录内相对路径）",
+   "output": "data：数据框，关键变量已转为 numeric",
+   "code": "library(haven)\n\ndata <- read_dta(\"JEPS_replication_data.dta\")\n\nfor (v in c(\"borderregion\", \"albregion\", \"serbregion\", \"regions\", \"serb\", \"d12outgroup\")) {\n  if (v %in% names(data)) data[[v]] <- as.numeric(data[[v]])\n}"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "排除特定组样本",
+   "description": "按分类变量的取值对数据行做子集筛选，剔除某一组观测以构造分析样本。适用于需要限定总体范围或做分组对比前的样本限制，输出为筛选后的数据框。",
+   "input": "data",
+   "output": "d：regions != 1 的子样本",
+   "code": "d <- subset(data, regions != 1)"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "Welch两样本t检验",
+   "description": "按二分组变量对连续因变量做不等方差（Welch）两样本t检验，不假定方差齐性。输出为t统计量、自由度及基于完整案例的有效样本量。",
+   "input": "d",
+   "output": "tval, dfval, n",
+   "code": "res <- t.test(d12outgroup ~ serbregion, data = d, var.equal = FALSE)\ntval <- unname(res$statistic)\ndfval <- unname(res$parameter)\nmf <- model.frame(d12outgroup ~ serbregion, data = d, na.action = na.omit)\nn <- nrow(mf)"
+  },
+  {
+   "id": "s04",
+   "type": "effect_size_conversion",
+   "name": "t值换算Cohen's d",
+   "description": "由t统计量与自由度经 r = √(t²/(t²+df))·sign(t) 换算相关系数，再由 d = 2r/√(1−r²) 换算标准化均值差并保留方向符号。适用于两样本t检验后的效应量估计，输出为Cohen's d。",
+   "input": "tval, dfval",
+   "output": "d_est：Cohen's d（带符号）",
+   "code": "r <- sqrt(tval^2 / (tval^2 + dfval))\nd_est <- 2 * r / sqrt(1 - r^2) * sign(tval)"
+  },
+  {
+   "id": "s05",
+   "type": "reporting",
+   "name": "格式化输出结果",
+   "description": "按固定文本格式打印检验统计量、自由度、有效样本量与效应量等结果行。适用于分析流程末尾的结果汇报，输出为控制台文本。",
+   "input": "tval, dfval, n, d_est",
+   "output": "控制台文本：RESULT 行与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', tval, dfval, n))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "target_d": 0.9255,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

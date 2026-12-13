@@ -1,0 +1,84 @@
+{
+ "paper_id": "Sliwka_JournLabEco_2017_VDJV",
+ "reference_d": 0.297,
+ "target_definition": "持续小幅加薪（T_Continuous，tr3）相对于固定工资（Baseline）对总绩效（对数化总产出）的效应，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入二进制数据",
+   "description": "从指定路径读取二进制格式（如 Stata dta）数据文件，返回原始数据框，不做任何筛选或变换。适用于后续需要本地清洗与建模的原始数据载入场景。",
+   "input": "Data_Wage_Increases_JOLE.dta（论文目录下相对路径）",
+   "output": "原始数据框 d",
+   "code": "suppressMessages(library(haven))\n\nd <- read_dta(\"Data_Wage_Increases_JOLE.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "按条件筛选样本",
+   "description": "按指定标记变量非缺失且等于特定取值筛选观测行，得到分析子样本。属于样本限制操作，输入为原始数据框，输出为满足条件的观测子集。",
+   "input": "原始数据框 d",
+   "output": "主实验样本数据框 d1",
+   "code": "d1 <- d[!is.na(d$mainexp) & d$mainexp == 1, ]"
+  },
+  {
+   "id": "s03",
+   "type": "aggregation",
+   "name": "按个体汇总合并",
+   "description": "按个体标识分组，对指定变量分别求和或求均值（忽略缺失），再按标识合并为个体层面数据框。适用于将重复观测聚合为个体层级分析单元。",
+   "input": "主实验样本数据框 d1",
+   "output": "被试层面数据框 subj（含 output、tr1、tr2、tr3、ability）",
+   "code": "out_sum <- aggregate(output ~ subject, data = d1, FUN = sum, na.rm = TRUE)\nother   <- aggregate(cbind(tr1, tr2, tr3, ability) ~ subject,\n                     data = d1, FUN = mean, na.rm = TRUE)\nsubj <- merge(out_sum, other, by = \"subject\")"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "构造对数因变量",
+   "description": "对计数型总量加一后取自然对数，生成新的因变量列。属于变量构造操作，适用于右偏计数数据的对数变换，输入为数据框，输出为含新列的数据框。",
+   "input": "被试层面数据框 subj",
+   "output": "含 lnOutput 的 subj",
+   "code": "subj$lnOutput <- log(subj$output + 1)"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "拟合线性回归",
+   "description": "以对数因变量对多个处理变量与协变量做普通最小二乘线性回归，并保存设计矩阵、残差、样本量与参数个数。输出含系数、残差与自由度信息，供后续稳健标准误与效应量计算使用。",
+   "input": "含 lnOutput 的被试层面数据框 subj",
+   "output": "lm 模型 m 及 n、k、df、X、u",
+   "code": "m <- lm(lnOutput ~ tr1 + tr2 + tr3 + ability, data = subj)\nn <- nrow(subj)\nk <- length(coef(m))\ndf <- n - k\nX <- model.matrix(m)\nu <- resid(m)"
+  },
+  {
+   "id": "s06",
+   "type": "se_adjustment",
+   "name": "计算稳健标准误",
+   "description": "基于最小二乘残差构造三明治（HC1 型）异方差稳健协方差矩阵，乘以 n/(n−k) 小样本校正后取对角平方根得标准误。输入为设计矩阵、残差、样本量与参数个数，输出为稳健标准误向量。",
+   "input": "设计矩阵 X、残差 u、样本量 n、自由度 df",
+   "output": "稳健标准误向量 se",
+   "code": "bread <- solve(crossprod(X))\nV <- bread %*% (t(X) %*% (X * u^2)) %*% bread * (n / df)\nse <- sqrt(diag(V))"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion",
+   "name": "换算效应量",
+   "description": "提取目标系数及其稳健标准误计算 t 统计量，按 r = √(t²/(t²+df)) 换算相关系数，再按 d = 2r/√(1−r²) 并保留符号得到 Cohen's d。输入为回归模型与稳健标准误，输出为效应量及检验统计信息。",
+   "input": "模型 m、稳健标准误 se、自由度 df、样本量 n",
+   "output": "Cohen's d 数值 dval 及控制台打印 COHENS_D / STAT_INFO",
+   "code": "b <- coef(m)[\"tr3\"]\ntval <- b / se[\"tr3\"]\n\nr <- sqrt(tval^2 / (tval^2 + df))\ndval <- sign(tval) * 2 * r / sqrt(1 - r^2)\n\ncat(sprintf('COHENS_D %.4f\\n', dval))\ncat(sprintf('STAT_INFO %s %.6f df=%.1f n=%d\\n', 't', tval, df, n))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 0.297,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

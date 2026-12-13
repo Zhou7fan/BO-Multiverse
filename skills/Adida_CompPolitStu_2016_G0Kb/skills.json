@@ -1,0 +1,84 @@
+{
+ "paper_id": "Adida_CompPolitStu_2016_G0Kb",
+ "reference_d": 0.4452,
+ "target_definition": "在贝宁 Fon 族群受访者中，接触 Fon Wife Cue（FonFemme）相对于对照条件对总统 Yayi 支持度（BoniVote）的效应，以 OLS 系数（Helmert 编码下 passage2 对比）表示，并换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Adida_CompPolitStu_2016_G0Kb_s01",
+   "type": "data_loading",
+   "name": "读取贝宁2012调查数据",
+   "description": "加载 readr 与 dplyr 包，并从论文目录下的 Benin2012survey.csv 读入调查数据，转换为 data.frame。适用于分析起点：需要原始调查数据框 dt。输出为包含全部原始变量（如 BoniVote、passage、FonGroup）的数据框 dt。",
+   "input": "Benin2012survey.csv（论文目录内相对路径）",
+   "output": "数据框 dt（原始调查数据）",
+   "code": "library(readr)\nlibrary(dplyr)\n\ndt <- as.data.frame(read_csv(\"Benin2012survey.csv\"))"
+  },
+  {
+   "id": "Adida_CompPolitStu_2016_G0Kb_s02",
+   "type": "sample_restriction",
+   "name": "筛选分析样本：非缺失投票、三种实验条件、Fon 族群",
+   "description": "从原始数据中保留分析样本：BoniVote 非缺失、passage 属于 Control/Femme/FonFemme 三种实验条件、且 FonGroup==1（Fon 族群受访者）。适用于需要估计 Fon 族群在实验条件下的支持度差异时。输入为原始数据框 dt，输出为筛选后的数据框 dt1。",
+   "input": "数据框 dt",
+   "output": "筛选后的数据框 dt1",
+   "code": "dt1 <- dt %>%\n  filter(!is.na(BoniVote),\n         passage %in% c(\"Control\", \"Femme\", \"FonFemme\"),\n         FonGroup == 1)"
+  },
+  {
+   "id": "Adida_CompPolitStu_2016_G0Kb_s03",
+   "type": "variable_construction",
+   "name": "将实验条件设为因子并施加 Helmert 对比",
+   "description": "把 passage 转为有序因子（水平 Control、Femme、FonFemme），并设置 contr.helmert(3) 对比编码，使 passage2 对应 FonFemme 相对前两组均值的对比（即 Fon Wife Cue 效应）。适用于需要用 OLS 直接估计实验条件对比时。输入为 dt1，输出为带因子与对比编码的 dt1。",
+   "input": "数据框 dt1",
+   "output": "dt1（passage 为因子且带 Helmert 对比）",
+   "code": "dt1$passage <- factor(dt1$passage, levels = c(\"Control\", \"Femme\", \"FonFemme\"))\ncontrasts(dt1$passage) <- contr.helmert(3)"
+  },
+  {
+   "id": "Adida_CompPolitStu_2016_G0Kb_s04",
+   "type": "estimator",
+   "name": "OLS 估计投票支持度对实验条件的回归",
+   "description": "以 BoniVote 为因变量、passage（Helmert 编码）为自变量拟合线性回归模型 m。适用于估计实验条件对支持度的平均处理效应。输入为 dt1，输出为 lm 模型对象 m。",
+   "input": "数据框 dt1",
+   "output": "线性模型对象 m",
+   "code": "m <- lm(BoniVote ~ passage, data = dt1)"
+  },
+  {
+   "id": "Adida_CompPolitStu_2016_G0Kb_s05",
+   "type": "se_adjustment",
+   "name": "提取 t 值、残差自由度与样本量",
+   "description": "从模型 m 的系数表中提取 passage2 的 t 值，从模型摘要中提取残差自由度 df，并用残差个数得到样本量 n。适用于后续把 t 统计量换算为效应量并报告推断信息。输入为模型 m，输出为标量 t_val、df、n。",
+   "input": "线性模型对象 m",
+   "output": "标量 t_val、df、n",
+   "code": "t_val <- summary(m)$coefficients[\"passage2\", \"t value\"]\ndf <- summary(m)$df[2]\nn <- length(residuals(m))"
+  },
+  {
+   "id": "Adida_CompPolitStu_2016_G0Kb_s06",
+   "type": "effect_size_conversion",
+   "name": "由 t 统计量换算 Cohen's d",
+   "description": "将 passage2 的 t 值按 r = sqrt(t^2/(t^2+df)) * sign(t) 转为点二列相关 r，再用 d = 2r/sqrt(1-r^2) 换算为 Cohen's d，保留符号。适用于需要把 OLS 对比的 t 统计量统一为 multi100 口径效应量时。输入为 t_val、df，输出为 d_est。",
+   "input": "标量 t_val、df",
+   "output": "标量 r_val、d_est",
+   "code": "r_val <- sqrt(t_val^2 / (t_val^2 + df)) * sign(t_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "Adida_CompPolitStu_2016_G0Kb_s07",
+   "type": "reporting",
+   "name": "打印推断统计量与 Cohen's d",
+   "description": "按固定格式输出结果：先打印 RESULT 行（t 值、自由度、样本量），再打印 COHENS_D 行（四位小数）。适用于复现脚本末尾的结果汇报，供下游解析。输入为 t_val、df、n、d_est，输出为控制台文本。",
+   "input": "标量 t_val、df、n、d_est",
+   "output": "控制台文本（RESULT 与 COHENS_D 行）",
+   "code": "cat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', t_val, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Adida_CompPolitStu_2016_G0Kb_s01",
+  "Adida_CompPolitStu_2016_G0Kb_s02",
+  "Adida_CompPolitStu_2016_G0Kb_s03",
+  "Adida_CompPolitStu_2016_G0Kb_s04",
+  "Adida_CompPolitStu_2016_G0Kb_s05",
+  "Adida_CompPolitStu_2016_G0Kb_s06",
+  "Adida_CompPolitStu_2016_G0Kb_s07"
+ ],
+ "target_d": 0.4418,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

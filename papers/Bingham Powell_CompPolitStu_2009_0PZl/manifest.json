@@ -1,0 +1,12 @@
+{
+ "paper_id": "Bingham Powell_CompPolitStu_2009_0PZl",
+ "target_d": -0.4609,
+ "original_statistic_report": "-4.1190",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "powell_original.dta",
+  "powell_original.sav"
+ ],
+ "status": "todo"
+}

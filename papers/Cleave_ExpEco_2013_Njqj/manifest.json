@@ -1,0 +1,14 @@
+{
+ "paper_id": "Cleave_ExpEco_2013_Njqj",
+ "target_d": -0.2137,
+ "original_statistic_report": "-2.7295",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "cleaned_cleave_data.xlsx",
+  "cleave_expeco_workspace.RData",
+  "coordinationmodel3.RData",
+  "fulldata.xlsx"
+ ],
+ "status": "todo"
+}

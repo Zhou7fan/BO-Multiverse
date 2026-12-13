@@ -1,0 +1,15 @@
+{
+ "paper_id": "Cingranelli_BritJournPoliSci_2014_qg47",
+ "target_d": 0.1561,
+ "original_statistic_report": "3.2281",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "S0007123413000070sup002.dta",
+  "dataset.dta",
+  "dataset3.dat",
+  "dataset3b.dat",
+  "dataset_task2.dat"
+ ],
+ "status": "todo"
+}

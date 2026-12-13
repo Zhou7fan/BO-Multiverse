@@ -1,0 +1,13 @@
+{
+ "paper_id": "Chen_Demography_2018_yAPR",
+ "target_d": 0.0539,
+ "original_statistic_report": "8.1373",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "data-gender.csv",
+  "data-wave1-6.csv",
+  "data-wave7-13.csv"
+ ],
+ "status": "todo"
+}

@@ -1,0 +1,276 @@
+{
+ "paper_id": "Adida_CompPolitStu_2016_G0Kb",
+ "data_files": [
+  "Benin2012survey.csv"
+ ],
+ "codebook": [
+  {
+   "var": "flag",
+   "meaning": "标识列，记录该行数据的标记或状态码，取值依数据采集流程而定。"
+  },
+  {
+   "var": "id",
+   "meaning": "标识列，受访者或问卷记录的唯一编号。"
+  },
+  {
+   "var": "enqueteur",
+   "meaning": "分类变量，记录执行本次访问的调查员编号或姓名。"
+  },
+  {
+   "var": "debut",
+   "meaning": "标识列，记录问卷访问开始的时间点。"
+  },
+  {
+   "var": "date",
+   "meaning": "标识列，记录问卷访问的日期。"
+  },
+  {
+   "var": "sexe",
+   "meaning": "分类变量，受访者性别编码（如男/女）。"
+  },
+  {
+   "var": "age",
+   "meaning": "连续变量，受访者年龄，单位为岁。"
+  },
+  {
+   "var": "ethnie",
+   "meaning": "分类变量，受访者所属族群或民族类别编码。"
+  },
+  {
+   "var": "religion",
+   "meaning": "分类变量，受访者宗教信仰类别编码。"
+  },
+  {
+   "var": "importance",
+   "meaning": "分类或有序变量，受访者自评宗教在其生活中的重要程度。"
+  },
+  {
+   "var": "commune",
+   "meaning": "分类变量，受访者所在市镇（commune）名称或编码。"
+  },
+  {
+   "var": "department",
+   "meaning": "分类变量，受访者所在省级行政区（department）名称或编码。"
+  },
+  {
+   "var": "boniethnie",
+   "meaning": "二值或分类变量，表示受访者是否属于本地主要族群（boni）的编码。"
+  },
+  {
+   "var": "acotonou",
+   "meaning": "二值变量，表示受访者是否来自或居住于科托努（Cotonou），通常以 0/1 编码。"
+  },
+  {
+   "var": "Cotonou",
+   "meaning": "分类或二值变量，记录与科托努（Cotonou）相关的地区或身份编码。"
+  },
+  {
+   "var": "education",
+   "meaning": "分类或有序变量，受访者受教育水平等级编码。"
+  },
+  {
+   "var": "malnourriture",
+   "meaning": "二值或分类变量，表示受访者（或家庭）是否存在营养不良状况的编码。"
+  },
+  {
+   "var": "foot",
+   "meaning": "二值或分类变量，表示受访者是否参与或关注足球活动的编码。"
+  },
+  {
+   "var": "passage",
+   "meaning": "分类或计数变量，记录受访者经历某种过渡/通过仪式（passage）的情况或次数。"
+  },
+  {
+   "var": "form",
+   "meaning": "分类变量，记录问卷或数据采集所用表格/版本的类别编码。"
+  },
+  {
+   "var": "bonivote",
+   "meaning": "二值或分类变量，表示受访者是否投票支持 boni 相关选项的编码。"
+  },
+  {
+   "var": "nordsud",
+   "meaning": "分类变量，表示受访者所在地区属北部或南部（nord/sud）的编码。"
+  },
+  {
+   "var": "garde",
+   "meaning": "二值或分类变量，表示受访者是否承担照护/看护（garde）角色的编码。"
+  },
+  {
+   "var": "pereethnie",
+   "meaning": "分类变量，受访者父亲的族群或民族类别编码。"
+  },
+  {
+   "var": "mereethnie",
+   "meaning": "分类变量，受访者母亲的族群或民族类别编码。"
+  },
+  {
+   "var": "femmeethnie",
+   "meaning": "分类变量，表示女性受访者所属族群（族群类别编码）。"
+  },
+  {
+   "var": "nom",
+   "meaning": "标识变量，为受访者姓名或记录名称的文本字段。"
+  },
+  {
+   "var": "nombre",
+   "meaning": "计数变量，表示受访者家庭或群体中的人数。"
+  },
+  {
+   "var": "fin",
+   "meaning": "二值变量，表示调查或访谈是否结束（0/1）。"
+  },
+  {
+   "var": "RAdummy1",
+   "meaning": "二值变量，族群虚拟变量第1类（0/1）。"
+  },
+  {
+   "var": "RAdummy2",
+   "meaning": "二值变量，族群虚拟变量第2类（0/1）。"
+  },
+  {
+   "var": "RAdummy3",
+   "meaning": "二值变量，族群虚拟变量第3类（0/1）。"
+  },
+  {
+   "var": "RAdummy4",
+   "meaning": "二值变量，族群虚拟变量第4类（0/1）。"
+  },
+  {
+   "var": "male",
+   "meaning": "二值变量，表示受访者是否为男性（0/1）。"
+  },
+  {
+   "var": "AdjaGroup",
+   "meaning": "二值变量，表示受访者是否属于Adja族群（0/1）。"
+  },
+  {
+   "var": "FonGroup",
+   "meaning": "二值变量，表示受访者是否属于Fon族群（0/1）。"
+  },
+  {
+   "var": "YorubaGroup",
+   "meaning": "二值变量，表示受访者是否属于Yoruba族群（0/1）。"
+  },
+  {
+   "var": "NagoGroup",
+   "meaning": "二值变量，表示受访者是否属于Nago族群（0/1）。"
+  },
+  {
+   "var": "BaribaGroup",
+   "meaning": "二值变量，表示受访者是否属于Bariba族群（0/1）。"
+  },
+  {
+   "var": "DendiGroup",
+   "meaning": "二值变量，表示受访者是否属于Dendi族群（0/1）。"
+  },
+  {
+   "var": "BatamaribeGroup",
+   "meaning": "二值变量，表示受访者是否属于Batamaribe族群（0/1）。"
+  },
+  {
+   "var": "YoaLokpaGroup",
+   "meaning": "二值变量，表示受访者是否属于Yoa-Lokpa族群（0/1）。"
+  },
+  {
+   "var": "PeulGroup",
+   "meaning": "二值变量，表示受访者是否属于Peul族群（0/1）。"
+  },
+  {
+   "var": "Christian",
+   "meaning": "二值变量，表示受访者是否为基督徒（0/1）。"
+  },
+  {
+   "var": "Muslim",
+   "meaning": "二值变量，表示受访者是否为穆斯林（0/1）。"
+  },
+  {
+   "var": "Animist",
+   "meaning": "二值变量，表示受访者是否为传统/万物有灵信仰者（0/1）。"
+  },
+  {
+   "var": "Religiosity",
+   "meaning": "连续或有序变量，表示受访者的宗教虔诚程度，取值越高表示越虔诚。"
+  },
+  {
+   "var": "Education",
+   "meaning": "有序或连续变量，表示受访者受教育水平（按教育层级编码）。"
+  },
+  {
+   "var": "WithoutFood",
+   "meaning": "连续或有序变量，表示受访者经历无食物可吃情形的程度或频次。"
+  },
+  {
+   "var": "BeninFoot",
+   "meaning": "分类或标识变量，表示与贝宁相关的足部状况或测量记录。"
+  },
+  {
+   "var": "Control",
+   "meaning": "二值变量，取值 0/1，表示该观测是否属于对照组（1=对照组，0=其他）。"
+  },
+  {
+   "var": "Femme",
+   "meaning": "二值变量，取值 0/1，表示该观测是否属于女性（Femme）组（1=是，0=否）。"
+  },
+  {
+   "var": "FemmeFon",
+   "meaning": "二值变量，取值 0/1，表示该观测是否同时属于女性（Femme）组与丰族（Fon）组（1=是，0=否）。"
+  },
+  {
+   "var": "ControlFemme",
+   "meaning": "二值变量，取值 0/1，表示该观测是否同时属于对照组与女性（Femme）组（1=是，0=否）。"
+  },
+  {
+   "var": "ControlFemmeFon",
+   "meaning": "二值变量，取值 0/1，表示该观测是否同时属于对照组、女性（Femme）组与丰族（Fon）组（1=是，0=否）。"
+  },
+  {
+   "var": "FemmeFemmeFon",
+   "meaning": "二值变量，取值 0/1，表示该观测是否同时属于女性（Femme）组、女性（Femme）组与丰族（Fon）组的组合类别（1=是，0=否）。"
+  },
+  {
+   "var": "BoniVote",
+   "meaning": "二值变量，取值 0/1，表示该观测是否投票给 Boni（1=是，0=否）。"
+  },
+  {
+   "var": "WifeIsFon",
+   "meaning": "二值变量，取值 0/1，表示该观测的妻子是否为丰族（Fon）（1=是，0=否）。"
+  },
+  {
+   "var": "YayiCoethnics",
+   "meaning": "计数或连续变量，表示该观测所在环境中与 Yayi 同族裔的人数或比例。"
+  },
+  {
+   "var": "NonCoethnics",
+   "meaning": "计数或连续变量，表示该观测所在环境中非同族裔者的人数或比例。"
+  },
+  {
+   "var": "NonCoEthnicsFon",
+   "meaning": "计数或连续变量，表示该观测所在环境中非同族裔且为丰族（Fon）者的人数或比例。"
+  },
+  {
+   "var": "NonCoEthnicsCoEthnics",
+   "meaning": "计数或连续变量，表示该观测所在环境中非同族裔与同族裔组合类别的人数或比例。"
+  },
+  {
+   "var": "FonCoEthnics",
+   "meaning": "计数或连续变量，表示该观测所在环境中丰族（Fon）同族裔者的人数或比例。"
+  },
+  {
+   "var": "pop",
+   "meaning": "连续变量，表示该观测对应地区的人口规模。"
+  },
+  {
+   "var": "FonXTreatment",
+   "meaning": "连续或交互项变量，表示丰族（Fon）指示与处理（Treatment）指示的乘积。"
+  },
+  {
+   "var": "NagoBaribaXTreatment",
+   "meaning": "连续或交互项变量，表示 Nago/Bariba 族指示与处理（Treatment）指示的乘积。"
+  },
+  {
+   "var": "MaleXTreatment",
+   "meaning": "连续或交互项变量，表示男性指示与处理（Treatment）指示的乘积。"
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "paper_id": "Barreca_JournPoliEco_2016_J999",
+ "reference_d": -1.1339,
+ "target_definition": "1960-2004 年间，滞后一期的 >90F 天数与住宅空调普及率交互项（L1i2_b10_10）对月度死亡率的效应，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "载入面板数据",
+   "description": "使用 haven 与 fixest 包读取 Stata 格式面板数据为数据框，供后续固定效应估计使用。输入为 .dta 文件路径，输出为内存中的数据框对象。",
+   "input": "DATA_1900_2004.dta（论文目录内相对路径）",
+   "output": "数据框 d（全样本原始面板）",
+   "code": "suppressMessages(library(haven))\nsuppressMessages(library(fixest))\n\nd <- read_dta(\"DATA_1900_2004.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "筛选样本并构造时间标识",
+   "description": "按年份区间对数据框做行子集筛选，并构造年月与州月整数标识列。输入为含年份、月份与州代码的数据框，输出为筛选并新增标识列后的数据框。",
+   "input": "数据框 d（全样本）",
+   "output": "数据框 d（1960-2004 子样本，新增 yearmo、statemo）",
+   "code": "d <- d[d$year >= 1960 & d$year <= 2004, ]\nd$yearmo <- d$year * 1000 + d$month\nd$statemo <- d$stfips * 1000 + d$month"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "构造月份交互变量",
+   "description": "对月份生成虚拟变量，并与多个份额与率变量逐列相乘得到交互列。输入为含月份及若干连续变量的数据框，输出为新增月份交互列的数据框。",
+   "input": "数据框 d（含 month、sh_0000、sh_4564、sh_6599、lri）",
+   "output": "数据框 d（新增 sh_0000_m2..m12、sh_4564_m2..m12、sh_6599_m2..m12、lri_m2..m12）",
+   "code": "for (i in 2:12) {\n  mf <- as.numeric(d$month == i)\n  d[[paste0(\"sh_0000_m\", i)]] <- d$sh_0000 * mf\n  d[[paste0(\"sh_4564_m\", i)]] <- d$sh_4564 * mf\n  d[[paste0(\"sh_6599_m\", i)]] <- d$sh_6599 * mf\n  d[[paste0(\"lri_m\", i)]] <- d$lri * mf\n}"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "排序并合并分箱变量",
+   "description": "按州、年、月对数据框排序，并将若干温度分箱变量逐行相加合并为单一分箱变量。输入为含分箱列的数据框，输出为排序并合并分箱后的数据框。",
+   "input": "数据框 d（含 stfips、year、month、b10_1..b10_4）",
+   "output": "数据框 d（按州-年-月排序，b10_4 为合并后的 >90F 天数）",
+   "code": "d <- d[order(d$stfips, d$year, d$month), ]\nd$b10_4 <- d$b10_4 + d$b10_3 + d$b10_2 + d$b10_1"
+  },
+  {
+   "id": "s05",
+   "type": "variable_construction",
+   "name": "构造组内滞后与差分",
+   "description": "定义按组的一阶滞后函数（组首置缺失），对若干连续变量生成组内滞后项与一阶差分项。输入为含分组标识与目标变量的数据框，输出为新增滞后与差分列的数据框。",
+   "input": "数据框 d（已按 stfips、year、month 排序，含 b10_4、b10_9、b10_10）",
+   "output": "数据框 d（新增 L1_b10_4、L1_b10_9、L1_b10_10、D1_b10_4、D1_b10_9、D1_b10_10）",
+   "code": "lag1 <- function(x, g) {\n  out <- c(NA, x[-length(x)])\n  out[!duplicated(g)] <- NA\n  out\n}\nd$L1_b10_4 <- lag1(d$b10_4, d$stfips)\nd$L1_b10_9 <- lag1(d$b10_9, d$stfips)\nd$L1_b10_10 <- lag1(d$b10_10, d$stfips)\nd$D1_b10_4 <- d$b10_4 - d$L1_b10_4\nd$D1_b10_9 <- d$b10_9 - d$L1_b10_9\nd$D1_b10_10 <- d$b10_10 - d$L1_b10_10"
+  },
+  {
+   "id": "s06",
+   "type": "variable_construction",
+   "name": "构造交互项及滞后差分",
+   "description": "将普及率变量与温度分箱变量相乘得交互项，再按组生成其滞后项与一阶差分项。输入为含分组标识与相关变量的数据框，输出为新增交互、滞后与差分列的数据框。",
+   "input": "数据框 d（含 i2_ac、b10_4、b10_9、b10_10）",
+   "output": "数据框 d（新增 i2_b10_4/9/10、L1i2_b10_4/9/10、D1i2_b10_4/9/10）",
+   "code": "d$i2_b10_4 <- d$i2_ac * d$b10_4\nd$i2_b10_9 <- d$i2_ac * d$b10_9\nd$i2_b10_10 <- d$i2_ac * d$b10_10\nd$L1i2_b10_4 <- lag1(d$i2_b10_4, d$stfips)\nd$L1i2_b10_9 <- lag1(d$i2_b10_9, d$stfips)\nd$L1i2_b10_10 <- lag1(d$i2_b10_10, d$stfips)\nd$D1i2_b10_4 <- d$i2_b10_4 - d$L1i2_b10_4\nd$D1i2_b10_9 <- d$i2_b10_9 - d$L1i2_b10_9\nd$D1i2_b10_10 <- d$i2_b10_10 - d$L1i2_b10_10"
+  },
+  {
+   "id": "s07",
+   "type": "variable_construction",
+   "name": "构造平方与固定效应因子",
+   "description": "生成年份平方项，并将时间标识转换为因子以供固定效应吸收。输入为含年份与时间标识的数据框，输出为新增平方项与因子列的数据框。",
+   "input": "数据框 d（含 year、yearmo、statemo）",
+   "output": "数据框 d（新增 year2、yearmo_f、statemo_f）",
+   "code": "d$year2 <- d$year * d$year\nd$yearmo_f <- factor(d$yearmo)\nd$statemo_f <- factor(d$statemo)"
+  },
+  {
+   "id": "s08",
+   "type": "estimator",
+   "name": "估计加权固定效应模型",
+   "description": "组装含交互项、滞后差分项与月份交互控制变量的公式，以高维固定效应普通最小二乘线性回归估计，按总体规模加权并按州聚类标准误。输入为构造好的数据框，输出为 fixest 模型对象。",
+   "input": "数据框 d（含 lndrate、全部回归变量与因子）",
+   "output": "fixest 模型对象 m",
+   "code": "mfe <- c(paste0(\"sh_0000_m\", 2:12), paste0(\"sh_4564_m\", 2:12),\n         paste0(\"sh_6599_m\", 2:12), paste0(\"lri_m\", 2:12))\nrhs <- c(\"D1_b10_4\", \"D1_b10_9\", \"D1_b10_10\", \"L1_b10_4\", \"L1_b10_9\", \"L1_b10_10\",\n         \"D1i2_b10_4\", \"D1i2_b10_9\", \"D1i2_b10_10\", \"L1i2_b10_4\", \"L1i2_b10_9\", \"L1i2_b10_10\",\n         \"devp25\", \"devp75\", \"sh_0000\", \"sh_4564\", \"sh_6599\", \"lri\", \"i2_ac\", mfe)\nf <- as.formula(paste(\"lndrate ~\", paste(rhs, collapse = \" + \"),\n                      \"+ i(statemo_f, year) + i(statemo_f, year2)\",\n                      \"| yearmo_f + statemo_f\"))\n\nm <- feols(f, data = d, weights = ~totalpop, cluster = ~stfips)"
+  },
+  {
+   "id": "s09",
+   "type": "se_adjustment",
+   "name": "提取系数与自由度",
+   "description": "从模型摘要中提取核心系数的估计值、聚类稳健标准误、t 值、样本量与聚类数，并以聚类数减一作为自由度。输入为 fixest 模型对象与分组变量，输出为标量统计量集合。",
+   "input": "fixest 模型对象 m、数据框 d",
+   "output": "bval、seval、tval、n、G、df_use",
+   "code": "ct <- summary(m)$coeftable\ntval <- ct[\"L1i2_b10_10\", \"t value\"]\nbval <- ct[\"L1i2_b10_10\", \"Estimate\"]\nseval <- ct[\"L1i2_b10_10\", \"Std. Error\"]\nn <- summary(m)$nobs\nG <- length(unique(d$stfips))\ndf_use <- G - 1"
+  },
+  {
+   "id": "s10",
+   "type": "effect_size_conversion",
+   "name": "t统计量换算效应量",
+   "description": "由 t 统计量与自由度按 r = √(t²/(t²+df))·sign(t) 换算偏相关，再按 d = 2r/√(1−r²) 换算为保留符号的 Cohen's d。输入为 t 值与自由度，输出为相关系数与效应量。",
+   "input": "tval、df_use",
+   "output": "d_est（cohen's d）",
+   "code": "r <- sqrt(tval^2 / (tval^2 + df_use))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s11",
+   "type": "reporting",
+   "name": "打印结果与效应量",
+   "description": "格式化输出核心系数、标准误、t 值、样本量、聚类数及换算所得效应量与统计信息。输入为标量统计量，输出为控制台文本报告。",
+   "input": "bval、seval、tval、n、G、df_use、d_est",
+   "output": "控制台打印的系数摘要、COHENS_D 与 STAT_INFO 行",
+   "code": "cat(sprintf(\"L1i2_b10_10: b=%.4f se=%.4f t=%.4f n=%d G=%d\\n\", bval, seval, tval, n, G))\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO t %.6f df=%.1f n=%d\\n', tval, df_use, n))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09",
+  "s10",
+  "s11"
+ ],
+ "target_d": -1.1287,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "paper_id": "Behrman_JournPoliEco_2015_G55r",
+ "source": "human",
+ "reference_d": 1.1708,
+ "target_d": 1.1708,
+ "target_definition": "奖学金项目对数学成绩的效应，换算为 multi100 口径 cohen's d，符号保留",
+ "skills": [
+  {
+   "id": "Behrman_JournPoliEco_2015_G55r_s01",
+   "type": "data_loading",
+   "name": "加载环境",
+   "description": "加载 haven 与 estimatr 包。",
+   "input": "无",
+   "output": "无",
+   "code": "suppressMessages({library(haven); library(estimatr)})"
+  },
+  {
+   "id": "Behrman_JournPoliEco_2015_G55r_s02",
+   "type": "effect_size_conversion",
+   "name": "t 统计量转 cohen's d",
+   "description": "定义辅助函数：把 t 统计量与自由度换算为 cohen's d（r = sqrt(t^2/(t^2+df))，d = 2r/sqrt(1-r^2)，符号同 t）。",
+   "input": "t 值与自由度 df",
+   "output": "cohen's d",
+   "code": "d_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "Behrman_JournPoliEco_2015_G55r_s03",
+   "type": "data_loading",
+   "name": "读入数据",
+   "description": "读入 Stata 数据文件 table_7_gr10_yr1.dta 并转为 data.frame。",
+   "input": "table_7_gr10_yr1.dta",
+   "output": "数据框 d",
+   "code": "d <- read_dta(\"table_7_gr10_yr1.dta\")\nd <- as.data.frame(d)"
+  },
+  {
+   "id": "Behrman_JournPoliEco_2015_G55r_s04",
+   "type": "variable_construction",
+   "name": "对照组成绩均值插补",
+   "description": "在控制组且非抄袭者的子样本上，用数学成绩（缺失补 0）与缺失指示变量回归标准化成绩，得到插补系数。",
+   "input": "数据框 d",
+   "output": "系数向量 pc",
+   "code": "ctrl_nc <- subset(d, treatment == \"C\" & copier == 0)\nimp_v <- ifelse(is.na(ctrl_nc$mat_score_gr10), 0, ctrl_nc$mat_score_gr10)\nimp_m <- as.numeric(is.na(ctrl_nc$mat_score_gr10))\npc <- coef(lm(ctrl_nc$ali_stdscore_gr10 ~ imp_v + imp_m))"
+  },
+  {
+   "id": "Behrman_JournPoliEco_2015_G55r_s05",
+   "type": "variable_construction",
+   "name": "抄袭者成绩截断调整",
+   "description": "用插补系数预测全样本标准化成绩，对抄袭且预测值低于实际值者做截断调整，生成调整后变量 ali_adj。",
+   "input": "数据框 d 与系数 pc",
+   "output": "数据框 d（含 ali_adj 列）",
+   "code": "dv <- ifelse(is.na(d$mat_score_gr10), 0, d$mat_score_gr10)\ndm <- as.numeric(is.na(d$mat_score_gr10))\npred <- pc[1] + pc[2] * dv + pc[3] * dm\n\nali_adj <- d$ali_stdscore_gr10\nsel <- d$copier == 1 & pred < d$ali_stdscore_gr10\nali_adj[sel] <- pred[sel]\nd$ali_adj <- ali_adj"
+  },
+  {
+   "id": "Behrman_JournPoliEco_2015_G55r_s06",
+   "type": "estimator+se_adjustment",
+   "name": "调整成绩的聚类稳健 OLS",
+   "description": "对 ali_adj 回归处理组虚拟变量（dum_treat2/3/4）与全部控制变量，按 clavecct 聚类、stata 型稳健标准误。",
+   "input": "数据框 d",
+   "output": "模型对象 m",
+   "code": "m <- lm_robust(ali_adj ~ dum_treat2 + dum_treat3 + dum_treat4 +\n                 mean_mat_score_gr10_year1 + mean_mat_score_gr11_year1 +\n                 enlace12_math_score08 + enlace12_lang_score08 +\n                 dum_region2 + dum_region3 + dum_region4 +\n                 state7 + state12 + state11 + state21 + state24,\n               data = d, clusters = clavecct, se_type = \"stata\")"
+  },
+  {
+   "id": "Behrman_JournPoliEco_2015_G55r_s07",
+   "type": "reporting",
+   "name": "提取系数并输出 cohen's d",
+   "description": "取 dum_treat4 的 t 统计量、观测数、聚类数，按固定自由度 86 换算 cohen's d 并打印 COHENS_D。",
+   "input": "模型对象 m",
+   "output": "COHENS_D 一行",
+   "code": "i <- which(names(m$coefficients) == \"dum_treat4\")\ntt <- m$statistic[i]\nn <- m$nobs\nG <- length(unique(d$clavecct))\ndf1 <- 86\nd_est <- d_t(tt, df1)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d clusters=%d\\n', 't', tt, df1, n, G))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Behrman_JournPoliEco_2015_G55r_s01",
+  "Behrman_JournPoliEco_2015_G55r_s02",
+  "Behrman_JournPoliEco_2015_G55r_s03",
+  "Behrman_JournPoliEco_2015_G55r_s04",
+  "Behrman_JournPoliEco_2015_G55r_s05",
+  "Behrman_JournPoliEco_2015_G55r_s06",
+  "Behrman_JournPoliEco_2015_G55r_s07"
+ ],
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

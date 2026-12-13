@@ -1,0 +1,74 @@
+{
+ "paper_id": "Hou_ChildDev_2017_YOXl",
+ "reference_d": 0.1965,
+ "target_definition": "Wave 1 父亲感知歧视经由 Wave 1 父亲抑郁症状与 Wave 2 母亲对孩子的敌意到 Wave 2 青少年抑郁症状的特定间接效应（标准化 beta = .015），换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Hou_ChildDev_2017_YOXl_s01",
+   "type": "data_loading",
+   "name": "载入 lavaan 并读取已保存的 model1 拟合对象",
+   "description": "加载 lavaan 包，在独立环境中读取论文目录下的 model1_r.EST_BS.RData，并取出其中第一个对象（即已拟合的 lavaan 模型对象 obj）。适用于复现分析的第一步：需要从已保存的模型拟合结果中提取参数估计，而不是重新拟合模型。输入：工作目录下的 model1_r.EST_BS.RData；输出：lavaan 模型对象 obj。",
+   "input": "model1_r.EST_BS.RData（论文目录内）",
+   "output": "lavaan 模型对象 obj",
+   "code": "suppressPackageStartupMessages(library(lavaan))\ne <- new.env()\nload(\"model1_r.EST_BS.RData\", envir = e)\nobj <- e[[ls(e)[1]]]"
+  },
+  {
+   "id": "Hou_ChildDev_2017_YOXl_s02",
+   "type": "estimator",
+   "name": "提取参数估计并定位目标间接路径 A2P6C1 的 z 值",
+   "description": "对 lavaan 模型对象调用 parameterEstimates（带 se 与 zstat），得到参数估计表；再按标签 A2P6C1（父亲感知歧视→父亲抑郁症状→母亲敌意→青少年抑郁症状的特定间接路径）定位对应行，取出其 z 统计量。适用于已拟合模型、需要读取某条带标签路径的检验统计量时。输入：lavaan 模型对象 obj；输出：标量 zval（目标间接效应的 z 值）。",
+   "input": "lavaan 模型对象 obj",
+   "output": "标量 zval",
+   "code": "pe <- lavaan::parameterEstimates(obj, se = TRUE, zstat = TRUE)\ni <- which(pe$label == \"A2P6C1\")[1]\nzval <- pe$z[i]"
+  },
+  {
+   "id": "Hou_ChildDev_2017_YOXl_s03",
+   "type": "data_loading",
+   "name": "读取原始 SPSS 数据以获取样本量",
+   "description": "若工作目录存在 Hou 2017 CD.sav 且 haven 包可用，则用 haven::read_sav 读入原始数据（读入失败则返回 NULL）。适用于需要从原始数据文件获取分析样本量 n 的场景。输入：Hou 2017 CD.sav；输出：数据框 dat 或 NULL。",
+   "input": "Hou 2017 CD.sav（论文目录内）",
+   "output": "数据框 dat 或 NULL",
+   "code": "dat <- NULL\nif (file.exists(\"Hou 2017 CD.sav\") && requireNamespace(\"haven\", quietly = TRUE)) {\n  dat <- tryCatch(haven::read_sav(\"Hou 2017 CD.sav\"), error = function(e) NULL)\n}"
+  },
+  {
+   "id": "Hou_ChildDev_2017_YOXl_s04",
+   "type": "variable_construction",
+   "name": "确定分析样本量 n",
+   "description": "优先使用原始数据框的行数作为样本量 n；若原始数据不可用，则回退到从 lavaan 模型对象中用 lavInspect(obj, \"nobs\") 提取样本量。适用于后续需要 n 做 Fisher z 到 r 的换算时。输入：数据框 dat 或 lavaan 模型对象 obj；输出：整数 n。",
+   "input": "数据框 dat 或 lavaan 模型对象 obj",
+   "output": "整数 n",
+   "code": "if (!is.null(dat)) {\n  n <- nrow(dat)\n} else {\n  n <- lavaan::lavInspect(obj, \"nobs\")[[1]]\n}"
+  },
+  {
+   "id": "Hou_ChildDev_2017_YOXl_s05",
+   "type": "effect_size_conversion",
+   "name": "由 z 值与样本量换算 Cohen's d",
+   "description": "把目标路径的 z 统计量按 r = tanh(|z| * sqrt(1/(n-3))) 换算为相关系数 r，再按 d = 2r/sqrt(1-r^2) * sign(z) 换算为 Cohen's d 并保留 z 的符号。适用于只有路径检验统计量与样本量、需要报告 multi100 口径标准化效应量的情形。输入：标量 zval 与样本量 n；输出：标量 d_est。",
+   "input": "标量 zval、整数 n",
+   "output": "标量 d_est",
+   "code": "r <- tanh(abs(zval) * sqrt(1 / (n - 3)))\nd_est <- 2 * r / sqrt(1 - r^2) * sign(zval)"
+  },
+  {
+   "id": "Hou_ChildDev_2017_YOXl_s06",
+   "type": "reporting",
+   "name": "打印检验统计量与 Cohen's d 结果行",
+   "description": "按固定格式输出 RESULT 行（统计量类型 z、数值、样本量 n）与 COHENS_D 行（四位小数的 d 值），供下游解析复现结果。适用于分析流程末尾的结果汇报。输入：标量 zval、整数 n、标量 d_est；输出：标准输出文本。",
+   "input": "标量 zval、整数 n、标量 d_est",
+   "output": "标准输出文本（RESULT 与 COHENS_D 行）",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f n=%d\\n', 'z', zval, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Hou_ChildDev_2017_YOXl_s01",
+  "Hou_ChildDev_2017_YOXl_s02",
+  "Hou_ChildDev_2017_YOXl_s03",
+  "Hou_ChildDev_2017_YOXl_s04",
+  "Hou_ChildDev_2017_YOXl_s05",
+  "Hou_ChildDev_2017_YOXl_s06"
+ ],
+ "target_d": 0.1993,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

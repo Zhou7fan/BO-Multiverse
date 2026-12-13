@@ -1,0 +1,104 @@
+{
+ "paper_id": "Miller_JournConflictRes_2011_zV1O",
+ "reference_d": 0.1402,
+ "target_definition": "政变风险（rcoupbin）对拉丁美洲国家冲突卷入（lcoupsum）的效应，经 Maddala 两步校正标准误后得到 z 统计量，再换算为 multi100 口径的 cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入数据文件",
+   "description": "用数据读取函数从相对路径载入指定格式的数据文件，返回数据框。适用于后续统计分析前的数据准备，输入为文件路径，输出为内存中的数据框对象。",
+   "input": "无（相对路径 scamerica5_PFQSU.dta）",
+   "output": "dat：原始数据框",
+   "code": "library(haven)\ndat <- read_dta(\"scamerica5_PFQSU.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "定义回归公式",
+   "description": "分别构造结果方程与内生选择方程的公式对象，明确各自的响应变量与解释变量集合。适用于两方程联合建模前的模型设定，输出为可供模型框架与设计矩阵构造使用的公式对象。",
+   "input": "无",
+   "output": "f1, f2：formula 对象",
+   "code": "f1 <- lcoupsum ~ rcoupbin + rwar + cinc + polity2l + llrgdpch + ethfrac + regconf + forceend\nf2 <- originit ~ cinc + polity2l + llrgdpch + ethfrac + regconf + nborder + lagforceend + lnumber"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "取完整案例样本",
+   "description": "取两方程所用变量的并集，按列表删除法仅保留所有变量均无缺失的观测，构成分析样本。适用于缺失值处理，输入为数据框与公式对象，输出为完整案例子集。",
+   "input": "dat, f1, f2",
+   "output": "dat：完整案例子样本",
+   "code": "uv <- union(all.vars(f1), all.vars(f2))\ndat <- dat[complete.cases(dat[, uv]), ]"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "构造响应与设计矩阵",
+   "description": "从两方程分别提取响应向量与设计矩阵，将两个设计矩阵按列合并并对重复列去重。适用于联合建模的矩阵化准备，输入为公式对象与数据框，输出为响应向量及合并后的设计矩阵。",
+   "input": "dat, f1, f2",
+   "output": "y1, x1, y2, x2, X",
+   "code": "mf1 <- model.frame(f1, dat)\ny1 <- model.response(mf1)\nx1 <- model.matrix(f1, mf1)\nmf2 <- model.frame(f2, dat)\ny2 <- model.response(mf2)\nx2 <- model.matrix(f2, mf2)\n\nX <- cbind(x1, x2)\nX <- X[, unique(colnames(X)), drop = FALSE]"
+  },
+  {
+   "id": "s05",
+   "type": "variable_construction",
+   "name": "构造指示矩阵",
+   "description": "构造零一指示矩阵，将选择方程设计矩阵的各列按列名匹配映射到合并设计矩阵的对应列位置。适用于后续梯度矩阵组装，输入为合并设计矩阵与选择方程设计矩阵，输出为同维度的零一矩阵。",
+   "input": "X, x2",
+   "output": "J2",
+   "code": "J2 <- matrix(0, ncol(X), ncol(x2))\nfor (i in seq_len(ncol(x2))) J2[match(colnames(x2)[i], colnames(X)), i] <- 1"
+  },
+  {
+   "id": "s06",
+   "type": "estimator",
+   "name": "第一阶段估计",
+   "description": "对结果方程拟合普通最小二乘线性回归（无截距），对选择方程拟合二项概率回归（probit，无截距），提取拟合值、系数、协方差矩阵及残差平方和、交叉矩等中间量。适用于两阶段估计的第一阶段，输入为响应向量与设计矩阵，输出为系数与拟合值等估计量。",
+   "input": "y1, y2, X",
+   "output": "m1, m2, yhat1, yhat2, PI1, PI2, V0, sigma1sq, sigma12",
+   "code": "m1 <- lm(y1 ~ X - 1)\nm2 <- glm(y2 ~ X - 1, family = binomial(link = \"probit\"))\n\nyhat1 <- m1$fitted.values\nyhat2 <- as.numeric(X %*% coef(m2))\nPI1 <- m1$coefficients\nPI2 <- m2$coefficients\nV0 <- vcov(m2)\nsigma1sq <- sum(m1$residuals^2) / m1$df.residual\nsigma12 <- 1 / length(y2) * sum(y2 * m1$residuals / dnorm(yhat2))"
+  },
+  {
+   "id": "s07",
+   "type": "estimator",
+   "name": "第二阶段概率回归",
+   "description": "以第一阶段拟合值连同选择方程原有回归元为解释变量，拟合无截距的二项概率回归（probit），并提取摘要与首个系数。适用于两阶段估计的第二阶段，输入为第一阶段拟合值与设计矩阵，输出为模型对象及关键系数。",
+   "input": "y2, yhat1, x2",
+   "output": "m2b, sm2, gamma2",
+   "code": "m2b <- glm(y2 ~ yhat1 + x2 - 1, family = binomial(link = \"probit\"))\nsm2 <- summary(m2b)\n\ngamma2 <- m2b$coefficients[1]"
+  },
+  {
+   "id": "s08",
+   "type": "se_adjustment",
+   "name": "校正标准误",
+   "description": "组装梯度矩阵并利用第一阶段协方差与残差矩计算校正方差，得到校正标准误、检验统计量 z 与样本量。适用于两阶段估计量的推断，输入为系数、协方差与残差中间量，输出为校正标准误及 z 统计量。",
+   "input": "PI1, J2, V0, sigma1sq, sigma12, gamma2, X, sm2, y2",
+   "output": "se_corr, z, n",
+   "code": "dd <- gamma2^2 * sigma1sq - 2 * gamma2 * sigma12\nG <- cbind(PI1, J2)\n\nXX <- crossprod(X)\nGV <- t(G) %*% solve(V0)\nGVG <- solve(GV %*% G)\nValpha2 <- GVG + dd * GVG %*% GV %*% solve(XX) %*% solve(V0) %*% G %*% GVG\n\nse_corr <- sqrt(diag(Valpha2))\nz <- coef(sm2)[1, 1] / se_corr[1]\nn <- length(y2)"
+  },
+  {
+   "id": "s09",
+   "type": "effect_size_conversion",
+   "name": "换算效应量并输出",
+   "description": "将 z 检验统计量按 r = tanh(z·√(1/(n−3))) 换算为相关系数，再按 d = 2r/√(1−r²) 换算为 Cohen's d 并保留符号，打印结果行。适用于效应量报告，输入为 z 统计量与样本量，输出为格式化文本结果。",
+   "input": "z, n",
+   "output": "d_est（并打印 RESULT/COHENS_D/STAT_INFO）",
+   "code": "r <- tanh(z * sqrt(1 / (n - 3)))\nd_est <- 2 * r / sqrt(1 - r^2)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z, 0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO z %.6f n=%d\\n', z, n))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09"
+ ],
+ "target_d": 0.1388,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

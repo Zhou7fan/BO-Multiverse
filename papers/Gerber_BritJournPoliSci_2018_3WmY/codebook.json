@@ -1,0 +1,152 @@
+{
+ "paper_id": "Gerber_BritJournPoliSci_2018_3WmY",
+ "data_files": [
+  "SANDERS_Replication.dta"
+ ],
+ "codebook": [
+  {
+   "var": "UniqueID",
+   "meaning": "受访者唯一标识符；标识类型，取值因个体而异，用于区分不同样本。"
+  },
+  {
+   "var": "small_gr",
+   "meaning": "小组/分组标识；分类变量，编码表示受访者所属的小组类别。"
+  },
+  {
+   "var": "w3pro",
+   "meaning": "第3波调查中的政治倾向/立场测量值；连续变量，取值越高表示越偏某一政治方向。"
+  },
+  {
+   "var": "w2pro",
+   "meaning": "第2波调查中的政治倾向/立场测量值；连续变量，取值越高表示越偏某一政治方向。"
+  },
+  {
+   "var": "change_w3w2_log",
+   "meaning": "第3波与第2波政治倾向测量值之差的自然对数变换；连续变量，表示两波之间的变化幅度。"
+  },
+  {
+   "var": "female",
+   "meaning": "性别；二值变量，0/1 编码，1 表示女性。"
+  },
+  {
+   "var": "age",
+   "meaning": "年龄；连续变量，单位为岁。"
+  },
+  {
+   "var": "education",
+   "meaning": "受教育程度；分类或有序变量，编码表示不同的教育层级。"
+  },
+  {
+   "var": "workingclass",
+   "meaning": "是否自认属于工人阶级；二值变量，0/1 编码，1 表示是。"
+  },
+  {
+   "var": "catholic",
+   "meaning": "是否信仰天主教；二值变量，0/1 编码，1 表示是。"
+  },
+  {
+   "var": "protestant",
+   "meaning": "是否信仰新教；二值变量，0/1 编码，1 表示是。"
+  },
+  {
+   "var": "religios",
+   "meaning": "宗教虔诚程度；有序变量，取值越高表示越虔诚。"
+  },
+  {
+   "var": "leftrigh",
+   "meaning": "左右政治立场自评；有序变量，取值越高表示越偏右。"
+  },
+  {
+   "var": "leftrigh2",
+   "meaning": "左右政治立场自评的另一种编码/测量；有序变量，取值越高表示越偏右。"
+  },
+  {
+   "var": "v3q65_2",
+   "meaning": "调查问卷第3波第65题第2项；分类或有序变量，编码表示受访者对该题项的作答。"
+  },
+  {
+   "var": "v3q65_3",
+   "meaning": "调查问卷第3波第65题第3项；分类或有序变量，编码表示受访者对该题项的作答。"
+  },
+  {
+   "var": "v3q65_4",
+   "meaning": "调查问卷第3波第65题第4项；分类或有序变量，编码表示受访者对该题项的作答。"
+  },
+  {
+   "var": "v3q65_5",
+   "meaning": "调查问卷第3波第65题第5项；分类或有序变量，编码表示受访者对该题项的作答。"
+  },
+  {
+   "var": "know_change",
+   "meaning": "对某种变化的知晓程度；有序变量，取值越高表示知晓程度越高。"
+  },
+  {
+   "var": "pressure_above_w2_pro",
+   "meaning": "第2波政治倾向测量值高于某阈值的压力指标；连续或二值变量，表示高于该基准的程度或状态。"
+  },
+  {
+   "var": "pressure_below_w2_pro",
+   "meaning": "第2波政治倾向测量值低于某阈值的压力指标；连续或二值变量，表示低于该基准的程度或状态。"
+  },
+  {
+   "var": "leftparty2",
+   "meaning": "是否支持/认同左翼政党；二值变量，0/1 编码，1 表示是。"
+  },
+  {
+   "var": "rightparty2",
+   "meaning": "是否支持/认同右翼政党；二值变量，0/1 编码，1 表示是。"
+  },
+  {
+   "var": "DQ_jlev",
+   "meaning": "数据质量或问卷层面的标记变量；分类或计数变量，编码表示相应的质量/层级类别。"
+  },
+  {
+   "var": "w2pro_90diff_morepro",
+   "meaning": "第2波政治倾向测量值与90分位基准之差（偏向更偏一侧）；连续变量，表示相对该基准的偏离程度。"
+  },
+  {
+   "var": "w2pro_90diff_lesspro",
+   "meaning": "二值变量，表示第2波中90百分位差异是否小于专业组对应值，编码为0/1。"
+  },
+  {
+   "var": "gender",
+   "meaning": "分类变量，表示性别，按数据中的类别编码。"
+  },
+  {
+   "var": "age_cat",
+   "meaning": "分类变量，表示年龄组别，按数据中的年龄段编码。"
+  },
+  {
+   "var": "DQ_reported_gr",
+   "meaning": "分类变量，表示自报的DQ（数字素养/商数）分组，按数据中的组别编码。"
+  },
+  {
+   "var": "knowledge_change_v14",
+   "meaning": "连续变量，表示第1波至第4波知识得分的变化量，数值越大表示增加越多。"
+  },
+  {
+   "var": "knowledge_v4",
+   "meaning": "连续变量，表示第4波的知识得分，取值依量表计分范围。"
+  },
+  {
+   "var": "knowledge_v1",
+   "meaning": "连续变量，表示第1波的知识得分，取值依量表计分范围。"
+  },
+  {
+   "var": "pressure_above_w1_anti",
+   "meaning": "连续变量，表示第1波中高于阈值的反压力（anti-pressure）指标值。"
+  },
+  {
+   "var": "pressure_below_w1_anti",
+   "meaning": "连续变量，表示第1波中低于阈值的反压力（anti-pressure）指标值。"
+  },
+  {
+   "var": "pressure_above_w2_anti",
+   "meaning": "连续变量，表示第2波中高于阈值的反压力（anti-pressure）指标值。"
+  },
+  {
+   "var": "pressure_below_w2_anti",
+   "meaning": "连续变量，表示第2波中低于阈值的反压力（anti-pressure）指标值。"
+  }
+ ]
+}

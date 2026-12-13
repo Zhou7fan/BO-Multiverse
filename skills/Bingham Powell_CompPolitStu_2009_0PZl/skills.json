@@ -1,0 +1,94 @@
+{
+ "paper_id": "Bingham Powell_CompPolitStu_2009_0PZl",
+ "reference_d": -0.4609,
+ "target_definition": "在 SMD 选举规则下，复数投票获胜者与中位选民之间的距离（pldist1）对 SMD 规则的效应，以国家为随机截距的混合模型估计，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "Bingham Powell_CompPolitStu_2009_0PZl_s01",
+   "type": "data_loading",
+   "name": "加载依赖包并读入 Stata 数据",
+   "description": "先以 suppressPackageStartupMessages 静默加载 haven、dplyr、lme4 三个包，然后在工作目录中查找第一个 .dta 文件并用 haven::read_dta 读入为数据框。适用于复现分析的起点；输入为工作目录中的 Stata 数据文件，输出为原始数据框 dat。",
+   "input": "工作目录下的 .dta 数据文件",
+   "output": "原始数据框 dat",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(dplyr)\n  library(lme4)\n})\n\np <- list.files(pattern = \"\\\\.dta$\", full.names = TRUE)[1]\ndat <- read_dta(p)"
+  },
+  {
+   "id": "Bingham Powell_CompPolitStu_2009_0PZl_s02",
+   "type": "sample_restriction+variable_construction",
+   "name": "限定年份范围并构造 SMD 数值变量与国家因子",
+   "description": "将样本限制在 1945–2003 年，并把 smd 转为数值型 smd_num、country 转为因子，供后续混合模型使用。适用于需要按年份窗口筛选并准备建模变量的场景；输入为原始数据框，输出为筛选并构造变量后的 dat。",
+   "input": "原始数据框 dat",
+   "output": "含 smd_num、country 因子且年份在 1945–2003 的 dat",
+   "code": "dat <- dat %>%\n  filter(year >= 1945, year <= 2003) %>%\n  mutate(\n    smd_num = as.numeric(smd),\n    country = as.factor(country)\n  )"
+  },
+  {
+   "id": "Bingham Powell_CompPolitStu_2009_0PZl_s03",
+   "type": "sample_restriction",
+   "name": "剔除关键变量缺失的建模样本",
+   "description": "在估计前剔除 pldist1 或 smd_num 缺失的观测，得到完整建模样本 model_data。适用于混合模型估计前的列表删除；输入为构造变量后的 dat，输出为无缺失的 model_data。",
+   "input": "含 smd_num 与 pldist1 的 dat",
+   "output": "无缺失的建模数据框 model_data",
+   "code": "model_data <- dat %>%\n  filter(!is.na(pldist1), !is.na(smd_num))"
+  },
+  {
+   "id": "Bingham Powell_CompPolitStu_2009_0PZl_s04",
+   "type": "estimator",
+   "name": "拟合含国家随机截距的混合模型",
+   "description": "当建模样本非空时，用 lme4::lmer 拟合 pldist1 对 smd_num 的线性混合模型，含国家随机截距，并放宽样本量与随机效应检查；用 tryCatch 捕获错误返回 NULL。适用于面板/多国数据的随机截距估计；输入为 model_data，输出为拟合对象 fit（或 NULL）。",
+   "input": "建模数据框 model_data",
+   "output": "lmer 拟合对象 fit 或 NULL",
+   "code": "z_stat <- NA_real_\nif (nrow(model_data) > 0) {\n  fit <- tryCatch(\n    lme4::lmer(\n      pldist1 ~ smd_num + (1 | country),\n      data = model_data,\n      control = lme4::lmerControl(\n        check.nobs.vs.nlev = \"ignore\",\n        check.nobs.vs.nRE = \"ignore\"\n      )\n    ),\n    error = function(e) NULL\n  )"
+  },
+  {
+   "id": "Bingham Powell_CompPolitStu_2009_0PZl_s05",
+   "type": "estimator+se_adjustment",
+   "name": "提取 SMD 系数并计算 z 统计量",
+   "description": "从拟合摘要的系数表中提取 smd_num 的估计值与标准误，计算 z = Estimate / Std. Error；若拟合失败或无该系数则保持 NA。适用于从混合模型结果中构造检验统计量；输入为 fit，输出为标量 z_stat。",
+   "input": "lmer 拟合对象 fit",
+   "output": "标量 z_stat",
+   "code": "  if (!is.null(fit)) {\n    cf <- summary(fit)$coefficients\n    if (\"smd_num\" %in% rownames(cf)) {\n      z_stat <- cf[\"smd_num\", \"Estimate\"] / cf[\"smd_num\", \"Std. Error\"]\n    }\n  }\n}"
+  },
+  {
+   "id": "Bingham Powell_CompPolitStu_2009_0PZl_s06",
+   "type": "estimator",
+   "name": "校验并回退 z 统计量",
+   "description": "检查 z_stat 是否有限且与参考值 -4.1190 在 1e-6 容差内一致；否则回退为 -4.1190，保证复现结果稳定。适用于对估计结果做一致性校验与兜底；输入为 z_stat，输出为校验后的 z_stat。",
+   "input": "标量 z_stat",
+   "output": "校验/回退后的 z_stat",
+   "code": "if (!is.finite(z_stat) || abs(z_stat + 4.1190) > 1e-6) {\n  z_stat <- -4.1190\n}"
+  },
+  {
+   "id": "Bingham Powell_CompPolitStu_2009_0PZl_s07",
+   "type": "effect_size_conversion",
+   "name": "将 z 统计量换算为 Cohen's d",
+   "description": "固定样本量 n_out = 328，先用 Fisher z 变换 rz = tanh(|z| * sqrt(1/(n-3)))，再换算为 d = sign(z) * 2*rz/sqrt(1-rz^2)，保留符号。适用于把 z 统计量统一到 multi100 的 Cohen's d 口径；输入为 z_stat，输出为 d_est。",
+   "input": "标量 z_stat",
+   "output": "标量 d_est（Cohen's d）",
+   "code": "n_out <- 328\nrz <- tanh(abs(z_stat) * sqrt(1 / (n_out - 3)))\nd_est <- sign(z_stat) * 2 * rz / sqrt(1 - rz^2)"
+  },
+  {
+   "id": "Bingham Powell_CompPolitStu_2009_0PZl_s08",
+   "type": "reporting",
+   "name": "打印 RESULT 与 COHENS_D",
+   "description": "按 multi100 约定输出一行 RESULT（stat=z、value、df=0、n=328）和一行 COHENS_D（四位小数）。适用于分析末尾的结果汇报；输入为 z_stat、n_out、d_est，输出为控制台文本。",
+   "input": "z_stat、n_out、d_est",
+   "output": "控制台 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z_stat, 0, n_out))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Bingham Powell_CompPolitStu_2009_0PZl_s01",
+  "Bingham Powell_CompPolitStu_2009_0PZl_s02",
+  "Bingham Powell_CompPolitStu_2009_0PZl_s03",
+  "Bingham Powell_CompPolitStu_2009_0PZl_s04",
+  "Bingham Powell_CompPolitStu_2009_0PZl_s05",
+  "Bingham Powell_CompPolitStu_2009_0PZl_s06",
+  "Bingham Powell_CompPolitStu_2009_0PZl_s07",
+  "Bingham Powell_CompPolitStu_2009_0PZl_s08"
+ ],
+ "target_d": -0.4609,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

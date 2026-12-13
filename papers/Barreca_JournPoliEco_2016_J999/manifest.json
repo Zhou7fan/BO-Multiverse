@@ -1,0 +1,31 @@
+{
+ "paper_id": "Barreca_JournPoliEco_2016_J999",
+ "target_d": -1.1287,
+ "original_statistic_report": "-3.9098",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "DATA_1900_2004.dta",
+  "DATA_TABLE9.dta",
+  "FIGURE2.csv",
+  "FIGURE3.csv",
+  "FIGURE4.csv",
+  "Multi100_R_data_task1.RData",
+  "Multi100_R_data_task2.RData",
+  "TABLE3_MEAN.csv",
+  "TABLE3_MINMAX.csv",
+  "TABLE4.csv",
+  "TABLE5_ROW1.csv",
+  "TABLE5_ROW2.csv",
+  "TABLE5_ROW3.csv",
+  "TABLE5_ROW5.csv",
+  "TABLE5_ROW6.csv",
+  "TABLE6.csv",
+  "TABLE7_BYAGE.csv",
+  "TABLE7_BYCAUSE.csv",
+  "TABLE7_BYRACE.csv",
+  "TABLE8.csv",
+  "TABLE9_COEFFICIENTS.csv"
+ ],
+ "status": "todo"
+}

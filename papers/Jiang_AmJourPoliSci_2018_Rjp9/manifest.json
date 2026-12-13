@@ -1,0 +1,13 @@
+{
+ "paper_id": "Jiang_AmJourPoliSci_2018_Rjp9",
+ "target_d": 0.336,
+ "original_statistic_report": "3.0291",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "citypanel_base.dta",
+  "econ_panel.dta",
+  "replication.dta"
+ ],
+ "status": "todo"
+}

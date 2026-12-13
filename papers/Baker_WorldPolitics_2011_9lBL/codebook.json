@@ -1,0 +1,856 @@
+{
+ "paper_id": "Baker_WorldPolitics_2011_9lBL",
+ "data_files": [
+  "kenimputes6.dta"
+ ],
+ "codebook": [
+  {
+   "var": "countryname",
+   "meaning": "国家名称；分类变量，取值为 18 个拉美国家的英文名称文本。"
+  },
+  {
+   "var": "country",
+   "meaning": "国家编码；分类变量，1=Argentina 至 18=Dominican Republic。"
+  },
+  {
+   "var": "year",
+   "meaning": "观测年份；连续变量，表示该条记录所属的公历年份。"
+  },
+  {
+   "var": "privsectors",
+   "meaning": "私营部门规模指标；连续变量，取值随样本变化，数值越大表示私营部门相对规模越大。"
+  },
+  {
+   "var": "binfdi",
+   "meaning": "外国直接投资二值标识；二值变量，0/1 编码，1 表示该观测属于外资流入相关类别。"
+  },
+  {
+   "var": "lbfdizz",
+   "meaning": "外国直接投资的对数变换值；连续变量，取值随样本变化，数值越大表示外资流入水平越高。"
+  },
+  {
+   "var": "lbdemoc1",
+   "meaning": "民主程度指标 1 的对数变换值；连续变量，取值随样本变化，数值越大表示民主程度越高。"
+  },
+  {
+   "var": "lbdemoc2",
+   "meaning": "民主程度指标 2 的对数变换值；连续变量，取值随样本变化，数值越大表示民主程度越高。"
+  },
+  {
+   "var": "lbbusiness",
+   "meaning": "商业环境指标的对数变换值；连续变量，取值随样本变化，数值越大表示商业环境评价越好。"
+  },
+  {
+   "var": "lbbanks",
+   "meaning": "银行部门指标的对数变换值；连续变量，取值随样本变化，数值越大表示银行部门发展水平越高。"
+  },
+  {
+   "var": "lbpower",
+   "meaning": "权力相关指标的对数变换值；连续变量，取值随样本变化，数值越大表示该指标水平越高。"
+  },
+  {
+   "var": "lbjobinsecure",
+   "meaning": "工作不安全感指标的对数变换值；连续变量，取值随样本变化，数值越大表示工作不安全感越强。"
+  },
+  {
+   "var": "lbsocio",
+   "meaning": "社会经济地位指标的对数变换值；连续变量，取值随样本变化，数值越大表示社会经济地位越高。"
+  },
+  {
+   "var": "lbpocket",
+   "meaning": "个人经济状况指标的对数变换值；连续变量，取值随样本变化，数值越大表示个人经济状况越好。"
+  },
+  {
+   "var": "lbconsinsecure",
+   "meaning": "消费不安全感指标的对数变换值；连续变量，取值随样本变化，数值越大表示消费不安全感越强。"
+  },
+  {
+   "var": "lbprogrammers",
+   "meaning": "程序员或技术人力指标的对数变换值；连续变量，取值随样本变化，数值越大表示该类人力规模越大。"
+  },
+  {
+   "var": "corruptsocio",
+   "meaning": "社会层面腐败感知指标；连续变量，取值随样本变化，数值越大表示感知到的社会腐败程度越高。"
+  },
+  {
+   "var": "crimesocio",
+   "meaning": "社会层面犯罪指标；连续变量，取值随样本变化，数值越大表示社会犯罪水平越高。"
+  },
+  {
+   "var": "crimepolice",
+   "meaning": "警察相关犯罪指标；连续变量，取值随样本变化，数值越大表示与警察相关的犯罪水平越高。"
+  },
+  {
+   "var": "lbft",
+   "meaning": "金融或贸易相关指标的对数变换值；连续变量，取值随样本变化，数值越大表示该指标水平越高。"
+  },
+  {
+   "var": "lbregionzz",
+   "meaning": "地区分类指标的对数变换值；连续变量，取值随样本变化，表示地区归属的数值化编码。"
+  },
+  {
+   "var": "binregion",
+   "meaning": "地区二值标识；二值变量，0/1 编码，1 表示该观测属于某一特定地区类别。"
+  },
+  {
+   "var": "binregion2",
+   "meaning": "地区二值标识（第二套）；二值变量，0/1 编码，1 表示该观测属于另一特定地区类别。"
+  },
+  {
+   "var": "lbimports",
+   "meaning": "进口额的对数变换值；连续变量，取值随样本变化，数值越大表示进口规模越大。"
+  },
+  {
+   "var": "binusa_trade",
+   "meaning": "与美国贸易关系二值标识；二值变量，0/1 编码，1 表示该观测属于与美国存在贸易关系的类别。"
+  },
+  {
+   "var": "binusa_trade2",
+   "meaning": "二值变量，编码 0/1，表示是否与美国开展贸易（1=是，0=否）。"
+  },
+  {
+   "var": "lbusa_tradezz",
+   "meaning": "连续变量，为与美国贸易额的对数变换值，数值越大表示贸易规模越大。"
+  },
+  {
+   "var": "lbpriv",
+   "meaning": "连续变量，为私营部门相关指标的对数变换值，数值越大表示该指标水平越高。"
+  },
+  {
+   "var": "lbpriv2zz",
+   "meaning": "连续变量，为私营部门相关指标（第二版本）的对数变换值，数值越大表示该指标水平越高。"
+  },
+  {
+   "var": "binpriv2",
+   "meaning": "二值变量，编码 0/1，表示是否属于私营部门（第二版本口径）（1=是，0=否）。"
+  },
+  {
+   "var": "binpriv",
+   "meaning": "二值变量，编码 0/1，表示是否属于私营部门（1=是，0=否）。"
+  },
+  {
+   "var": "lbprivbinzz",
+   "meaning": "连续变量，为私营部门二值指标的对数变换值，数值越大表示该指标水平越高。"
+  },
+  {
+   "var": "lbmarket_convenient",
+   "meaning": "连续变量，为市场便利度指标的对数变换值，数值越大表示市场越便利。"
+  },
+  {
+   "var": "binlbmarket_convenient",
+   "meaning": "二值变量，编码 0/1，表示市场便利度是否达到某一阈值（1=是，0=否）。"
+  },
+  {
+   "var": "lbmarket_convenientbinzz",
+   "meaning": "连续变量，为市场便利度二值指标的对数变换值，数值越大表示该指标水平越高。"
+  },
+  {
+   "var": "lbfdi2zz",
+   "meaning": "连续变量，为外商直接投资（第二口径）指标的对数变换值，数值越大表示 FDI 规模越大。"
+  },
+  {
+   "var": "binfdi2",
+   "meaning": "二值变量，编码 0/1，表示是否存在外商直接投资（第二口径）（1=是，0=否）。"
+  },
+  {
+   "var": "binfdi22",
+   "meaning": "二值变量，编码 0/1，表示是否存在外商直接投资（另一口径）（1=是，0=否）。"
+  },
+  {
+   "var": "lbftaa",
+   "meaning": "连续变量，为自由贸易协定相关指标的对数变换值，数值越大表示该指标水平越高。"
+  },
+  {
+   "var": "corruptself",
+   "meaning": "分类或有序变量，表示受访者自评的腐败程度，取值越大表示感知腐败越严重。"
+  },
+  {
+   "var": "lbmarket_satisfy",
+   "meaning": "连续变量，为市场满意度指标的对数变换值，数值越大表示满意度越高。"
+  },
+  {
+   "var": "lbserv",
+   "meaning": "连续变量，为服务业相关指标的对数变换值，数值越大表示服务业水平越高。"
+  },
+  {
+   "var": "lbmarket_develop",
+   "meaning": "连续变量，为市场发展程度指标的对数变换值，数值越大表示市场发展程度越高。"
+  },
+  {
+   "var": "VRLleg",
+   "meaning": "连续或有序变量，表示法治（法治水平）相关评分，取值越大表示法治水平越高。"
+  },
+  {
+   "var": "partyrange",
+   "meaning": "连续变量，表示政党光谱或政党立场分布范围，数值越大表示范围越宽。"
+  },
+  {
+   "var": "leftpartyrange",
+   "meaning": "连续变量，表示左翼政党光谱或立场分布范围，数值越大表示范围越宽。"
+  },
+  {
+   "var": "rightpartyrange",
+   "meaning": "连续变量，表示右翼政党光谱或立场分布范围，数值越大表示范围越宽。"
+  },
+  {
+   "var": "fivepointL",
+   "meaning": "有序变量，为五点量表得分（左翼口径），取值 1-5，数值越大表示立场越偏某一端。"
+  },
+  {
+   "var": "fivepointCL",
+   "meaning": "有序变量，为五点量表得分（中左口径），取值 1-5，数值越大表示立场越偏某一端。"
+  },
+  {
+   "var": "fivepointC",
+   "meaning": "有序变量，为五点量表得分（中间口径），取值 1-5，数值越大表示立场越偏某一端。"
+  },
+  {
+   "var": "fivepointCR",
+   "meaning": "连续变量，五点意识形态自评量表的原始得分（通常 1-5 分），数值越大表示立场越偏右。"
+  },
+  {
+   "var": "fivepointR",
+   "meaning": "连续变量，五点意识形态自评量表中偏右一侧的得分（通常 1-5 分），数值越大表示右倾程度越强。"
+  },
+  {
+   "var": "fivepointLnoinc",
+   "meaning": "连续变量，剔除现任者样本后五点意识形态量表的左倾得分（通常 1-5 分），数值越大表示左倾程度越强。"
+  },
+  {
+   "var": "fivepointCLnoinc",
+   "meaning": "连续变量，剔除现任者样本后五点意识形态量表的综合得分（通常 1-5 分），数值越大表示立场越偏右。"
+  },
+  {
+   "var": "fivepointCnoinc",
+   "meaning": "连续变量，剔除现任者样本后五点意识形态量表的中心化得分（通常 1-5 分），数值越大表示立场越偏右。"
+  },
+  {
+   "var": "fivepointCRnoinc",
+   "meaning": "连续变量，剔除现任者样本后五点意识形态量表的原始得分（通常 1-5 分），数值越大表示立场越偏右。"
+  },
+  {
+   "var": "fivepointRnoinc",
+   "meaning": "连续变量，剔除现任者样本后五点意识形态量表的右倾得分（通常 1-5 分），数值越大表示右倾程度越强。"
+  },
+  {
+   "var": "incumbentran",
+   "meaning": "二值变量，取值 0/1，表示该观察对象是否为现任者（1=是，0=否）。"
+  },
+  {
+   "var": "step4benoitwithpopelechescoppedg",
+   "meaning": "连续变量，Benoit 等结合 Pope 与 Leches 方法并按范围缩放后的意识形态得分，数值越大表示立场越偏右。"
+  },
+  {
+   "var": "bigparties",
+   "meaning": "分类变量，表示政党所属大类（如大党/主流政党类别），取值为类别标签。"
+  },
+  {
+   "var": "rightideol",
+   "meaning": "连续变量，右翼意识形态得分，数值越大表示右倾程度越强。"
+  },
+  {
+   "var": "leftideol",
+   "meaning": "连续变量，左翼意识形态得分，数值越大表示左倾程度越强。"
+  },
+  {
+   "var": "VRL",
+   "meaning": "连续变量，当期投票权指数（Voting Rights/Law 类指标），数值越大表示选举权利保障程度越高。"
+  },
+  {
+   "var": "VRLlag",
+   "meaning": "连续变量，投票权指数的滞后一期取值，数值越大表示上一期选举权利保障程度越高。"
+  },
+  {
+   "var": "VRLdelt",
+   "meaning": "连续变量，投票权指数的期间变化量（当期减滞后值），正值表示权利保障改善、负值表示恶化。"
+  },
+  {
+   "var": "mymeanideol",
+   "meaning": "连续变量，个体所在群体或样本的意识形态均值，数值越大表示平均立场越偏右。"
+  },
+  {
+   "var": "votes1stroundstrongestleftcand",
+   "meaning": "连续变量，第一轮投票中最强左翼候选人所获选票数或得票率。"
+  },
+  {
+   "var": "leftincumbent",
+   "meaning": "二值变量，取值 0/1，表示现任者是否属于左翼（1=是，0=否）。"
+  },
+  {
+   "var": "govtconsump",
+   "meaning": "连续变量，政府消费支出规模（通常按本币或占 GDP 比重计），数值越大表示政府消费越高。"
+  },
+  {
+   "var": "soegdp",
+   "meaning": "连续变量，国有企业产出或规模占 GDP 的比重，数值越大表示国有部门占比越高。"
+  },
+  {
+   "var": "ti",
+   "meaning": "连续变量，透明度或制度质量类指数得分，数值越大表示透明度/治理质量越高。"
+  },
+  {
+   "var": "np",
+   "meaning": "计数变量，表示政党数量或议会席位/参与主体数目，数值为非负整数。"
+  },
+  {
+   "var": "employmentinindustryoftotalemplo",
+   "meaning": "连续变量，工业部门就业占总就业的百分比，数值越大表示工业就业占比越高。"
+  },
+  {
+   "var": "externaldebttotaldodcurrentus",
+   "meaning": "连续变量，以现价美元计的外债总额（存量），数值越大表示外债规模越大。"
+  },
+  {
+   "var": "foreigndirectinvestmentnetinflow",
+   "meaning": "连续变量，外国直接投资净流入额（通常按现价美元计），数值越大表示净流入越多。"
+  },
+  {
+   "var": "fuelexportsofmerchandiseexports",
+   "meaning": "燃料出口占商品出口的百分比；连续变量，取值范围 0-100，数值越高表示燃料出口占比越大。"
+  },
+  {
+   "var": "gdppercapitagrowthannual",
+   "meaning": "人均 GDP 年增长率；连续变量，以百分比表示，可为负值，反映人均经济产出的年度变化。"
+  },
+  {
+   "var": "gnipercapitapppcurrentinternatio",
+   "meaning": "按购买力平价计算的人均国民总收入；连续变量，以现价国际元计，数值越高表示人均收入水平越高。"
+  },
+  {
+   "var": "grossdomesticsavingsofgdp",
+   "meaning": "国内总储蓄占 GDP 的百分比；连续变量，取值范围通常为 0-100，数值越高表示储蓄占经济总量比重越大。"
+  },
+  {
+   "var": "grossfixedcapitalformationofgdp",
+   "meaning": "固定资本形成总额占 GDP 的百分比；连续变量，数值越高表示投资占经济总量比重越大。"
+  },
+  {
+   "var": "grossprivatecapitalflowsofgdp",
+   "meaning": "私人资本流动总额占 GDP 的百分比；连续变量，可为负值，反映私人资本流入或流出的相对规模。"
+  },
+  {
+   "var": "householdswithtelevision",
+   "meaning": "拥有电视机的家庭占比；连续变量，以百分比表示，取值范围 0-100，数值越高表示电视普及程度越高。"
+  },
+  {
+   "var": "industryvalueaddedofgdp",
+   "meaning": "工业增加值占 GDP 的百分比；连续变量，取值范围 0-100，数值越高表示工业部门在经济中的比重越大。"
+  },
+  {
+   "var": "inflationconsumerpricesannual",
+   "meaning": "消费者价格年通胀率；连续变量，以百分比表示，可为负值，反映年度物价水平变化。"
+  },
+  {
+   "var": "internetusersper1000people",
+   "meaning": "每千人互联网用户数；计数型连续变量，取值范围 0-1000，数值越高表示互联网普及程度越高。"
+  },
+  {
+   "var": "oresandmetalsexportsofmerchandis",
+   "meaning": "矿石和金属出口占商品出口的百分比；连续变量，取值范围 0-100，数值越高表示该类出口占比越大。"
+  },
+  {
+   "var": "publicspendingoneducationtotalof",
+   "meaning": "公共教育支出总额占 GDP 的百分比；连续变量，数值越高表示教育公共投入占经济总量比重越大。"
+  },
+  {
+   "var": "healthexpendituretotalofgdp",
+   "meaning": "卫生总支出占 GDP 的百分比；连续变量，数值越高表示卫生领域支出占经济总量比重越大。"
+  },
+  {
+   "var": "ruralpopulationoftotalpopulation",
+   "meaning": "农村人口占总人口的百分比；连续变量，取值范围 0-100，数值越高表示农村人口比重越大。"
+  },
+  {
+   "var": "tradeofgdp",
+   "meaning": "贸易总额占 GDP 的百分比；连续变量，数值越高表示进出口总额相对经济总量越大。"
+  },
+  {
+   "var": "unemploymenttotaloftotallaborfor",
+   "meaning": "失业人口占劳动力总数的百分比；连续变量，取值范围 0-100，数值越高表示失业程度越高。"
+  },
+  {
+   "var": "gdp",
+   "meaning": "国内生产总值；连续变量，以现价美元计，数值越高表示经济总量越大。"
+  },
+  {
+   "var": "inflation",
+   "meaning": "通货膨胀率；连续变量，以百分比表示，可为负值，反映物价水平的变动幅度。"
+  },
+  {
+   "var": "tradepergdp",
+   "meaning": "贸易额与 GDP 的比率；连续变量，数值越高表示贸易相对经济总量越大。"
+  },
+  {
+   "var": "unemployment",
+   "meaning": "失业率；连续变量，以百分比表示，取值范围 0-100，数值越高表示失业程度越高。"
+  },
+  {
+   "var": "generalgovernmentfinalconsumptio",
+   "meaning": "一般政府最终消费支出；连续变量，以现价美元计，数值越高表示政府消费规模越大。"
+  },
+  {
+   "var": "gdpconstant2000us",
+   "meaning": "以 2000 年不变价美元计的国内生产总值；连续变量，数值越高表示实际经济总量越大。"
+  },
+  {
+   "var": "servicesetcvalueaddedofgdp",
+   "meaning": "服务业等增加值占 GDP 的百分比；连续变量，取值范围 0-100，数值越高表示服务业在经济中的比重越大。"
+  },
+  {
+   "var": "lntradables",
+   "meaning": "可贸易品相关指标的自然对数值；连续变量，取值可为负，反映可贸易品规模的对数水平。"
+  },
+  {
+   "var": "tradables",
+   "meaning": "可贸易品规模指标；连续变量，数值越高表示可贸易品规模越大。"
+  },
+  {
+   "var": "volatility",
+   "meaning": "连续变量；经济或政策波动性指标，取值越大表示波动越强。"
+  },
+  {
+   "var": "gini",
+   "meaning": "连续变量；基尼系数，取值范围约 0-1，数值越大表示收入或财富分配越不平等。"
+  },
+  {
+   "var": "demsince",
+   "meaning": "计数变量；民主政体自建立或转型以来的年数。"
+  },
+  {
+   "var": "pinstit",
+   "meaning": "连续变量；制度质量或政治制度综合指标，取值越大表示制度水平越高。"
+  },
+  {
+   "var": "lftideol",
+   "meaning": "连续变量；左翼意识形态倾向得分，取值越大表示越偏左。"
+  },
+  {
+   "var": "meanideol",
+   "meaning": "连续变量；平均意识形态位置得分，取值越大表示整体越偏左或偏右（依量表方向）。"
+  },
+  {
+   "var": "incumbent",
+   "meaning": "二值变量；0/1 编码，表示是否为现任者或执政方。"
+  },
+  {
+   "var": "dr",
+   "meaning": "二值变量；0/1 编码，表示是否为某类政治体制或民主评级类别。"
+  },
+  {
+   "var": "abb",
+   "meaning": "标识变量；国家或地区的缩写代码。"
+  },
+  {
+   "var": "lbregion",
+   "meaning": "分类变量；所属地区分类编码。"
+  },
+  {
+   "var": "lbusa_trade",
+   "meaning": "连续变量；与美国贸易往来规模或依存度指标。"
+  },
+  {
+   "var": "lbprivbin",
+   "meaning": "二值变量；0/1 编码，表示是否属于某类私营部门或私有化类别。"
+  },
+  {
+   "var": "lbmarket_convenientbin",
+   "meaning": "二值变量；0/1 编码，表示是否属于市场便利性类别。"
+  },
+  {
+   "var": "lbfdi",
+   "meaning": "连续变量；外国直接投资（FDI）水平指标。"
+  },
+  {
+   "var": "lbpriv2",
+   "meaning": "连续变量或分类变量；私营部门或私有化程度的第二类度量。"
+  },
+  {
+   "var": "lbfdi2",
+   "meaning": "连续变量；外国直接投资（FDI）水平的第二类度量。"
+  },
+  {
+   "var": "marketbeliefstempC",
+   "meaning": "连续变量；市场信念量表得分（临时或中心化版本），取值越大表示市场信念越强。"
+  },
+  {
+   "var": "performtemp",
+   "meaning": "连续变量；绩效评价得分（临时版本），取值越大表示绩效越好。"
+  },
+  {
+   "var": "corruptcrimetemp",
+   "meaning": "连续变量；腐败与犯罪感知得分（临时版本），取值越大表示感知越严重。"
+  },
+  {
+   "var": "corruptcrimetemp2",
+   "meaning": "连续变量；腐败与犯罪感知得分的第二类度量（临时版本）。"
+  },
+  {
+   "var": "crimetemp",
+   "meaning": "连续变量；犯罪感知得分（临时版本），取值越大表示感知犯罪越严重。"
+  },
+  {
+   "var": "marketbeliefs",
+   "meaning": "连续变量；市场信念量表得分，取值越大表示市场信念越强。"
+  },
+  {
+   "var": "marketbeliefs2",
+   "meaning": "连续变量；市场信念量表得分的第二类度量。"
+  },
+  {
+   "var": "democracy",
+   "meaning": "连续变量或分类变量；民主程度评分，取值越大表示民主程度越高。"
+  },
+  {
+   "var": "perform",
+   "meaning": "连续变量；绩效评价得分，取值越大表示绩效越好。"
+  },
+  {
+   "var": "lbusa",
+   "meaning": "连续变量，表示 lbusa 指标的取值，具体单位依原始数据而定。"
+  },
+  {
+   "var": "crimeself",
+   "meaning": "连续变量，表示自我报告的犯罪水平或犯罪相关测量值。"
+  },
+  {
+   "var": "corruptcrime",
+   "meaning": "连续变量，表示腐败相关犯罪指标的取值。"
+  },
+  {
+   "var": "corruptcrimeself",
+   "meaning": "连续变量，表示自我报告的腐败犯罪测量值。"
+  },
+  {
+   "var": "lbregionlag",
+   "meaning": "连续变量，表示 lbregion 变量的滞后一期取值。"
+  },
+  {
+   "var": "lbfdilag",
+   "meaning": "连续变量，表示 lbdbi（或 lbdi）变量的滞后一期取值。"
+  },
+  {
+   "var": "lbprivbinlag",
+   "meaning": "连续变量，表示 lbprivbin 变量的滞后一期取值。"
+  },
+  {
+   "var": "crime",
+   "meaning": "连续变量，表示犯罪率或犯罪水平指标。"
+  },
+  {
+   "var": "crimelag5",
+   "meaning": "连续变量，表示 crime 变量滞后 5 期的取值。"
+  },
+  {
+   "var": "performgdppreslag",
+   "meaning": "连续变量，表示人均 GDP 表现指标的滞后一期取值。"
+  },
+  {
+   "var": "performinflationpreslag",
+   "meaning": "连续变量，表示通货膨胀表现指标的滞后一期取值。"
+  },
+  {
+   "var": "performunemploymentpreslag",
+   "meaning": "连续变量，表示失业率表现指标的滞后一期取值。"
+  },
+  {
+   "var": "gdplag",
+   "meaning": "连续变量，表示 GDP 指标的滞后一期取值。"
+  },
+  {
+   "var": "inflationlag",
+   "meaning": "连续变量，表示通货膨胀率的滞后一期取值。"
+  },
+  {
+   "var": "ginisq",
+   "meaning": "连续变量，表示基尼系数的平方值。"
+  },
+  {
+   "var": "yearplot",
+   "meaning": "连续变量，表示用于绘图的年份取值。"
+  },
+  {
+   "var": "lowessVRLtemp",
+   "meaning": "连续变量，表示 VRL 指标 LOWESS 平滑拟合值随时间的序列。"
+  },
+  {
+   "var": "lowessmarkettemp",
+   "meaning": "连续变量，表示市场指标 LOWESS 平滑拟合值随时间的序列。"
+  },
+  {
+   "var": "lowesslbusatemp",
+   "meaning": "连续变量，表示 lbusa 指标 LOWESS 平滑拟合值随时间的序列。"
+  },
+  {
+   "var": "lowessVRL",
+   "meaning": "连续变量，表示 VRL 指标的 LOWESS 平滑拟合值。"
+  },
+  {
+   "var": "lowessmarket",
+   "meaning": "连续变量，表示市场指标的 LOWESS 平滑拟合值。"
+  },
+  {
+   "var": "lowesslbusa",
+   "meaning": "连续变量，表示 lbusa 指标的 LOWESS 平滑拟合值。"
+  },
+  {
+   "var": "lowessdemocracytemp",
+   "meaning": "连续变量，表示民主程度指标 LOWESS 平滑拟合值随时间的序列。"
+  },
+  {
+   "var": "lowesstitemp",
+   "meaning": "连续变量，表示 tti 指标 LOWESS 平滑拟合值随时间的序列。"
+  },
+  {
+   "var": "lowesscrimeselftemp",
+   "meaning": "连续变量，表示 crimeself 指标 LOWESS 平滑拟合值随时间的序列。"
+  },
+  {
+   "var": "lowessperformtemp",
+   "meaning": "连续变量；LOWESS 平滑拟合得到的绩效（perform）随时间变化的取值"
+  },
+  {
+   "var": "lowesscorruptcrimeselftemp",
+   "meaning": "连续变量；LOWESS 平滑拟合得到的腐败与犯罪自评（corruptcrimeself）随时间变化的取值"
+  },
+  {
+   "var": "lowesscrimetemp",
+   "meaning": "连续变量；LOWESS 平滑拟合得到的犯罪（crime）随时间变化的取值"
+  },
+  {
+   "var": "lowessperform",
+   "meaning": "连续变量；绩效（perform）的 LOWESS 平滑拟合值"
+  },
+  {
+   "var": "lowesscorruptcrimeself",
+   "meaning": "连续变量；腐败与犯罪自评（corruptcrimeself）的 LOWESS 平滑拟合值"
+  },
+  {
+   "var": "lowesscrimeself",
+   "meaning": "连续变量；犯罪自评（crimeself）的 LOWESS 平滑拟合值"
+  },
+  {
+   "var": "lowessti",
+   "meaning": "连续变量；透明度指数（ti）的 LOWESS 平滑拟合值"
+  },
+  {
+   "var": "lowesslbdemoc",
+   "meaning": "连续变量；民主水平对数（lbdemoc）的 LOWESS 平滑拟合值"
+  },
+  {
+   "var": "lowesscrime",
+   "meaning": "连续变量；犯罪（crime）的 LOWESS 平滑拟合值"
+  },
+  {
+   "var": "interactperform",
+   "meaning": "连续变量；绩效（perform）与其他变量的交互项取值"
+  },
+  {
+   "var": "interactcorruptcrimeself",
+   "meaning": "连续变量；腐败与犯罪自评（corruptcrimeself）与其他变量的交互项取值"
+  },
+  {
+   "var": "interactcrimeself",
+   "meaning": "连续变量；犯罪自评（crimeself）与其他变量的交互项取值"
+  },
+  {
+   "var": "interactdemocracy",
+   "meaning": "连续变量；民主（democracy）与其他变量的交互项取值"
+  },
+  {
+   "var": "interactgdp",
+   "meaning": "连续变量；GDP 与其他变量的交互项取值"
+  },
+  {
+   "var": "interactinflation",
+   "meaning": "连续变量；通货膨胀（inflation）与其他变量的交互项取值"
+  },
+  {
+   "var": "interactti",
+   "meaning": "连续变量；透明度指数（ti）与其他变量的交互项取值"
+  },
+  {
+   "var": "interactcrime",
+   "meaning": "连续变量；犯罪（crime）与其他变量的交互项取值"
+  },
+  {
+   "var": "foundingleft",
+   "meaning": "分类变量；建国时左翼政党执政的标识编码"
+  },
+  {
+   "var": "election",
+   "meaning": "二值变量；是否举行选举的编码（0/1）"
+  },
+  {
+   "var": "electionl",
+   "meaning": "二值变量；选举变量（election）的滞后一期取值（0/1）"
+  },
+  {
+   "var": "yearplot2",
+   "meaning": "连续变量；用于绘图的时间（年份）取值"
+  },
+  {
+   "var": "VRLmean",
+   "meaning": "连续变量；VRL 指标的均值"
+  },
+  {
+   "var": "VRLlegmean",
+   "meaning": "连续变量；VRL 立法维度指标的均值"
+  },
+  {
+   "var": "lowessfivepointLtemp",
+   "meaning": "连续变量；五点量表 L 指标随时间变化的 LOWESS 平滑拟合值"
+  },
+  {
+   "var": "lowessfivepointCLtemp",
+   "meaning": "连续变量；五点量表 CL 指标随时间变化的 LOWESS 平滑拟合值"
+  },
+  {
+   "var": "lowessfivepointCtemp",
+   "meaning": "连续变量；为五点量表中 C 维度得分的时间平滑（lowess）拟合值，取值范围依原始量表而定，表示该维度随时间的平滑趋势水平。"
+  },
+  {
+   "var": "lowessfivepointCRtemp",
+   "meaning": "连续变量；为五点量表中 CR 维度得分的时间平滑（lowess）拟合值，取值范围依原始量表而定，表示该维度随时间的平滑趋势水平。"
+  },
+  {
+   "var": "lowessfivepointRtemp",
+   "meaning": "连续变量；为五点量表中 R 维度得分的时间平滑（lowess）拟合值，取值范围依原始量表而定，表示该维度随时间的平滑趋势水平。"
+  },
+  {
+   "var": "lowessfivepointL",
+   "meaning": "连续变量；为五点量表中 L 维度得分的 lowess 平滑拟合值，取值范围依原始量表而定，表示该维度得分的平滑水平。"
+  },
+  {
+   "var": "lowessfivepointCL",
+   "meaning": "连续变量；为五点量表中 CL 维度得分的 lowess 平滑拟合值，取值范围依原始量表而定，表示该维度得分的平滑水平。"
+  },
+  {
+   "var": "lowessfivepointC",
+   "meaning": "连续变量；为五点量表中 C 维度得分的 lowess 平滑拟合值，取值范围依原始量表而定，表示该维度得分的平滑水平。"
+  },
+  {
+   "var": "lowessfivepointCR",
+   "meaning": "连续变量；为五点量表中 CR 维度得分的 lowess 平滑拟合值，取值范围依原始量表而定，表示该维度得分的平滑水平。"
+  },
+  {
+   "var": "lowessfivepointR",
+   "meaning": "连续变量；为五点量表中 R 维度得分的 lowess 平滑拟合值，取值范围依原始量表而定，表示该维度得分的平滑水平。"
+  },
+  {
+   "var": "R",
+   "meaning": "连续变量；五点量表中 R 维度的原始得分，取值范围依量表定义，分数高低反映该维度所测属性的强弱。"
+  },
+  {
+   "var": "CR",
+   "meaning": "连续变量；五点量表中 CR 维度的原始得分，取值范围依量表定义，分数高低反映该维度所测属性的强弱。"
+  },
+  {
+   "var": "C",
+   "meaning": "连续变量；五点量表中 C 维度的原始得分，取值范围依量表定义，分数高低反映该维度所测属性的强弱。"
+  },
+  {
+   "var": "CL",
+   "meaning": "连续变量；五点量表中 CL 维度的原始得分，取值范围依量表定义，分数高低反映该维度所测属性的强弱。"
+  },
+  {
+   "var": "L",
+   "meaning": "连续变量；五点量表中 L 维度的原始得分，取值范围依量表定义，分数高低反映该维度所测属性的强弱。"
+  },
+  {
+   "var": "VRLdelta",
+   "meaning": "连续变量；VRL 指标的变化量（差值），取值可正可负，表示该指标在相应时段内的变动幅度与方向。"
+  },
+  {
+   "var": "electionyear",
+   "meaning": "二值变量；取 0/1，标识该观测所在年份是否为（行政首脑）选举年。"
+  },
+  {
+   "var": "electionyearleg",
+   "meaning": "二值变量；取 0/1，标识该观测所在年份是否为立法机构选举年。"
+  },
+  {
+   "var": "VRLelectionyear",
+   "meaning": "连续变量；VRL 指标与选举年标识的交互/组合取值，数值随 VRL 水平与是否选举年而变化。"
+  },
+  {
+   "var": "leftideoldum",
+   "meaning": "二值变量；取 0/1，标识该观测是否属于左翼意识形态类别（虚拟变量）。"
+  },
+  {
+   "var": "_Icountry_2",
+   "meaning": "二值变量；取 0/1，标识该观测是否属于第 2 个国家类别（国家虚拟变量）。"
+  },
+  {
+   "var": "_Icountry_3",
+   "meaning": "二值变量；取 0/1，标识该观测是否属于第 3 个国家类别（国家虚拟变量）。"
+  },
+  {
+   "var": "_Icountry_4",
+   "meaning": "二值变量；取 0/1，标识该观测是否属于第 4 个国家类别（国家虚拟变量）。"
+  },
+  {
+   "var": "_Icountry_5",
+   "meaning": "二值变量；取 0/1，标识该观测是否属于第 5 个国家类别（国家虚拟变量）。"
+  },
+  {
+   "var": "_Icountry_6",
+   "meaning": "二值变量；取 0/1，标识该观测是否属于第 6 个国家类别（国家虚拟变量）。"
+  },
+  {
+   "var": "_Icountry_7",
+   "meaning": "二值变量；取 0/1，标识该观测是否属于第 7 个国家类别（国家虚拟变量）。"
+  },
+  {
+   "var": "_Icountry_8",
+   "meaning": "二值变量；取 0/1，标识该观测是否属于第 8 个国家类别（国家虚拟变量）。"
+  },
+  {
+   "var": "_Icountry_9",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第9个国家的指示变量或编码）"
+  },
+  {
+   "var": "_Icountry_10",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第10个国家的指示变量或编码）"
+  },
+  {
+   "var": "_Icountry_11",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第11个国家的指示变量或编码）"
+  },
+  {
+   "var": "_Icountry_12",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第12个国家的指示变量或编码）"
+  },
+  {
+   "var": "_Icountry_13",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第13个国家的指示变量或编码）"
+  },
+  {
+   "var": "_Icountry_14",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第14个国家的指示变量或编码）"
+  },
+  {
+   "var": "_Icountry_15",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第15个国家的指示变量或编码）"
+  },
+  {
+   "var": "_Icountry_16",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第16个国家的指示变量或编码）"
+  },
+  {
+   "var": "_Icountry_17",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第17个国家的指示变量或编码）"
+  },
+  {
+   "var": "_Icountry_18",
+   "meaning": "分类变量：受访者所在国家/地区编码，取值为调查国家/地区代码（第18个国家的指示变量或编码）"
+  },
+  {
+   "var": "_mi",
+   "meaning": "标识变量：数据集中某一分组或匹配单元的编号/标识码"
+  },
+  {
+   "var": "_mj",
+   "meaning": "标识变量：数据集中某一分组或匹配单元的编号/标识码"
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "paper_id": "Cingranelli_BritJournPoliSci_2014_qg47",
+ "reference_d": 0.1624,
+ "target_definition": "Reliance on Taxes（tax_rev_new）对人身完整性权利保护水平（ciri_physint，有序）的效应，以 ordered probit 系数对应的 z 值换算为 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入数据文件",
+   "description": "用 haven 读取工作目录下的 Stata dta 文件，返回原始数据框。适用于后续需要清洗与建模的原始数据载入场景，输出为保留原始变量与类型的 data.frame。",
+   "input": "S0007123413000070sup002.dta（论文目录下）",
+   "output": "rep_data 原始数据框",
+   "code": "library(haven)\nlibrary(dplyr)\nlibrary(MASS)\n\nrep_data <- read_dta(\"S0007123413000070sup002.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction+variable_construction",
+   "name": "清洗与构造变量",
+   "description": "基于 dplyr 对数据框做类型转换、按年份与取值条件筛选样本，并对指定变量取自然对数生成新变量。适用于建模前的样本限制与变量构造，输出为清洗后的数据框。",
+   "input": "rep_data 原始数据框",
+   "output": "清洗后的 rep_data（含 income_log）",
+   "code": "rep_data <- rep_data %>%\n  mutate(year = as.integer(year)) %>%\n  filter(year != 2008) %>%\n  filter(is.na(tax_rev_new) | tax_rev_new <= 100) %>%\n  mutate(income_log = log(income))"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "有序逻辑回归估计",
+   "description": "用 MASS 包的 polr 拟合累积链接有序逻辑回归（logit 链接），以有序因子为因变量，纳入滞后项与多个协变量，并计算 Hessian 以获取标准误。适用于有序分类结局的回归建模，输出为含系数与检验统计量的模型对象。",
+   "input": "清洗后的 rep_data",
+   "output": "polr 模型对象 model",
+   "code": "model <- polr(\n  as.factor(ciri_physint) ~ ciri_physint_lag +\n    tax_rev_new +\n    tot_rev_new +\n    log_pop +\n    income_log +\n    p_democ +\n    extconf +\n    intconf +\n    ukcol,\n  data = rep_data,\n  Hess = TRUE\n)"
+  },
+  {
+   "id": "s04",
+   "type": "effect_size_conversion",
+   "name": "换算 Cohen's d",
+   "description": "从有序回归模型中提取目标系数的 z 检验统计量与有效样本量，先按 r = tanh(|z|·√(1/(n−3)))·sign(z) 换算为相关系数，再按 d = 2r/√(1−r²) 转为 Cohen's d 并保留符号。适用于将回归系数检验统计量标准化为效应量，输出为 r 与 d 两个数值。",
+   "input": "polr 模型对象 model",
+   "output": "z_val、n_obs、d_est",
+   "code": "z_val <- summary(model)$coefficients[\"tax_rev_new\", \"t value\"]\nn_obs <- nrow(model$model)\n\nr_val <- tanh(abs(z_val) * sqrt(1 / (n_obs - 3))) * sign(z_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "s05",
+   "type": "reporting",
+   "name": "输出统计结果",
+   "description": "按固定文本格式将检验统计量、自由度、样本量与 Cohen's d 效应量打印到控制台。适用于结果汇总与日志记录，输出为格式化字符串。",
+   "input": "z_val、n_obs、d_est",
+   "output": "标准输出文本（RESULT 与 COHENS_D 行）",
+   "code": "cat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z_val, 0.0, n_obs))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "target_d": 0.1561,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

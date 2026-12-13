@@ -1,0 +1,64 @@
+{
+ "paper_id": "Ku_JournEnvPsych_2014_YpZZ",
+ "reference_d": -1.0965,
+ "target_definition": "内在（相对外在）价值观组与外在价值观组在保护环境支付意愿（WTP）上的均值差异，以独立样本 t 检验（方差齐性）估计并换算为 multi100 口径的 Cohen's d，符号保留（内在组减外在组）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入统计软件数据",
+   "description": "读取统计软件格式的数据文件，逐列去除变量标签并强制转换为数值型，最终整理为数据框。适用于需要将带标签的原始数据转为纯数值矩阵的预处理场景，输出为保留原列名的数值型数据框。",
+   "input": "study 1 revision_1.sav（论文目录下）",
+   "output": "数值型 data.frame dat，列名同原始 SPSS 变量名",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(dplyr)\n})\n\nfn  <- \"study 1 revision_1.sav\"\nraw <- read_sav(fn)\n\ndat <- as.data.frame(suppressWarnings(\n  lapply(raw, function(x) as.numeric(haven::zap_labels(x)))\n))\nnames(dat) <- names(raw)"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "多题项均值合成",
+   "description": "对多个题项按行计算算术平均值，构造单一复合分数变量，计算时忽略缺失值。适用于多个指标共同测量同一构念、需合成为总分或均分的场景，输出为逐观测的复合分数向量。",
+   "input": "data.frame dat（含 income_en、tax_en、not_my_money_re）",
+   "output": "data.frame dat（新增 wtp_test 列）",
+   "code": "dat$wtp_test <- rowMeans(cbind(dat$income_en, dat$tax_en,\n                               dat$not_my_money_re), na.rm = TRUE)"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "独立样本t检验",
+   "description": "按二分类分组变量做方差齐性（等方差）独立样本t检验，先剔除任一变量非有限值的观测。输出为t统计量、自由度与有效样本量，适用于比较两组均值的场景。",
+   "input": "data.frame dat（含 wtp_test、gp_E_I）",
+   "output": "标量 tval、dfval、n",
+   "code": "x  <- dat$wtp_test\ngg <- dat$gp_E_I\nok <- is.finite(x) & is.finite(gg)\ntt <- suppressWarnings(t.test(x[ok] ~ gg[ok], var.equal = TRUE))\ntval <- unname(tt$statistic)\ndfval <- unname(tt$parameter)\nn <- sum(ok)"
+  },
+  {
+   "id": "s04",
+   "type": "effect_size_conversion",
+   "name": "t值换算Cohen's d",
+   "description": "由t值与自由度按 r = √(t²/(t²+df))·sign(t) 换算点二列相关，再按 d = 2r/√(1−r²) 转为Cohen's d并保留符号。适用于仅有t检验汇总统计量、需标准化均值差效应量的场景，输出为带符号的d值。",
+   "input": "标量 tval、dfval",
+   "output": "标量 d_est（Cohen's d，带符号）",
+   "code": "r <- sqrt(tval^2 / (tval^2 + dfval))\nd_est <- 2 * r / sqrt(1 - r^2) * sign(tval)"
+  },
+  {
+   "id": "s05",
+   "type": "reporting",
+   "name": "输出检验与效应量",
+   "description": "按固定文本格式打印检验统计量、自由度、样本量与Cohen's d效应量。适用于将检验结果与效应量统一输出为可解析的纯文本记录，输出为格式化字符串行。",
+   "input": "标量 tval、dfval、n、d_est",
+   "output": "控制台打印 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, dfval, n))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "target_d": -1.0965,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

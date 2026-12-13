@@ -1,0 +1,64 @@
+{
+ "paper_id": "Anderson_AmEcoJourn_2011_bLe8",
+ "reference_d": 0.5746,
+ "target_definition": "居住在以低种姓（BAC）为主的村庄对农户农业收入（cropincacre）的效应，以 domlow 系数衡量，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "Anderson_AmEcoJourn_2011_bLe8_s01",
+   "type": "data_loading",
+   "name": "读入户级数据并做完整案例筛选",
+   "description": "用 haven::read_dta 读入 household.dta，保留分析所需变量（cropincacre, literate, totland, bihar, caste4, caste5, domlow）以及聚类变量 village，并对这些变量做 complete.cases 筛选，得到分析样本 d 与样本量 n。适用于所有后续回归与聚类稳健推断的起点。输入：household.dta；输出：清洗后的数据框 d 与整数 n。",
+   "input": "household.dta",
+   "output": "d（完整案例样本数据框）、n（样本量）",
+   "code": "suppressMessages(library(haven))\n\nd <- read_dta(\"household.dta\")\nvars <- c(\"cropincacre\", \"literate\", \"totland\", \"bihar\", \"caste4\", \"caste5\", \"domlow\")\nd <- d[complete.cases(d[vars]), c(vars, \"village\")]\nn <- nrow(d)"
+  },
+  {
+   "id": "Anderson_AmEcoJourn_2011_bLe8_s02",
+   "type": "estimator",
+   "name": "拟合农业收入 OLS 回归并提取设计矩阵与残差",
+   "description": "以 cropincacre 为因变量，对 literate、totland、bihar、caste4、caste5、domlow 做普通最小二乘回归；随后提取模型矩阵 X、残差 u、参数个数 k、系数向量 b，以及聚类变量 village 的组数 G。适用于需要手工计算聚类稳健方差的情形。输入：清洗后的数据框 d；输出：X、u、k、b、G。",
+   "input": "d（含 cropincacre 及全部协变量的数据框）",
+   "output": "X（模型矩阵）、u（残差）、k（参数个数）、b（系数向量）、G（村庄聚类数）",
+   "code": "m <- lm(cropincacre ~ literate + totland + bihar + caste4 + caste5 + domlow, data = d)\nX <- model.matrix(m)\nu <- resid(m)\nk <- ncol(X)\nb <- coef(m)\nG <- length(unique(d$village))"
+  },
+  {
+   "id": "Anderson_AmEcoJourn_2011_bLe8_s03",
+   "type": "se_adjustment",
+   "name": "按村庄聚类计算稳健方差（带有限样本校正）",
+   "description": "手工构造聚类稳健方差：对每个村庄 g 计算 score 外积和 meat = Σ_g s_g s_g'，其中 s_g = X_g' u_g；bread = (X'X)^{-1}；有限样本校正因子 cadj = G/(G-1) * (n-1)/(n-k)；最终 V = cadj * bread %*% meat %*% bread，并取对角线平方根得到标准误 se。适用于按 village 聚类的面板/横截面回归推断。输入：X、u、k、n、G、d$village；输出：V（方差协方差矩阵）、se（标准误向量）。",
+   "input": "X、u、k、n、G、d$village",
+   "output": "V（聚类稳健方差协方差矩阵）、se（聚类稳健标准误）",
+   "code": "meat <- matrix(0, k, k)\nfor (g in unique(d$village)) {\n  idx <- which(d$village == g)\n  s <- crossprod(X[idx, , drop = FALSE], u[idx])\n  meat <- meat + tcrossprod(s)\n}\nbread <- solve(crossprod(X))\ncadj <- G / (G - 1) * (n - 1) / (n - k)\nV <- cadj * (bread %*% meat %*% bread)\nse <- sqrt(diag(V))"
+  },
+  {
+   "id": "Anderson_AmEcoJourn_2011_bLe8_s04",
+   "type": "effect_size_conversion",
+   "name": "由 t 统计量换算 Cohen's d",
+   "description": "取 domlow 系数与其聚类稳健标准误计算 t 值 t_dom；以 df_use = G-1 为自由度，先算 r = sqrt(t^2/(t^2+df))，再换算为 Cohen's d = 2r/sqrt(1-r^2)，符号随 t 保留。适用于把回归系数 t 统计量统一到 multi100 的 d 口径。输入：b、se、G；输出：t_dom、df_use、dval。",
+   "input": "b（系数向量）、se（标准误向量）、G（聚类数）",
+   "output": "t_dom（domlow 的 t 值）、df_use（自由度）、dval（Cohen's d）",
+   "code": "t_dom <- b[\"domlow\"] / se[\"domlow\"]\n\ndf_use <- G - 1\nr <- sqrt(t_dom^2 / (t_dom^2 + df_use))\ndval <- 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Anderson_AmEcoJourn_2011_bLe8_s05",
+   "type": "reporting",
+   "name": "打印 domlow 系数、稳健标准误、t 值与 Cohen's d",
+   "description": "输出 domlow 的系数、聚类稳健标准误、t 值、样本量 n 与聚类数 G；再以固定格式打印 COHENS_D 与 STAT_INFO（统计量类型、t 值、自由度、样本量），供 multi100 结果解析。适用于分析末尾的结果汇报。输入：b、se、t_dom、n、G、dval、df_use；输出：控制台文本。",
+   "input": "b、se、t_dom、n、G、dval、df_use",
+   "output": "控制台打印的系数摘要、COHENS_D 行与 STAT_INFO 行",
+   "code": "cat(sprintf(\"domlow: coef=%.2f robustSE=%.2f t=%.4f, n=%d, clusters=%d\\n\",\n            b[\"domlow\"], se[\"domlow\"], t_dom, n, G))\ncat(sprintf('COHENS_D %.4f\\n', dval))\ncat(sprintf('STAT_INFO %s %.6f df=%.1f n=%d\\n', \"t\", t_dom, df_use, n))"
+  }
+ ],
+ "pipeline_order": [
+  "Anderson_AmEcoJourn_2011_bLe8_s01",
+  "Anderson_AmEcoJourn_2011_bLe8_s02",
+  "Anderson_AmEcoJourn_2011_bLe8_s03",
+  "Anderson_AmEcoJourn_2011_bLe8_s04",
+  "Anderson_AmEcoJourn_2011_bLe8_s05"
+ ],
+ "target_d": 0.5746,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "paper_id": "Angrist_AmEcoRev_2009_Gv3O",
+ "reference_d": 0.0802,
+ "target_definition": "在女生样本中，学校层面随机分配的成就奖项目（treated）对通过 Bagrut 考试（zakaibag）的效应，以聚类稳健 t 值换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Angrist_AmEcoRev_2009_Gv3O_s01",
+   "type": "data_loading",
+   "name": "读入分析数据并数值化关键变量",
+   "description": "从论文目录读取已构建好的分析数据集 final_data.csv（字符串不转因子），并把 zakaibag、treated、girl、school_id 四个关键变量强制转为数值型（若存在）。适用于所有后续分析开始前的数据准备阶段。输入：final_data.csv；输出：内存中的 data.frame dat，关键变量为数值型。",
+   "input": "final_data.csv（论文目录下）",
+   "output": "data.frame dat，zakaibag/treated/girl/school_id 为数值型",
+   "code": "suppressPackageStartupMessages(library(estimatr))\ndat <- read.csv(\"final_data.csv\", stringsAsFactors = FALSE)\nfor (v in c(\"zakaibag\", \"treated\", \"girl\", \"school_id\")) {\n  if (v %in% names(dat)) dat[[v]] <- as.numeric(dat[[v]])\n}"
+  },
+  {
+   "id": "Angrist_AmEcoRev_2009_Gv3O_s02",
+   "type": "sample_restriction",
+   "name": "筛选女生样本并做完整案例限制",
+   "description": "从全样本中保留女生（girl == 1）子样本，并进一步只保留 zakaibag、treated、school_id 三个分析变量均无缺失的完整案例。适用于目标量限定在女生子样本、且估计需要非缺失观测的情形。输入：data.frame dat；输出：女生完整案例 data.frame g。",
+   "input": "data.frame dat",
+   "output": "data.frame g（女生、分析变量无缺失）",
+   "code": "g <- subset(dat, girl == 1)\ng <- g[complete.cases(g[, c(\"zakaibag\", \"treated\", \"school_id\")]), ]"
+  },
+  {
+   "id": "Angrist_AmEcoRev_2009_Gv3O_s03",
+   "type": "estimator+se_adjustment",
+   "name": "学校层面聚类稳健的 OLS 处理效应估计",
+   "description": "在女生样本上以 zakaibag 对 treated 做简单 OLS 回归，标准误按 school_id 聚类并使用 Stata 风格（se_type = \"stata\"）的聚类稳健方差。适用于处理在 school 层面随机分配、需要学校层面聚类推断的场景。输入：data.frame g；输出：lm_robust 拟合对象 m（含系数表与 nobs）。",
+   "input": "data.frame g",
+   "output": "lm_robust 对象 m",
+   "code": "m <- lm_robust(zakaibag ~ treated, data = g, clusters = school_id, se_type = \"stata\")"
+  },
+  {
+   "id": "Angrist_AmEcoRev_2009_Gv3O_s04",
+   "type": "effect_size_conversion",
+   "name": "由 t 值与自由度换算 Cohen's d 并打印结果",
+   "description": "从聚类稳健回归系数表中取出 treated 的 t 值，用样本量 n 计算残差自由度 df = n - 2，先由 t 与 df 反推点二列相关 r = sqrt(t^2/(t^2+df))，再换算为 Cohen's d = 2r/sqrt(1-r^2) 并保留 t 的符号；同时打印 RESULT 行（t、df、n）与 COHENS_D 行。适用于需要把回归 t 统计量统一换算为 multi100 口径效应量的报告阶段。输入：lm_robust 对象 m；输出：控制台打印的 t 值、df、n 及 COHENS_D 数值 d_est。",
+   "input": "lm_robust 对象 m",
+   "output": "打印 RESULT 与 COHENS_D；变量 d_est",
+   "code": "s <- summary(m)$coefficients\ntval <- s[\"treated\", \"t value\"]\nn <- m$nobs\ndf <- n - 2\nr <- sqrt(tval^2 / (tval^2 + df))\nd_est <- 2 * r / sqrt(1 - r^2) * sign(tval)\ncat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', tval, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Angrist_AmEcoRev_2009_Gv3O_s01",
+  "Angrist_AmEcoRev_2009_Gv3O_s02",
+  "Angrist_AmEcoRev_2009_Gv3O_s03",
+  "Angrist_AmEcoRev_2009_Gv3O_s04"
+ ],
+ "target_d": 0.0799,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

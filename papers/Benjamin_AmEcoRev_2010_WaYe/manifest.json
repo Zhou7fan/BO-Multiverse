@@ -1,0 +1,14 @@
+{
+ "paper_id": "Benjamin_AmEcoRev_2010_WaYe",
+ "target_d": 0.8249,
+ "original_statistic_report": "3.4261",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Experiment1.dta",
+  "Experiment2_Temple.dta",
+  "Experiment2_UM.dta",
+  "R Container - Benjamin_AmEcoRev_2010_WaYe.RData"
+ ],
+ "status": "todo"
+}

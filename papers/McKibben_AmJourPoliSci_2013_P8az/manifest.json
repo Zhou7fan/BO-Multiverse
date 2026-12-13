@@ -1,0 +1,13 @@
+{
+ "paper_id": "McKibben_AmJourPoliSci_2013_P8az",
+ "target_d": 0.5307,
+ "original_statistic_report": "6.3451",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "McKibben_AJPS Bargaining Strategies data.tab",
+  "codebook.txt",
+  "kirpsza.txt"
+ ],
+ "status": "todo"
+}

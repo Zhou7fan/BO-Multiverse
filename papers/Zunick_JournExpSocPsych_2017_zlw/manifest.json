@@ -1,0 +1,11 @@
+{
+ "paper_id": "Zunick_JournExpSocPsych_2017_zlw",
+ "target_d": 0.6551,
+ "original_statistic_report": "2.7011",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Zunick_GranadosSamayoa_Fazio_JESP2017_WorkingData.sav"
+ ],
+ "status": "todo"
+}

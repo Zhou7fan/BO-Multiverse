@@ -1,0 +1,25 @@
+{
+ "paper_id": "Alves_PsychologSci_2018_AvOr",
+ "target_d": 0.4867,
+ "original_statistic_report": "12.0229",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Exp1.csv",
+  "Exp1.dat",
+  "Exp2.csv",
+  "Exp2.dat",
+  "Exp2_new.dat",
+  "Exp3.csv",
+  "Exp3.dat",
+  "brm_mod_1.rds",
+  "brm_mod_1_int.rds",
+  "brm_mod_2.rds",
+  "brm_mod_2_int.rds",
+  "brm_mod_3.rds",
+  "brm_mod_3_int_only.rds",
+  "brm_mod_3_phi_freq.rds",
+  "brm_mod_3_phi_only.rds"
+ ],
+ "status": "todo"
+}

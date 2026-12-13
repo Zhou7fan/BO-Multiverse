@@ -1,0 +1,74 @@
+{
+ "paper_id": "McDevitt_JournPoliEco_2014_yQeR",
+ "reference_d": -0.2836,
+ "target_definition": "以公司名称首字母是否为 A 或数字（first_A）分组的平均服务投诉数（complaints_2008）差异，换算为 multi100 口径的 Cohen's d，符号保留（first_A 组减非 first_A 组）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入数据转数据框",
+   "description": "读取统计软件专用格式的数据文件并转换为普通数据框，便于后续在通用数据框结构上做变量处理与分析。输入为外部数据文件，输出为数据框对象。",
+   "input": "final_data.dta",
+   "output": "df（data.frame，全部原始变量）",
+   "code": "df <- haven::read_dta(\"final_data.dta\")\ndf <- as.data.frame(df)"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "变量转数值型",
+   "description": "将指定变量强制转换为数值型，以便进行数值运算与统计建模。输入为数据框及待转换变量，输出为相应列已转为数值型的数据框。",
+   "input": "df",
+   "output": "df（complaints_2008、first_A 为 numeric）",
+   "code": "df$complaints_2008 <- as.numeric(df$complaints_2008)\ndf$first_A <- as.numeric(df$first_A)"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "构造完整案例样本",
+   "description": "按列表删除法仅保留指定变量均非缺失的观测，并抽取所需列构成分析样本。输入为数据框与变量集合，输出为完整案例子集数据框。",
+   "input": "df",
+   "output": "dat（complaints_2008、first_A 完整案例）",
+   "code": "dat <- df[complete.cases(df$complaints_2008, df$first_A), c(\"complaints_2008\", \"first_A\")]"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "等方差两样本t检验",
+   "description": "按二分组变量做等方差（pooled variance）两样本 t 检验，输出 t 统计量、自由度与分组均值差异。适用于两组独立样本且假定方差齐性的均值比较。",
+   "input": "dat",
+   "output": "tt（t.test 结果对象）",
+   "code": "tt <- t.test(complaints_2008 ~ first_A, data = dat, var.equal = TRUE)"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "t统计量换算Cohen's d",
+   "description": "由 t 统计量与自由度按 r = √(t²/(t²+df))·sign(t) 计算点二列相关，再按 d = 2r/√(1−r²) 换算为保留符号的 Cohen's d。输入为 t 值、自由度与样本量，输出相关系数与标准化均值差效应量。",
+   "input": "tt, dat",
+   "output": "t_val, df_val, n, d_est",
+   "code": "t_val <- unname(tt$statistic)\ndf_val <- unname(tt$parameter)\nn <- nrow(dat)\n\nr <- sqrt(t_val^2 / (t_val^2 + df_val))\nd_est <- sign(t_val) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印统计量与效应量",
+   "description": "按固定文本格式输出检验统计量、自由度、样本量与效应量估计值，便于日志记录与结果核对。输入为数值型统计结果，输出为格式化文本行。",
+   "input": "t_val, df_val, n, d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf(\"RESULT stat=t value=%.6f df=%.1f n=%d\\n\", t_val, df_val, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": -0.2836,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

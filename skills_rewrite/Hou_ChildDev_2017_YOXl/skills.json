@@ -1,0 +1,74 @@
+{
+ "paper_id": "Hou_ChildDev_2017_YOXl",
+ "reference_d": 0.1965,
+ "target_definition": "Wave 1 父亲感知歧视经由 Wave 1 父亲抑郁症状与 Wave 2 母亲对孩子的敌意到 Wave 2 青少年抑郁症状的特定间接效应（标准化 beta = .015），换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "载入已拟合模型",
+   "description": "在独立环境中加载建模包并从保存的 R 数据文件读取首个已拟合模型对象，供后续参数提取使用。适用于已有持久化模型对象的场景，输出为模型对象。",
+   "input": "model1_r.EST_BS.RData（论文目录内）",
+   "output": "lavaan 模型对象 obj",
+   "code": "suppressPackageStartupMessages(library(lavaan))\ne <- new.env()\nload(\"model1_r.EST_BS.RData\", envir = e)\nobj <- e[[ls(e)[1]]]"
+  },
+  {
+   "id": "s02",
+   "type": "estimator",
+   "name": "提取路径检验统计量",
+   "description": "调用参数估计接口获取含标准误与 z 统计量的参数估计表，按标签定位目标路径并取其检验统计量。适用于结构方程模型路径显著性评估，输出为单个 z 值。",
+   "input": "lavaan 模型对象 obj",
+   "output": "标量 zval",
+   "code": "pe <- lavaan::parameterEstimates(obj, se = TRUE, zstat = TRUE)\ni <- which(pe$label == \"A2P6C1\")[1]\nzval <- pe$z[i]"
+  },
+  {
+   "id": "s03",
+   "type": "data_loading",
+   "name": "读取原始数据",
+   "description": "在数据文件存在且读取依赖包可用时读入原始数据，读取失败则以空值返回。适用于需要原始样本信息的场景，输出为数据框或空对象。",
+   "input": "Hou 2017 CD.sav（论文目录内）",
+   "output": "数据框 dat 或 NULL",
+   "code": "dat <- NULL\nif (file.exists(\"Hou 2017 CD.sav\") && requireNamespace(\"haven\", quietly = TRUE)) {\n  dat <- tryCatch(haven::read_sav(\"Hou 2017 CD.sav\"), error = function(e) NULL)\n}"
+  },
+  {
+   "id": "s04",
+   "type": "variable_construction",
+   "name": "确定样本量",
+   "description": "优先取原始数据的行数作为样本量，若原始数据缺失则从已拟合模型对象中提取观测数。适用于效应量换算前的样本量确定，输出为整数样本量。",
+   "input": "数据框 dat 或 lavaan 模型对象 obj",
+   "output": "整数 n",
+   "code": "if (!is.null(dat)) {\n  n <- nrow(dat)\n} else {\n  n <- lavaan::lavInspect(obj, \"nobs\")[[1]]\n}"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "统计量换算效应量",
+   "description": "由 z 检验统计量与样本量按 r = tanh(|z|·√(1/(n−3))) 换算相关系数，再按 d = 2r/√(1−r²) 并保留 z 的符号换算为 Cohen's d。适用于仅有检验统计量与样本量的效应量估计，输出为带符号的 d 值。",
+   "input": "标量 zval、整数 n",
+   "output": "标量 d_est",
+   "code": "r <- tanh(abs(zval) * sqrt(1 / (n - 3)))\nd_est <- 2 * r / sqrt(1 - r^2) * sign(zval)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "输出结果行",
+   "description": "按固定格式打印检验统计量、样本量与 Cohen's d 的结果行。适用于分析流程末尾的结果汇报，输出为格式化文本。",
+   "input": "标量 zval、整数 n、标量 d_est",
+   "output": "标准输出文本（RESULT 与 COHENS_D 行）",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f n=%d\\n', 'z', zval, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.1993,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

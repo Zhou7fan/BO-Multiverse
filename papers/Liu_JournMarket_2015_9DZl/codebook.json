@@ -1,0 +1,64 @@
+{
+ "paper_id": "Liu_JournMarket_2015_9DZl",
+ "data_files": [
+  "Liu Lamberton Haws JM 2015 Study 1a Data - Blinded.sav"
+ ],
+ "codebook": [
+  {
+   "var": "ParticipantNumber",
+   "meaning": "参与者编号；标识变量，取值为参与者序号。"
+  },
+  {
+   "var": "ResponseID",
+   "meaning": "问卷响应编号；标识变量，取值为每次作答的唯一标识。"
+  },
+  {
+   "var": "StartDate",
+   "meaning": "作答开始日期；日期型标识，记录问卷开始填写的时间。"
+  },
+  {
+   "var": "EndDate",
+   "meaning": "作答结束日期；日期型标识，记录问卷完成填写的时间。"
+  },
+  {
+   "var": "condition",
+   "meaning": "实验条件；分类变量，0=仅致谢，1=5美分致谢。"
+  },
+  {
+   "var": "review_word_count",
+   "meaning": "评价文本字数；计数变量，取值为所写评价的字数。"
+  },
+  {
+   "var": "dv1",
+   "meaning": "被感激程度评分；连续变量，1=完全不感激至7=非常感激，分数越高表示越感到被感激。"
+  },
+  {
+   "var": "dv2",
+   "meaning": "被重视程度评分；连续变量，1=完全不重视至7=非常重视，分数越高表示越感到被重视。"
+  },
+  {
+   "var": "dv3",
+   "meaning": "满意程度评分；连续变量，1=完全不满意至7=非常满意，分数越高表示越满意。"
+  },
+  {
+   "var": "age",
+   "meaning": "年龄；连续变量，取值为参与者的年龄（岁）。"
+  },
+  {
+   "var": "gender",
+   "meaning": "性别；分类变量，1=男，2=女。"
+  },
+  {
+   "var": "dv_index3",
+   "meaning": "三项评分合成指标；连续变量，取值为dv1、dv2、dv3的合成得分，分数越高表示总体感受越积极。"
+  },
+  {
+   "var": "exclude",
+   "meaning": "是否排除；二值变量，0=纳入（完成研究），1=排除（未完成研究）。"
+  },
+  {
+   "var": "filter_$",
+   "meaning": "筛选标记；二值变量，0=未选中，1=选中。"
+  }
+ ]
+}

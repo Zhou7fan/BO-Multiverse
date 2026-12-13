@@ -1,0 +1,74 @@
+{
+ "paper_id": "Pastötter_Cognition_2013_EQxa",
+ "reference_d": 0.5047,
+ "target_definition": "在主动框架（frame==0）条件下，正性情绪与负性情绪被试对道德困境做出功利性（yes）判断的比例差异，以独立样本 t 检验统计量换算为 Cohen's d（d = 2t/√df），符号保留（正性减负性）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据文件",
+   "description": "从指定路径定位并读入结构化数据文件，返回包含多列的原始数据框。适用于分析前的数据载入步骤，输入为文件路径，输出为数据框对象。",
+   "input": "论文目录下的 Data_Exp1.csv（或 Data/Data_Exp1.csv）",
+   "output": "Data 数据框（含 frame、mood、decision 列）",
+   "code": "suppressPackageStartupMessages(library(readr))\n\ndata_path <- \"Data_Exp1.csv\"\nif (!file.exists(data_path)) {\n  data_path <- file.path(\"Data\", \"Data_Exp1.csv\")\n}\n\nData <- read_csv(data_path, show_col_types = FALSE)"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "按条件筛选样本",
+   "description": "依据某分类变量的取值保留满足条件的行，形成后续分析用的子集数据框。适用于需要限定分析样本范围的场景，输入为数据框与筛选条件，输出为子集数据框。",
+   "input": "Data 数据框",
+   "output": "ActiveData 数据框（仅 frame == 0 的被试）",
+   "code": "ActiveData <- Data[Data$frame == 0, ]"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "变量数值化并分组",
+   "description": "将指定列强制转换为数值型，并按分组变量取值拆分为两个因变量向量。适用于准备两组比较数据的场景，输入为数据框，输出为数值化的数据框与两个分组向量。",
+   "input": "ActiveData 数据框",
+   "output": "positive_decisions、negative_decisions 数值向量",
+   "code": "ActiveData$mood <- as.numeric(ActiveData$mood)\nActiveData$decision <- as.numeric(ActiveData$decision)\n\npositive_decisions <- ActiveData$decision[ActiveData$mood == 0]\nnegative_decisions <- ActiveData$decision[ActiveData$mood == 1]"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "独立样本t检验",
+   "description": "对两组独立样本均值做等方差（pooled）双样本 t 检验，输出含 t 统计量与自由度的检验结果对象。适用于两组连续因变量的均值差异检验，输入为两个数值向量。",
+   "input": "positive_decisions、negative_decisions 数值向量",
+   "output": "t_res（htest 对象）",
+   "code": "t_res <- t.test(positive_decisions, negative_decisions, var.equal = TRUE)"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "t值换算Cohen's d",
+   "description": "从 t 检验结果中提取 t 统计量与自由度，按 d = 2t/√df 换算为保留符号的 Cohen's d 效应量。适用于独立样本等方差 t 检验后的效应量估计，输入为检验结果对象，输出为标量效应量。",
+   "input": "t_res（htest 对象）、ActiveData 数据框",
+   "output": "t_val、df_val、n_val、d_est 标量",
+   "code": "t_val <- unname(t_res$statistic)\ndf_val <- unname(t_res$parameter)\nn_val <- nrow(ActiveData)\nd_est <- 2 * t_val / sqrt(df_val)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印检验与效应量",
+   "description": "按固定文本格式输出检验统计量、自由度、样本量与换算后的效应量。适用于结果汇报环节，输入为统计量与效应量数值，输出为格式化文本行。",
+   "input": "t_val、df_val、n_val、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', t_val, df_val, n_val))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.5047,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

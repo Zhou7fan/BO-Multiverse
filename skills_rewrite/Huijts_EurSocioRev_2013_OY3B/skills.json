@@ -1,0 +1,44 @@
+{
+ "paper_id": "Huijts_EurSocioRev_2013_OY3B",
+ "reference_d": 0.8642,
+ "target_definition": "跨国多层模型中，'与子女同住 × 社会对无子女的不认可程度' 交互项对心理幸福感的效应，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "effect_size_conversion",
+   "name": "t值转Cohen's d",
+   "description": "由 t 检验统计量及其自由度换算标准化效应量 Cohen's d，先按 r = √(t²/(t²+df)) 得到相关系数，再用 d = 2r/√(1−r²) 换算并保留 t 的符号方向。适用于仅有 t 值与自由度的场景，输入 t 与 df，输出带符号的 d。",
+   "input": "t 统计量（数值）与自由度 df（数值）",
+   "output": "Cohen's d（数值，符号与 t 一致）",
+   "code": "d_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "s02",
+   "type": "effect_size_conversion",
+   "name": "录入统计量算效应量",
+   "description": "录入检验统计量类型、统计量取值、自由度与样本量，调用 t 值到 Cohen's d 的换算函数得到标准化效应量。适用于已有汇总统计量而无原始数据的场景，输出单个 d 估计值。",
+   "input": "无外部数据；使用上一步定义的 d_t 函数",
+   "output": "d_est：交互项效应的 Cohen's d",
+   "code": "stat_type <- \"t\"\nstat_value <- 2.4350\ndf_value <- 31.7562\nn_value <- 10477L\n\nd_est <- d_t(stat_value, df_value)"
+  },
+  {
+   "id": "s03",
+   "type": "reporting",
+   "name": "打印结果摘要",
+   "description": "将统计量类型、统计量取值、自由度、样本量与效应量按固定格式输出为文本行，效应量保留四位小数。适用于结果汇总与日志记录，输入为上述统计量与效应量，输出标准文本。",
+   "input": "stat_type、stat_value、df_value、n_value、d_est",
+   "output": "控制台文本：RESULT 行与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', stat_type, stat_value, df_value, n_value))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03"
+ ],
+ "target_d": 0.8642,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

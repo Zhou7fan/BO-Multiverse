@@ -1,0 +1,11 @@
+{
+ "paper_id": "Balcells_JournConflictRes_2014_0P4r",
+ "target_d": 0.1673,
+ "original_statistic_report": "2.5115",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "TRdataset_JCR2014_replication_final.dta"
+ ],
+ "status": "todo"
+}

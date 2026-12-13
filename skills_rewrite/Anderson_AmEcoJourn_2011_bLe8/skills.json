@@ -1,0 +1,64 @@
+{
+ "paper_id": "Anderson_AmEcoJourn_2011_bLe8",
+ "reference_d": 0.5746,
+ "target_definition": "居住在以低种姓（BAC）为主的村庄对农户农业收入（cropincacre）的效应，以 domlow 系数衡量，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据并筛完整案例",
+   "description": "读取指定格式的数据文件，保留分析所需的自变量、因变量与聚类标识变量，并按这些变量的完整案例（listwise deletion）筛选样本，返回可用于后续建模的数据框与样本量。适用于建模前的数据准备阶段。",
+   "input": "household.dta",
+   "output": "d（完整案例样本数据框）、n（样本量）",
+   "code": "suppressMessages(library(haven))\n\nd <- read_dta(\"household.dta\")\nvars <- c(\"cropincacre\", \"literate\", \"totland\", \"bihar\", \"caste4\", \"caste5\", \"domlow\")\nd <- d[complete.cases(d[vars]), c(vars, \"village\")]\nn <- nrow(d)"
+  },
+  {
+   "id": "s02",
+   "type": "estimator",
+   "name": "拟合线性回归并提取量",
+   "description": "以普通最小二乘法（OLS）拟合多变量线性回归模型，提取设计矩阵、残差向量、参数个数、回归系数以及聚类变量的组数。适用于需要后续进行聚类稳健推断的回归分析场景。",
+   "input": "d（含 cropincacre 及全部协变量的数据框）",
+   "output": "X（模型矩阵）、u（残差）、k（参数个数）、b（系数向量）、G（村庄聚类数）",
+   "code": "m <- lm(cropincacre ~ literate + totland + bihar + caste4 + caste5 + domlow, data = d)\nX <- model.matrix(m)\nu <- resid(m)\nk <- ncol(X)\nb <- coef(m)\nG <- length(unique(d$village))"
+  },
+  {
+   "id": "s03",
+   "type": "se_adjustment",
+   "name": "聚类稳健方差计算",
+   "description": "按聚类单元累加得分向量的外积构造 meat 矩阵，结合 bread 矩阵（X'X 的逆）与有限样本校正因子 G/(G−1)·(n−1)/(n−k) 计算聚类稳健协方差矩阵，并取对角线平方根得到标准误。适用于存在组内相关、需聚类稳健推断的 OLS 模型。",
+   "input": "X、u、k、n、G、d$village",
+   "output": "V（聚类稳健方差协方差矩阵）、se（聚类稳健标准误）",
+   "code": "meat <- matrix(0, k, k)\nfor (g in unique(d$village)) {\n  idx <- which(d$village == g)\n  s <- crossprod(X[idx, , drop = FALSE], u[idx])\n  meat <- meat + tcrossprod(s)\n}\nbread <- solve(crossprod(X))\ncadj <- G / (G - 1) * (n - 1) / (n - k)\nV <- cadj * (bread %*% meat %*% bread)\nse <- sqrt(diag(V))"
+  },
+  {
+   "id": "s04",
+   "type": "effect_size_conversion",
+   "name": "t统计量换算效应量",
+   "description": "由回归系数与其稳健标准误计算 t 统计量，以聚类数减一为自由度，按 r = √(t²/(t²+df))·sign(t) 换算为相关系数，再由 d = 2r/√(1−r²) 转换为 Cohen's d 并保留符号。适用于将回归系数效应量化为标准化效应大小的场景。",
+   "input": "b（系数向量）、se（标准误向量）、G（聚类数）",
+   "output": "t_dom（domlow 的 t 值）、df_use（自由度）、dval（Cohen's d）",
+   "code": "t_dom <- b[\"domlow\"] / se[\"domlow\"]\n\ndf_use <- G - 1\nr <- sqrt(t_dom^2 / (t_dom^2 + df_use))\ndval <- 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s05",
+   "type": "reporting",
+   "name": "打印系数与效应量结果",
+   "description": "格式化输出目标系数的估计值、稳健标准误、t 值、样本量与聚类数，并单独打印 Cohen's d 效应量及包含 t 值、自由度与样本量的统计信息行。适用于分析结果的终端汇报与结果留存。",
+   "input": "b、se、t_dom、n、G、dval、df_use",
+   "output": "控制台打印的系数摘要、COHENS_D 行与 STAT_INFO 行",
+   "code": "cat(sprintf(\"domlow: coef=%.2f robustSE=%.2f t=%.4f, n=%d, clusters=%d\\n\",\n            b[\"domlow\"], se[\"domlow\"], t_dom, n, G))\ncat(sprintf('COHENS_D %.4f\\n', dval))\ncat(sprintf('STAT_INFO %s %.6f df=%.1f n=%d\\n', \"t\", t_dom, df_use, n))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "target_d": 0.5746,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

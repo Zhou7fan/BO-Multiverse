@@ -1,0 +1,368 @@
+{
+ "paper_id": "Cleave_ExpEco_2013_Njqj",
+ "data_files": [
+  "data.xlsx"
+ ],
+ "codebook": [
+  {
+   "var": "Treatment (1-4)",
+   "meaning": "（列 Treatment (1-4)）"
+  },
+  {
+   "var": "Envelope number",
+   "meaning": "标识变量，表示信封编号。"
+  },
+  {
+   "var": "Sign up (0, 1, 2, 3, 4)",
+   "meaning": "（列 Sign up (0, 1, 2, 3, 4)）"
+  },
+  {
+   "var": "Interested",
+   "meaning": "二值变量，表示是否表示感兴趣。"
+  },
+  {
+   "var": "Registered 1st request",
+   "meaning": "二值变量，表示是否在首次请求时完成注册。"
+  },
+  {
+   "var": "ExperimentSignUp",
+   "meaning": "二值变量，表示是否报名参加实验。"
+  },
+  {
+   "var": "Enrolled but did not show up to lab",
+   "meaning": "二值变量，表示是否已登记但未到实验室。"
+  },
+  {
+   "var": "Showed up Late to lab",
+   "meaning": "二值变量，表示是否迟到到达实验室。"
+  },
+  {
+   "var": "Participated (lab)",
+   "meaning": "二值变量，表示是否实际参与实验室环节。"
+  },
+  {
+   "var": "Lottery_Class",
+   "meaning": "分类变量，表示抽签类别。"
+  },
+  {
+   "var": "Sent_Class",
+   "meaning": "分类变量，表示发送类别。"
+  },
+  {
+   "var": "Return_10_Class",
+   "meaning": "分类变量，表示 10 单位回报类别。"
+  },
+  {
+   "var": "Return_20_Class",
+   "meaning": "分类变量，表示 20 单位回报类别。"
+  },
+  {
+   "var": "Late(0, 1)",
+   "meaning": "二值变量，取值 0/1，表示是否迟到。"
+  },
+  {
+   "var": "Tutorial Number",
+   "meaning": "标识变量，表示辅导课编号。"
+  },
+  {
+   "var": "Day",
+   "meaning": "分类变量，表示星期几。"
+  },
+  {
+   "var": "Montues",
+   "meaning": "二值变量，表示是否为周一或周二。"
+  },
+  {
+   "var": "Time",
+   "meaning": "分类变量，表示时间段。"
+  },
+  {
+   "var": "Morn",
+   "meaning": "二值变量，表示是否为上午时段。"
+  },
+  {
+   "var": "Tutor",
+   "meaning": "标识变量，表示辅导教师编号。"
+  },
+  {
+   "var": "Tutor_Female",
+   "meaning": "二值变量，表示辅导教师是否为女性。"
+  },
+  {
+   "var": "Tutor Aus/NZ",
+   "meaning": "二值变量，表示辅导教师是否来自澳大利亚或新西兰。"
+  },
+  {
+   "var": "Tutor China (without Provinces)",
+   "meaning": "二值变量，表示辅导教师是否来自中国（不含省份细分）。"
+  },
+  {
+   "var": "Tutor Other (with Provinces)",
+   "meaning": "二值变量，表示辅导教师是否来自其他地区（含省份细分）。"
+  },
+  {
+   "var": "Tutor China (with Provinces)",
+   "meaning": "二值变量，表示辅导教师是否来自中国（含省份细分）。"
+  },
+  {
+   "var": "Tutor Other (without Provinces)",
+   "meaning": "分类变量，表示导师来源是否为除中国各省份以外的其他国家/地区（0/1 编码，1 表示属于该类别）。"
+  },
+  {
+   "var": "Tutor Years In Aus",
+   "meaning": "连续变量，表示导师在澳大利亚的居住或工作年数。"
+  },
+  {
+   "var": "Missing Data (1,0)",
+   "meaning": "二值变量，表示该观测是否存在缺失数据（1 表示缺失，0 表示不缺失）。"
+  },
+  {
+   "var": "Median price'08 (enroll)",
+   "meaning": "连续变量，表示 2008 年按入学（enroll）口径计算的中位价格。"
+  },
+  {
+   "var": "Median price'08 (study)",
+   "meaning": "连续变量，表示 2008 年按学习（study）口径计算的中位价格。"
+  },
+  {
+   "var": "International (0,1)",
+   "meaning": "二值变量，表示是否为学生国际身份（1 表示国际学生，0 表示非国际学生）。"
+  },
+  {
+   "var": "Female",
+   "meaning": "二值变量，表示性别是否为女性（1 表示女性，0 表示非女性）。"
+  },
+  {
+   "var": "Australian/New Zeland",
+   "meaning": "二值变量，表示来源是否为澳大利亚或新西兰（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "China (Without provinces)",
+   "meaning": "二值变量，表示来源是否为中国（不含各省细分，1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Other (with chinese Provinces)",
+   "meaning": "二值变量，表示来源是否为其他类别且将中国各省份单独计入（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "China and Provinces",
+   "meaning": "二值变量，表示来源是否为中国（含各省份细分，1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Other (without provinces)",
+   "meaning": "二值变量，表示来源是否为其他类别且不含中国各省份细分（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "English Language",
+   "meaning": "二值变量，表示语言背景是否为英语（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Chinese Language",
+   "meaning": "二值变量，表示语言背景是否为中文（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Other Language",
+   "meaning": "二值变量，表示语言背景是否为英语和中文以外的其他语言（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Language",
+   "meaning": "分类变量，表示语言背景类别（如英语、中文、其他）。"
+  },
+  {
+   "var": "Private School",
+   "meaning": "二值变量，表示就读学校类型是否为私立学校（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Public School",
+   "meaning": "二值变量，表示就读学校类型是否为公立学校（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Catholic School",
+   "meaning": "二值变量，表示就读学校类型是否为天主教学校（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Commerce",
+   "meaning": "二值变量，表示专业领域是否为商科（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Arts",
+   "meaning": "二值变量，表示专业领域是否为文科/艺术（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Engineering",
+   "meaning": "二值变量，表示专业领域是否为工程（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Science",
+   "meaning": "二值变量，表示专业领域是否为理科（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Environments",
+   "meaning": "二值变量，表示专业领域是否为环境类（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Biomedicine",
+   "meaning": "二值变量，表示专业领域是否为生物医学（1 表示是，0 表示否）。"
+  },
+  {
+   "var": "Other",
+   "meaning": "分类变量，记录该行所属的“其他”类别标签或备注文本，取值依数据内容而定。"
+  },
+  {
+   "var": "Chosen for Payment",
+   "meaning": "二值变量，表示该行是否被选中用于实际支付，0=未选中，1=选中。"
+  },
+  {
+   "var": "Chosen for payment Received earnings >0",
+   "meaning": "二值变量，表示被选中支付且实际获得正收益，0=否，1=是。"
+  },
+  {
+   "var": "Chosen for payment Earned 0",
+   "meaning": "二值变量，表示被选中支付但收益为 0，0=否，1=是。"
+  },
+  {
+   "var": "Session",
+   "meaning": "标识变量，标记实验所属的场次编号。"
+  },
+  {
+   "var": "Subject",
+   "meaning": "标识变量，标记被试个体的唯一编号。"
+  },
+  {
+   "var": "Group",
+   "meaning": "分类变量，标记被试所属的实验组别或分组编号。"
+  },
+  {
+   "var": "Profit",
+   "meaning": "连续变量，记录该行对应的收益金额，取值依实验货币单位而定。"
+  },
+  {
+   "var": "Lottery_Lab",
+   "meaning": "连续变量，记录实验室彩票任务的取值或结果，范围依实验设计而定。"
+  },
+  {
+   "var": "Sent_Lab",
+   "meaning": "连续变量，记录实验室信任博弈中发送方给出的金额，取值依实验设计而定。"
+  },
+  {
+   "var": "Return_10_Lab",
+   "meaning": "连续变量，记录实验室信任博弈中乘数为 10 时的返还金额，取值依实验设计而定。"
+  },
+  {
+   "var": "Return_20_Lab",
+   "meaning": "连续变量，记录实验室信任博弈中乘数为 20 时的返还金额，取值依实验设计而定。"
+  },
+  {
+   "var": "N",
+   "meaning": "计数变量，记录该行对应的样本量或观测数量。"
+  },
+  {
+   "var": "Type",
+   "meaning": "分类变量，标记该行所属的类型或条件类别。"
+  },
+  {
+   "var": "TimeOKTrustGameOK",
+   "meaning": "二值变量，表示时间记录与信任博弈数据均有效，0=否，1=是。"
+  },
+  {
+   "var": "TimeOKRiskTestOK",
+   "meaning": "二值变量，表示时间记录与风险测试数据均有效，0=否，1=是。"
+  },
+  {
+   "var": "client",
+   "meaning": "标识变量，标记数据来源的客户端或被试端编号。"
+  },
+  {
+   "var": "observed",
+   "meaning": "二值变量，表示该行是否被观测到或纳入分析，0=否，1=是。"
+  },
+  {
+   "var": "level",
+   "meaning": "分类或有序变量，标记该行所属的层级或水平，取值依数据编码而定。"
+  },
+  {
+   "var": "age",
+   "meaning": "连续变量，记录被试年龄，单位为岁。"
+  },
+  {
+   "var": "informed",
+   "meaning": "二值变量，表示被试是否已阅读知情同意，0=否，1=是。"
+  },
+  {
+   "var": "participated",
+   "meaning": "二值变量，表示被试是否实际参与实验，0=否，1=是。"
+  },
+  {
+   "var": "number_experiments",
+   "meaning": "计数变量，记录被试此前参与过的实验次数。"
+  },
+  {
+   "var": "experience",
+   "meaning": "连续或有序变量，记录被试自报的实验经验程度，取值依量表编码而定。"
+  },
+  {
+   "var": "curious",
+   "meaning": "连续或有序变量，记录被试自报的好奇程度，取值依量表编码而定。"
+  },
+  {
+   "var": "money",
+   "meaning": "连续变量，表示参与研究所获报酬金额（货币数值），数值越大报酬越高。"
+  },
+  {
+   "var": "fun",
+   "meaning": "分类或有序变量，表示参与研究是否出于有趣/好玩这一动机的评分或选项。"
+  },
+  {
+   "var": "join_friend",
+   "meaning": "分类或有序变量，表示是否因朋友参与而加入研究的评分或选项。"
+  },
+  {
+   "var": "help_research",
+   "meaning": "分类或有序变量，表示是否出于帮助科学研究这一动机的评分或选项。"
+  },
+  {
+   "var": "meet_people",
+   "meaning": "分类或有序变量，表示是否出于结识他人这一动机的评分或选项。"
+  },
+  {
+   "var": "future_attend",
+   "meaning": "分类或有序变量，表示未来是否愿意再次参加类似研究的意愿评分或选项。"
+  },
+  {
+   "var": "cinema_visits",
+   "meaning": "计数变量，表示一定时期内去电影院观影的次数。"
+  },
+  {
+   "var": "drinks",
+   "meaning": "计数变量，表示一定时期内饮用含酒精饮品的次数或杯数。"
+  },
+  {
+   "var": "eat_out",
+   "meaning": "计数变量，表示一定时期内外出就餐的次数。"
+  },
+  {
+   "var": "meal_cost",
+   "meaning": "连续变量，表示单次或平均外出就餐的花费金额（货币数值）。"
+  },
+  {
+   "var": "work_hours",
+   "meaning": "连续变量，表示每周工作小时数。"
+  },
+  {
+   "var": "familiar_task1",
+   "meaning": "分类或有序变量，表示对任务1的熟悉程度评分或选项。"
+  },
+  {
+   "var": "familiar_task2",
+   "meaning": "分类或有序变量，表示对任务2的熟悉程度评分或选项。"
+  },
+  {
+   "var": "known_people",
+   "meaning": "计数变量，表示在研究中认识或熟悉的人数。"
+  },
+  {
+   "var": "rely",
+   "meaning": "分类或有序变量，表示可依靠/信赖他人的程度评分或选项。"
+  }
+ ]
+}

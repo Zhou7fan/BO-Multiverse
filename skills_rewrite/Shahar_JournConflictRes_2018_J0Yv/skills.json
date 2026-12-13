@@ -1,0 +1,74 @@
+{
+ "paper_id": "Shahar_JournConflictRes_2018_J0Yv",
+ "reference_d": 1.3853,
+ "target_definition": "在 Study 1 中，被试对四类信息接收对象（亲密关系、上级、以色列NGO、外部NGO）的自我审查意愿（WSC）的重复测量对比，具体为 in-group superiors 与 in-group israeliNGOs 的 WSC 均值差异，换算为 multi100 口径的 cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入数据并重命名",
+   "description": "读取 SPSS 格式（.sav）数据文件，并按固定顺序将各列重命名为统一字段，输出数据框。适用于需要统一列名后再做后续分析的场景，输入为数据文件路径，输出为列名规范化的数据框。",
+   "input": "Study 1.sav（论文目录下）",
+   "output": "data：9 列已重命名的 data.frame",
+   "code": "library(haven)\ndata <- read_sav(\"Study 1.sav\")\nnames(data) <- c(\"age\", \"gender\", \"religion\", \"politics1\", \"politics2\",\n                 \"closeRelationships\", \"superiors\", \"israeliNGOs\", \"externalNGOs\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "抽取条件列并删缺失",
+   "description": "从数据框中按列名抽取多个重复测量条件列，采用列表删除（na.omit）得到完整案例，并记录完整案例的样本量与条件数。适用于重复测量设计的预处理，输入为数据框与条件列名，输出为完整案例矩阵及样本量、条件数。",
+   "input": "data（s01 输出）",
+   "output": "wsc_complete、n_subj、k",
+   "code": "wsc <- data[, c(\"closeRelationships\", \"superiors\", \"israeliNGOs\", \"externalNGOs\")]\nwsc_complete <- na.omit(wsc)\nn_subj <- nrow(wsc_complete)\nk <- ncol(wsc_complete)"
+  },
+  {
+   "id": "s03",
+   "type": "aggregation",
+   "name": "计算被试内误差项",
+   "description": "将完整案例矩阵按被试×条件组织，计算总均值、被试均值与条件均值，并据此求被试内误差平方和、自由度 (n−1)(k−1) 与误差均方。适用于重复测量方差分析的误差项估计，输入为完整案例矩阵，输出为误差平方和、自由度与均方。",
+   "input": "wsc_complete、n_subj、k（s02 输出）",
+   "output": "Y、grand_mean、subject_means、condition_means、SS_error、df_error、MS_error",
+   "code": "Y <- as.matrix(wsc_complete)\ngrand_mean <- mean(Y)\nsubject_means <- rowMeans(Y)\ncondition_means <- colMeans(Y)\nSS_error <- sum((Y - subject_means - matrix(condition_means, nrow = n_subj, ncol = k, byrow = TRUE) + grand_mean)^2)\ndf_error <- (n_subj - 1) * (k - 1)\nMS_error <- SS_error / df_error"
+  },
+  {
+   "id": "s04",
+   "type": "estimator+se_adjustment",
+   "name": "条件对比t检验",
+   "description": "以给定对比权重对条件均值做线性对比，基于被试内误差均方计算对比标准误与 t 统计量。适用于重复测量设计中的计划对比检验，输入为条件均值、误差均方、样本量与权重向量，输出为对比值、标准误与 t 统计量。",
+   "input": "condition_means、MS_error、n_subj（s03 输出）",
+   "output": "c_weights、C、SE_C、t_stat",
+   "code": "c_weights <- c(-1, 0, 0, 1)\nC <- sum(c_weights * condition_means)\nSE_C <- sqrt(MS_error * sum(c_weights^2) / n_subj)\nt_stat <- C / SE_C"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "t值换算效应量",
+   "description": "将对比 t 统计量与误差自由度按 d = 2t/√df 换算为 Cohen's d，并保留符号。适用于重复测量对比检验的效应量报告，输入为 t 统计量与自由度，输出为带符号的标准化效应量。",
+   "input": "t_stat、df_error（s04 输出）",
+   "output": "d_est",
+   "code": "d_est <- 2 * t_stat / sqrt(df_error)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印检验与效应量",
+   "description": "按固定文本格式输出检验统计量、自由度、样本量与 Cohen's d 效应量结果。适用于分析流程末尾的结果汇总打印，输入为统计量、自由度、样本量与效应量，输出为格式化文本行。",
+   "input": "t_stat、df_error、data、k、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', t_stat, df_error, nrow(data) * k))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 1.3913,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

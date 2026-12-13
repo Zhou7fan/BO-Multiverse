@@ -1,0 +1,74 @@
+{
+ "paper_id": "Hertel_ClinPsychSci_2018_YabW",
+ "reference_d": 0.719,
+ "target_definition": "Rumination group (ruminator vs nonruminator) 与基线/抑制条件（CB）对抑制诱发遗忘效应（FAbaseC - FAsuppC）的交互效应，换算为 multi100 口径的 cohen's d（d = 2*sqrt(F/df_resid)），符号保留。",
+ "skills": [
+  {
+   "id": "Hertel_ClinPsychSci_2018_YabW_s01",
+   "type": "data_loading",
+   "name": "读取 SPSS 数据并剥离 haven 属性",
+   "description": "从论文目录读取 Ashley_labels.sav（haven::read_sav），并将所有列的 haven 属性（labels、class 等）剥离为普通向量，得到纯 data.frame。适用于所有后续建模前的数据准备；输入为 .sav 文件路径，输出为无属性标记的数据框 df。",
+   "input": "Ashley_labels.sav（论文目录内相对路径）",
+   "output": "df：纯 data.frame，所有列为普通向量",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(car)\n})\n\noptions(contrasts = c(\"contr.sum\", \"contr.poly\"))\n\ndf <- read_sav(\"Ashley_labels.sav\")\ndf[] <- lapply(df, function(x) { attributes(x) <- NULL; x })"
+  },
+  {
+   "id": "Hertel_ClinPsychSci_2018_YabW_s02",
+   "type": "variable_construction",
+   "name": "构造分组因子与条件因子",
+   "description": "将 Group 数值变量（1/2）转为带标签因子 Nonruminator/Ruminator，并将 CB（基线 vs 抑制条件）转为因子，以便进行 2×2 方差分析。适用于已读入数据、需要为 ANOVA 准备分类自变量的场景；输入为 df，输出为含因子化 Group、CB 的 df。",
+   "input": "df（含数值列 Group、CB）",
+   "output": "df（Group、CB 为 factor）",
+   "code": "df$Group <- factor(df$Group, levels = c(1, 2), labels = c(\"Nonruminator\", \"Ruminator\"))\ndf$CB <- factor(df$CB)"
+  },
+  {
+   "id": "Hertel_ClinPsychSci_2018_YabW_s03",
+   "type": "variable_construction",
+   "name": "计算抑制诱发遗忘（SIF）差值分数",
+   "description": "用基线线索正确率 FAbaseC 减去抑制线索正确率 FAsuppC，构造每个被试的抑制诱发遗忘效应量 supp_effect（负值表示 SIF）。适用于已有基线与抑制条件两列指标、需要得到被试水平差值作为因变量的场景；输入为 df，输出为新增 supp_effect 列的 df。",
+   "input": "df（含 FAbaseC、FAsuppC）",
+   "output": "df（新增 supp_effect 列）",
+   "code": "df$supp_effect <- df$FAbaseC - df$FAsuppC"
+  },
+  {
+   "id": "Hertel_ClinPsychSci_2018_YabW_s04",
+   "type": "estimator",
+   "name": "拟合 Group×CB 交互 ANOVA 并做 type III 检验",
+   "description": "对 supp_effect 拟合 Group*CB 的方差分析（aov，使用 sum-to-zero 对比），再用 car::Anova(type=3) 得到 type III 检验表，提取 Group 主效应的 F 值、残差自由度与样本量。适用于 2×2 被试间设计、需检验分组与条件交互/主效应的场景；输入为 df，输出为 Fval、df2、n。",
+   "input": "df（含 supp_effect、Group、CB）",
+   "output": "Fval（Group 的 F 值）、df2（残差自由度）、n（样本量）",
+   "code": "model <- aov(supp_effect ~ Group * CB, data = df)\na <- car::Anova(model, type = 3)\n\nFval <- a[\"Group\", \"F value\"]\ndf2 <- a[\"Residuals\", \"Df\"]\nn <- nrow(df)"
+  },
+  {
+   "id": "Hertel_ClinPsychSci_2018_YabW_s05",
+   "type": "effect_size_conversion",
+   "name": "由 F 值换算 cohen's d",
+   "description": "将 ANOVA 的 F 值与残差自由度换算为 multi100 口径的 cohen's d：d = 2*sqrt(F/df_resid)。适用于已获得单自由度对比/主效应 F 与残差 df、需要报告标准化效应量的场景；输入为 Fval、df2，输出为 d_est。",
+   "input": "Fval、df2",
+   "output": "d_est（cohen's d）",
+   "code": "d_est <- 2 * sqrt(Fval / df2)"
+  },
+  {
+   "id": "Hertel_ClinPsychSci_2018_YabW_s06",
+   "type": "reporting",
+   "name": "打印统计结果与 cohen's d",
+   "description": "按统一格式输出 RESULT 行（F、df、n）、COHENS_D 行（四位小数）与 STAT_INFO 行，供 multi100 结果解析。适用于分析末尾的结果汇报；输入为 Fval、df2、n、d_est，输出为控制台文本。",
+   "input": "Fval、df2、n、d_est",
+   "output": "控制台打印的 RESULT / COHENS_D / STAT_INFO 文本",
+   "code": "cat(sprintf('RESULT stat=F value=%.6f df=%.1f n=%d\\n', Fval, df2, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO F %.6f df=%.1f n=%d\\n', Fval, df2, n))"
+  }
+ ],
+ "pipeline_order": [
+  "Hertel_ClinPsychSci_2018_YabW_s01",
+  "Hertel_ClinPsychSci_2018_YabW_s02",
+  "Hertel_ClinPsychSci_2018_YabW_s03",
+  "Hertel_ClinPsychSci_2018_YabW_s04",
+  "Hertel_ClinPsychSci_2018_YabW_s05",
+  "Hertel_ClinPsychSci_2018_YabW_s06"
+ ],
+ "target_d": 0.719,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

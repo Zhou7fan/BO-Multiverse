@@ -1,0 +1,94 @@
+{
+ "paper_id": "Luttrell_JournExpSocPsych_2016_rjb",
+ "reference_d": 0.3511,
+ "target_definition": "态度确定性（certainty）与客观矛盾性（objective ambivalence）的交互作用对态度随时间变化（change = |att_post - att_pre|）的预测效应，以回归交互项 t 值换算为 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "effect_size_conversion",
+   "name": "t值转标准化效应量",
+   "description": "由 t 统计量与自由度计算相关系数 r = √(t²/(t²+df))·sign(t)，再按 d = 2r/√(1−r²) 换算为保留符号的标准化效应量。适用于仅有 t 值与自由度的场景，输入为 t 与 df，输出为 Cohen's d。",
+   "input": "t 统计量（数值）、残差自由度 df（数值）",
+   "output": "Cohen's d（数值，符号与 t 一致）",
+   "code": "d_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "s02",
+   "type": "data_loading",
+   "name": "读入数据文件",
+   "description": "读取本地分隔文本数据文件为数据框，字符串保持字符型不转因子，并将多种缺失标记统一识别为缺失值。适用于分析前的数据载入，输入为文件路径，输出为原始数据框。",
+   "input": "Study1Data.csv（相对路径，位于论文目录）",
+   "output": "数据框 study1",
+   "code": "study1 <- read.csv('Study1Data.csv', stringsAsFactors = FALSE, na.strings = c('NA', '<NA>', ''))"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "构造分析变量",
+   "description": "按行对多条目取均值（忽略缺失）构造量表得分，由正负两项的较大值与较小值计算矛盾性指标，并生成前后变化量与偏离中点的极端性指标。适用于量表条目到分析变量的派生，输入为条目列，输出为逐样本派生变量。",
+   "input": "数据框 study1（含 att1-att3、att1_T2-att3_T2、cert1-cert7、pos、neg）",
+   "output": "向量 change、cert、amb、att_extremity_pre",
+   "code": "att_pre <- rowMeans(study1[, c('att1', 'att2', 'att3')], na.rm = TRUE)\natt_post <- rowMeans(study1[, c('att1_T2', 'att2_T2', 'att3_T2')], na.rm = TRUE)\ncert <- rowMeans(study1[, paste0('cert', 1:7)], na.rm = TRUE)\nhi <- pmax(study1$pos, study1$neg)\nlo <- pmin(study1$pos, study1$neg)\namb <- (lo + hi) / 2 - (hi - lo)\nchange <- abs(att_post - att_pre)\natt_extremity_pre <- abs(att_pre - 4)"
+  },
+  {
+   "id": "s04",
+   "type": "sample_restriction",
+   "name": "完整案例筛选",
+   "description": "将多个派生变量组装为分析用数据框，并按完整案例法仅保留所有变量均无缺失的样本。适用于回归分析前的样本限制，输入为若干变量向量，输出为无缺失的分析数据集。",
+   "input": "向量 change、cert、amb、att_extremity_pre",
+   "output": "完整案例数据框 dat（列：change、cert、amb、att_extremity_pre）",
+   "code": "dat <- data.frame(change = change, cert = cert, amb = amb, att_extremity_pre = att_extremity_pre)\ndat <- dat[complete.cases(dat), ]"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "拟合交互回归",
+   "description": "以连续因变量对两个预测变量及其乘积交互项做普通最小二乘线性回归，并纳入一个协变量控制。适用于检验调节效应，输入为数据框与变量，输出为含交互项的线性模型对象。",
+   "input": "数据框 dat（change、cert、amb、att_extremity_pre）",
+   "output": "lm 模型对象 mod",
+   "code": "mod <- lm(change ~ cert * amb + att_extremity_pre, data = dat)"
+  },
+  {
+   "id": "s06",
+   "type": "estimator+se_adjustment",
+   "name": "提取交互项统计量",
+   "description": "从线性模型系数表中按名称定位交互项，提取其 t 值，并读取模型残差自由度与有效样本量。适用于回归结果的后续换算，输入为拟合模型，输出为交互项 t 值、残差自由度与观测数。",
+   "input": "lm 模型对象 mod",
+   "output": "int_name、tval、df_res、n_obs",
+   "code": "co <- summary(mod)$coefficients\nint_name <- grep(':', rownames(co), value = TRUE)[1]\ntval <- co[int_name, 't value']\ndf_res <- mod$df.residual\nn_obs <- nobs(mod)"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion",
+   "name": "交互项换算效应量",
+   "description": "调用 t 值到标准化效应量的换算函数，将交互项 t 值与残差自由度转为保留符号的 Cohen's d。适用于回归交互效应的效应量估计，输入为 t 值与自由度，输出为标准化效应量。",
+   "input": "tval、df_res",
+   "output": "d_est（Cohen's d）",
+   "code": "d_est <- d_t(tval, df_res)"
+  },
+  {
+   "id": "s08",
+   "type": "reporting",
+   "name": "打印统计结果",
+   "description": "按固定文本格式输出检验统计量名称与取值、自由度、样本量，以及保留四位小数的标准化效应量。适用于结果汇总展示，输入为统计量与效应量，输出为格式化文本行。",
+   "input": "tval、df_res、n_obs、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df_res, n_obs))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08"
+ ],
+ "target_d": 0.3511,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

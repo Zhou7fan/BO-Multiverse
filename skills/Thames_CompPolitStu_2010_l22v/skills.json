@@ -1,0 +1,104 @@
+{
+ "paper_id": "Thames_CompPolitStu_2010_l22v",
+ "reference_d": 0.3085,
+ "target_definition": "政党中心化选票规则（avg_ballot_0）对女性在立法机构中占比（npctwomenlegsal）的效应，在 Polity2>=6 的国家-选举样本上以面板校正标准误估计，并将 z 统计量换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "Thames_CompPolitStu_2010_l22v_s01",
+   "type": "data_loading",
+   "name": "读入 Stata 复制数据",
+   "description": "使用 haven::read_dta 读入论文目录下的 Stata 数据文件 'Women in Leg CPS Replication Data 1 19 2009_1.dta'，得到数据框 d。适用于复现分析的起点；输入为工作目录中的 .dta 文件，输出为含全部原始变量的数据框 d。",
+   "input": "工作目录下的 Women in Leg CPS Replication Data 1 19 2009_1.dta",
+   "output": "数据框 d（原始变量全集）",
+   "code": "suppressMessages(library(haven))\n\nd <- read_dta(\"Women in Leg CPS Replication Data 1 19 2009_1.dta\")"
+  },
+  {
+   "id": "Thames_CompPolitStu_2010_l22v_s02",
+   "type": "sample_restriction",
+   "name": "筛选民主国家样本",
+   "description": "保留 electionrank、polity2、npctwomenlegsal 均非缺失且 polity2 >= 6 的观测（即 Polity IV 民主国家样本）。适用于需要限定在民主政体子样本上估计选票规则效应时；输入为数据框 d，输出为行子集后的 d。",
+   "input": "数据框 d",
+   "output": "满足非缺失与 polity2>=6 条件的 d 子集",
+   "code": "d <- d[!is.na(d$electionrank) & !is.na(d$polity2) & d$polity2 >= 6 & !is.na(d$npctwomenlegsal), ]"
+  },
+  {
+   "id": "Thames_CompPolitStu_2010_l22v_s03",
+   "type": "sample_restriction",
+   "name": "按分析变量完整案例筛选并排序",
+   "description": "在因变量 npctwomenlegsal、核心自变量 avg_ballot_0 及控制变量 logm_dist、yrssuffrage、lnsgdppcuscon、fempctlabor 与 country、electionrank 上做 complete.cases 筛选，得到估计样本；随后按 country、electionrank 排序，为面板结构与滞后构造做准备。适用于估计前的最终样本确定；输入为筛选后的 d，输出为完整案例且有序的 d。",
+   "input": "筛选后的数据框 d",
+   "output": "完整案例、按 country 与 electionrank 排序的 d",
+   "code": "vars <- c(\"npctwomenlegsal\", \"avg_ballot_0\", \"logm_dist\", \"yrssuffrage\", \"lnsgdppcuscon\", \"fempctlabor\",\n          \"country\", \"electionrank\")\nd <- d[complete.cases(d[, vars]), ]\nd <- d[order(d$country, d$electionrank), ]"
+  },
+  {
+   "id": "Thames_CompPolitStu_2010_l22v_s04",
+   "type": "variable_construction",
+   "name": "构造因变量矩阵与含截距设计矩阵",
+   "description": "将因变量 npctwomenlegsal 转为单列矩阵 y，并用 cbind 构造含 '(Intercept)' 常数列与 avg_ballot_0、logm_dist、yrssuffrage、lnsgdppcuscon、fempctlabor 的设计矩阵 X；同时提取国家唯一标识 ids 与样本量 n。适用于面板回归前的矩阵化准备；输入为有序完整案例 d，输出为 y、X、ids、n。",
+   "input": "有序完整案例数据框 d",
+   "output": "矩阵 y、矩阵 X、向量 ids、标量 n",
+   "code": "y <- as.matrix(d[, \"npctwomenlegsal\", drop = FALSE])\nX <- as.matrix(cbind(\"(Intercept)\" = 1,\n                     d[, c(\"avg_ballot_0\", \"logm_dist\", \"yrssuffrage\", \"lnsgdppcuscon\", \"fempctlabor\")]))\nids <- unique(d$country)\nn <- nrow(d)"
+  },
+  {
+   "id": "Thames_CompPolitStu_2010_l22v_s05",
+   "type": "estimator",
+   "name": "OLS 残差与面板 AR(1) 系数估计",
+   "description": "先用 lm.fit 对 X、y 做 OLS 得到残差 e，再按国家分组估计一阶自回归系数 rho：以相邻期残差乘积和除以残差平方和，单期国家置 0，并将 rho 截断在 [-0.999, 0.999]。适用于面板数据存在国家内序列相关、需做 Prais-Winsten 型校正时；输入为 y、X、ids、n 与 d$country，输出为残差 e 与逐观测 rho 向量。",
+   "input": "y、X、ids、n、d$country",
+   "output": "残差向量 e、逐观测自回归系数 rho",
+   "code": "m0 <- lm.fit(X, y)\ne <- m0$residuals\nrho <- rep(0, n)\nfor (i in ids) {\n  idx <- which(d$country == i)\n  Ti <- length(idx)\n  if (Ti < 2) { rho[idx] <- 0; next }\n  num <- sum(e[idx[-1]] * e[idx[-Ti]])\n  den <- sum(e[idx]^2)\n  rho_i <- if (den != 0) num / den else 0\n  rho_i <- max(-0.999, min(0.999, rho_i))\n  rho[idx] <- rho_i\n}"
+  },
+  {
+   "id": "Thames_CompPolitStu_2010_l22v_s06",
+   "type": "variable_construction",
+   "name": "Prais-Winsten 准差分变换",
+   "description": "按国家分组对 y 与 X 做准差分：每组首期乘以 sqrt(1-rho^2)，其后各期减去 rho 倍的前一期，得到变换后的 ys 与 Xs。适用于已估计出面板 AR(1) 系数、需消除序列相关后重新估计时；输入为 y、X、ids、rho，输出为 ys、Xs。",
+   "input": "y、X、ids、rho",
+   "output": "准差分后的 ys、Xs",
+   "code": "ys <- numeric(n)\nXs <- matrix(0, n, ncol(X))\nfor (i in ids) {\n  idx <- which(d$country == i)\n  Ti <- length(idx)\n  f1 <- sqrt(1 - rho[idx[1]]^2)\n  ys[idx[1]] <- f1 * y[idx[1]]\n  Xs[idx[1], ] <- f1 * X[idx[1], ]\n  if (Ti >= 2) {\n    for (j in 2:Ti) {\n      ys[idx[j]] <- y[idx[j]] - rho[idx[j]] * y[idx[j - 1]]\n      Xs[idx[j], ] <- X[idx[j], ] - rho[idx[j]] * X[idx[j - 1], ]\n    }\n  }\n}"
+  },
+  {
+   "id": "Thames_CompPolitStu_2010_l22v_s07",
+   "type": "estimator",
+   "name": "准差分后 OLS 估计系数",
+   "description": "对变换后的 Xs、ys 用 lm.fit 做 OLS，得到系数向量 b 与残差 e_star，并将 b 命名为设计矩阵列名。适用于 Prais-Winsten 校正后的主回归估计；输入为 Xs、ys、X，输出为系数 b 与残差 e_star。",
+   "input": "Xs、ys、X",
+   "output": "系数向量 b、残差 e_star",
+   "code": "m1 <- lm.fit(Xs, ys)\nb <- m1$coefficients\ne_star <- m1$residuals\nnames(b) <- colnames(X)"
+  },
+  {
+   "id": "Thames_CompPolitStu_2010_l22v_s08",
+   "type": "se_adjustment",
+   "name": "面板校正标准误（PCSE）",
+   "description": "以 electionrank 为时间标识，按国家分组计算跨面板同期残差协方差 sig，累加得到 XtOX，再用 (Xs'Xs)^-1 XtOX (Xs'Xs)^-1 得到面板校正方差矩阵 V，取对角线平方根为 se 并按列名命名。适用于面板数据存在同期相关、需要 Beck-Katz 面板校正标准误时；输入为 Xs、e_star、d$electionrank、d$country，输出为系数标准误 se。",
+   "input": "Xs、e_star、d$electionrank、d$country",
+   "output": "面板校正标准误向量 se",
+   "code": "tvals <- d$electionrank\nk <- ncol(X)\nXtXinv <- solve(crossprod(Xs))\nXtOX <- matrix(0, k, k)\nidx_list <- split(seq_len(n), d$country)\nfor (a in seq_along(idx_list)) {\n  ia <- idx_list[[a]]; ta <- tvals[ia]\n  for (bb in seq_along(idx_list)) {\n    ib <- idx_list[[bb]]; tb <- tvals[ib]\n    common <- intersect(ta, tb)\n    if (length(common) == 0) next\n    ea <- e_star[ia][match(common, ta)]\n    eb <- e_star[ib][match(common, tb)]\n    sig <- sum(ea * eb) / length(common)\n    for (ct in common) {\n      xa <- Xs[ia[match(ct, ta)], , drop = FALSE]\n      xb <- Xs[ib[match(ct, tb)], , drop = FALSE]\n      XtOX <- XtOX + sig * crossprod(xa, xb)\n    }\n  }\n}\nV <- XtXinv %*% XtOX %*% XtXinv\nse <- sqrt(diag(V))\nnames(se) <- colnames(X)"
+  },
+  {
+   "id": "Thames_CompPolitStu_2010_l22v_s09",
+   "type": "effect_size_conversion+reporting",
+   "name": "选票规则 z 统计量并换算 Cohen's d",
+   "description": "提取 avg_ballot_0 的系数与面板校正标准误，计算 z = b/se；再由 z 经 Fisher r-to-z 反变换得到 r_val = tanh(|z|*sqrt(1/(n-3)))*sign(z)，并换算 d_est = 2r/sqrt(1-r^2)，最后打印 RESULT 行（stat=z、df=0.0、n）与 COHENS_D 行。适用于需要把回归系数显著性换算为 multi100 口径 Cohen's d 的最终报告步骤；输入为 b、se、n，输出为 z、d_est 及两行标准输出。",
+   "input": "系数 b、标准误 se、样本量 n",
+   "output": "z 统计量、Cohen's d（d_est）及 RESULT/COHENS_D 打印输出",
+   "code": "b_ballot <- b[\"avg_ballot_0\"]\nse_ballot <- se[\"avg_ballot_0\"]\nz <- b_ballot / se_ballot\n\nr_val <- tanh(abs(z) * sqrt(1 / (n - 3))) * sign(z)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)\n\ncat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z, 0.0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Thames_CompPolitStu_2010_l22v_s01",
+  "Thames_CompPolitStu_2010_l22v_s02",
+  "Thames_CompPolitStu_2010_l22v_s03",
+  "Thames_CompPolitStu_2010_l22v_s04",
+  "Thames_CompPolitStu_2010_l22v_s05",
+  "Thames_CompPolitStu_2010_l22v_s06",
+  "Thames_CompPolitStu_2010_l22v_s07",
+  "Thames_CompPolitStu_2010_l22v_s08",
+  "Thames_CompPolitStu_2010_l22v_s09"
+ ],
+ "target_d": 0.3133,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

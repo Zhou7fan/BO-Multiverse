@@ -1,0 +1,74 @@
+{
+ "paper_id": "Einstein_AmJourPoliSci_2017_mxyQ",
+ "reference_d": 0.3297,
+ "target_definition": "Hispanic 姓名申请人相对 white 姓名申请人获得友好问候（ProperName）的效应，以线性概率模型系数换算为 multi100 口径的 Cohen's d，符号保留（预期为负）。",
+ "skills": [
+  {
+   "id": "Einstein_AmJourPoliSci_2017_mxyQ_s01",
+   "type": "data_loading",
+   "name": "载入依赖包与住房审计实验数据",
+   "description": "先以 suppressPackageStartupMessages 静默加载 haven、dplyr、estimatr 三个包，再用 haven::read_stata 读取论文目录下的 Stata 数据文件 HousingAuditAJPSFinalPublic_Unidentified.dta，得到原始审计实验数据框 df。适用于复现起点：任何后续变量构造与估计都基于该数据框。输入：无（依赖工作目录中的 .dta 文件）；输出：原始数据框 df。",
+   "input": "HousingAuditAJPSFinalPublic_Unidentified.dta（工作目录内）",
+   "output": "原始数据框 df",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(dplyr)\n  library(estimatr)\n})\n\ndf <- read_stata(\"HousingAuditAJPSFinalPublic_Unidentified.dta\")"
+  },
+  {
+   "id": "Einstein_AmJourPoliSci_2017_mxyQ_s02",
+   "type": "variable_construction",
+   "name": "构造排除标记、种族分组、响应指示与结果变量",
+   "description": "对原始数据做 mutate：生成 is_excluded（Response_Dichotomous 缺失即排除）、race_group（按 TreatmentGroup 文本匹配 hispanic/black/white，忽略大小写，其余为 NA）、is_respond（Response_Dichotomous 为 1/0 映射 TRUE/FALSE，其余 NA）、ProperName（抑制警告后强制转为数值，作为友好问候结果变量）。适用于需要从原始处理组标签与响应字段派生分析变量的场景。输入：原始数据框 df；输出：含新变量的数据框 df。",
+   "input": "原始数据框 df",
+   "output": "含 is_excluded、race_group、is_respond、ProperName 的数据框 df",
+   "code": "df <- df %>%\n  mutate(\n    is_excluded = is.na(Response_Dichotomous),\n    race_group = case_when(\n      grepl(\"hispanic\", TreatmentGroup, ignore.case = TRUE) ~ \"hisp\",\n      grepl(\"black\", TreatmentGroup, ignore.case = TRUE) ~ \"black\",\n      grepl(\"white\", TreatmentGroup, ignore.case = TRUE) ~ \"white\",\n      TRUE ~ NA_character_\n    ),\n    is_respond = case_when(\n      Response_Dichotomous == 1 ~ TRUE,\n      Response_Dichotomous == 0 ~ FALSE,\n      TRUE ~ NA\n    ),\n    ProperName = suppressWarnings(as.numeric(ProperName))\n  )"
+  },
+  {
+   "id": "Einstein_AmJourPoliSci_2017_mxyQ_s03",
+   "type": "sample_restriction",
+   "name": "筛选有效响应样本并设定种族因子参照",
+   "description": "保留未排除、实际有响应（is_respond == TRUE）、ProperName 非缺失且 race_group 非缺失的记录，构成分析样本 df_analytic_responds；并将 race_group 设为因子，水平顺序为 hisp、black、white，使 white 成为回归参照组。适用于估计前的样本清洗与参照组设定。输入：含派生变量的 df；输出：分析样本 df_analytic_responds。",
+   "input": "含派生变量的数据框 df",
+   "output": "分析样本 df_analytic_responds（race_group 为因子，white 为参照）",
+   "code": "df_analytic_responds <- df %>%\n  filter(!is_excluded, is_respond == TRUE, !is.na(ProperName), !is.na(race_group)) %>%\n  mutate(race_group = factor(race_group, levels = c(\"hisp\", \"black\", \"white\")))"
+  },
+  {
+   "id": "Einstein_AmJourPoliSci_2017_mxyQ_s04",
+   "type": "estimator+se_adjustment",
+   "name": "稳健标准误线性概率模型估计种族效应",
+   "description": "用 estimatr::lm_robust 以 ProperName 对 race_group 回归，采用 HC2 稳健标准误，得到各处理组相对 white 的系数与 t 统计量。适用于二值/连续结果的处理组差异估计，输入分析样本，输出模型对象 model。",
+   "input": "分析样本 df_analytic_responds",
+   "output": "lm_robust 模型对象 model",
+   "code": "model <- lm_robust(ProperName ~ race_group, data = df_analytic_responds, se_type = \"HC2\")"
+  },
+  {
+   "id": "Einstein_AmJourPoliSci_2017_mxyQ_s05",
+   "type": "effect_size_conversion",
+   "name": "提取 white 系数统计量并换算 Cohen's d",
+   "description": "从模型统计量中提取 race_groupwhite 的 t 值（若缺失则按名称含 white 回退匹配，仍失败则报错），取绝对值；用样本量 n 经 Fisher z 变换 rz = tanh(|t|*sqrt(1/(n-3))) 换算为 Cohen's d = sign(stat)*2*rz/sqrt(1-rz^2)。适用于把回归 t 统计量转换为 multi100 口径标准化效应量。输入：模型对象 model；输出：标量 d_est 及 n、stat。",
+   "input": "lm_robust 模型对象 model",
+   "output": "标量 stat、n、d_est",
+   "code": "stat <- unname(model$statistic[\"race_groupwhite\"])\nif (is.na(stat) || length(stat) == 0) {\n  cf <- model$statistic\n  idx <- grep(\"white\", names(cf))\n  if (length(idx) > 0) {\n    stat <- unname(cf[idx[1]])\n  } else {\n    stop(\"Cannot find white coefficient\")\n  }\n}\nstat <- abs(stat)\n\nn <- as.integer(nobs(model))\nrz <- tanh(abs(stat) * sqrt(1 / (n - 3)))\nd_est <- sign(stat) * 2 * rz / sqrt(1 - rz^2)"
+  },
+  {
+   "id": "Einstein_AmJourPoliSci_2017_mxyQ_s06",
+   "type": "reporting",
+   "name": "打印结果与 Cohen's d",
+   "description": "按固定格式输出 RESULT 行（统计量类型 z、值、df=0、样本量 n）以及 COHENS_D 行（保留四位小数），供下游解析复现结果。适用于分析流程末尾的结果汇报。输入：stat、n、d_est；输出：标准输出文本。",
+   "input": "stat、n、d_est",
+   "output": "标准输出中的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', stat, 0, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Einstein_AmJourPoliSci_2017_mxyQ_s01",
+  "Einstein_AmJourPoliSci_2017_mxyQ_s02",
+  "Einstein_AmJourPoliSci_2017_mxyQ_s03",
+  "Einstein_AmJourPoliSci_2017_mxyQ_s04",
+  "Einstein_AmJourPoliSci_2017_mxyQ_s05",
+  "Einstein_AmJourPoliSci_2017_mxyQ_s06"
+ ],
+ "target_d": 0.3204,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

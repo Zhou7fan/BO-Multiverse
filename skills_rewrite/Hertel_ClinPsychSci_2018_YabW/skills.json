@@ -1,0 +1,74 @@
+{
+ "paper_id": "Hertel_ClinPsychSci_2018_YabW",
+ "reference_d": 0.719,
+ "target_definition": "Rumination group (ruminator vs nonruminator) 与基线/抑制条件（CB）对抑制诱发遗忘效应（FAbaseC - FAsuppC）的交互效应，换算为 multi100 口径的 cohen's d（d = 2*sqrt(F/df_resid)），符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据并去属性",
+   "description": "从统计软件数据文件（如 SPSS/Stata/SAS 格式）读入数据框，并逐列剥离变量标签、值标签等属性，得到纯数值/字符数据框。适用于后续需要以无属性原始列参与建模或计算的场景，输出为纯数据框。",
+   "input": "Ashley_labels.sav（论文目录内相对路径）",
+   "output": "df：纯 data.frame，所有列为普通向量",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(car)\n})\n\noptions(contrasts = c(\"contr.sum\", \"contr.poly\"))\n\ndf <- read_sav(\"Ashley_labels.sav\")\ndf[] <- lapply(df, function(x) { attributes(x) <- NULL; x })"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "构造分组与条件因子",
+   "description": "将指定的数值编码列转换为带水平标签的分类因子，可指定水平顺序与标签映射，其余列转为无序因子。适用于为方差分析等模型准备自变量，输出为含因子列的数据框。",
+   "input": "df（含数值列 Group、CB）",
+   "output": "df（Group、CB 为 factor）",
+   "code": "df$Group <- factor(df$Group, levels = c(1, 2), labels = c(\"Nonruminator\", \"Ruminator\"))\ndf$CB <- factor(df$CB)"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "计算差值分数",
+   "description": "对同一观测的两列指标做逐行相减，构造被试内差值变量。适用于前后测或条件间对比的差值分数计算，输出为新增差值列的数据框。",
+   "input": "df（含 FAbaseC、FAsuppC）",
+   "output": "df（新增 supp_effect 列）",
+   "code": "df$supp_effect <- df$FAbaseC - df$FAsuppC"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "拟合交互方差分析",
+   "description": "以普通最小二乘拟合含两因素及其交互项的方差分析模型，并用 type III 平方和（不校正）做显著性检验。适用于组间设计下检验主效应与交互效应，输出指定效应的 F 值、残差自由度与样本量。",
+   "input": "df（含 supp_effect、Group、CB）",
+   "output": "Fval（Group 的 F 值）、df2（残差自由度）、n（样本量）",
+   "code": "model <- aov(supp_effect ~ Group * CB, data = df)\na <- car::Anova(model, type = 3)\n\nFval <- a[\"Group\", \"F value\"]\ndf2 <- a[\"Residuals\", \"Df\"]\nn <- nrow(df)"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "F 值换算效应量",
+   "description": "由方差分析的 F 值与残差自由度按 d = 2√(F/df) 换算为 Cohen's d 效应量。适用于单自由度对比的效应量估计，输出为标量 d 值。",
+   "input": "Fval、df2",
+   "output": "d_est（cohen's d）",
+   "code": "d_est <- 2 * sqrt(Fval / df2)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印统计结果",
+   "description": "按统一文本格式输出检验统计量、自由度、样本量与效应量等结果行。适用于分析流程末尾的结果汇总打印，输出为格式化文本。",
+   "input": "Fval、df2、n、d_est",
+   "output": "控制台打印的 RESULT / COHENS_D / STAT_INFO 文本",
+   "code": "cat(sprintf('RESULT stat=F value=%.6f df=%.1f n=%d\\n', Fval, df2, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO F %.6f df=%.1f n=%d\\n', Fval, df2, n))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.719,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

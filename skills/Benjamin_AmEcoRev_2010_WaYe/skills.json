@@ -1,0 +1,65 @@
+{
+ "paper_id": "Benjamin_AmEcoRev_2010_WaYe",
+ "source": "human",
+ "reference_d": 0.8249,
+ "target_d": 0.8249,
+ "target_definition": "问卷干预对参与倾向的效应，换算为 multi100 口径 cohen's d，符号保留",
+ "skills": [
+  {
+   "id": "Benjamin_AmEcoRev_2010_WaYe_s01",
+   "type": "data_loading",
+   "name": "加载数据与包",
+   "description": "加载 haven 包并读入 Experiment1.dta。",
+   "input": "Experiment1.dta",
+   "output": "数据框 df_1",
+   "code": "suppressPackageStartupMessages(library(haven))\n\ndf_1 <- read_dta(\"Experiment1.dta\")"
+  },
+  {
+   "id": "Benjamin_AmEcoRev_2010_WaYe_s02",
+   "type": "sample_restriction",
+   "name": "限定 raceA 样本",
+   "description": "保留 raceA == 1 的行，丢弃其余样本。",
+   "input": "数据框 df_1",
+   "output": "数据框 df_1A",
+   "code": "df_1A <- df_1[df_1$raceA == 1, , drop = FALSE]"
+  },
+  {
+   "id": "Benjamin_AmEcoRev_2010_WaYe_s03",
+   "type": "variable_construction",
+   "name": "构造作答比例得分",
+   "description": "取第 29–74 列（剔除 32、73），小写化后统计等于 \"a\" 的比例作为每题得分 pc；同时提取问卷组别 trt 与有效行标记。",
+   "input": "数据框 df_1A",
+   "output": "向量 pc、trt、ok",
+   "code": "idx <- setdiff(29:74, c(32, 73))\nmat <- df_1A[, idx, drop = FALSE]\nmat <- lapply(mat, function(x) tolower(as.character(x)))\nmat <- as.data.frame(mat, stringsAsFactors = FALSE)\nis_code <- as.matrix(mat == \"a\")\npc <- rowSums(is_code, na.rm = TRUE) / length(idx)\ntrt <- df_1A$qnaire\nok <- !is.na(pc) & is.finite(pc) & !is.na(trt)\ng <- factor(trt[ok])"
+  },
+  {
+   "id": "Benjamin_AmEcoRev_2010_WaYe_s04",
+   "type": "estimator",
+   "name": "组间等方差 t 检验",
+   "description": "对 pc 按问卷组别做两样本等方差 t 检验。",
+   "input": "向量 pc 与因子 g",
+   "output": "t 检验对象 tt",
+   "code": "tt <- t.test(pc[ok] ~ g, var.equal = TRUE)"
+  },
+  {
+   "id": "Benjamin_AmEcoRev_2010_WaYe_s05",
+   "type": "reporting",
+   "name": "换算并输出 cohen's d",
+   "description": "取 t 统计量与自由度、有效样本数，按 d = 2t/sqrt(df) 换算并打印 COHENS_D。",
+   "input": "t 检验对象 tt 与向量 ok",
+   "output": "COHENS_D 一行",
+   "code": "t_val <- as.numeric(tt$statistic)\ndf <- as.numeric(tt$parameter)\nn <- sum(ok)\n\nd_est <- 2 * t_val / sqrt(df)\n\ncat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', t_val, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Benjamin_AmEcoRev_2010_WaYe_s01",
+  "Benjamin_AmEcoRev_2010_WaYe_s02",
+  "Benjamin_AmEcoRev_2010_WaYe_s03",
+  "Benjamin_AmEcoRev_2010_WaYe_s04",
+  "Benjamin_AmEcoRev_2010_WaYe_s05"
+ ],
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

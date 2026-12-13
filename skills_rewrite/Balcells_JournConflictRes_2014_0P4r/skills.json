@@ -1,0 +1,74 @@
+{
+ "paper_id": "Balcells_JournConflictRes_2014_0P4r",
+ "reference_d": 0.1666,
+ "target_definition": "内战持续时间（月）对技术叛乱类型（Irregular 相对 SNC）的效应，在控制冷战结束、地形、人口、人均GDP、石油、族群分化与民主水平后，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取数据文件",
+   "description": "读取统计软件专用格式（如 Stata 的 .dta）的数据文件，并将其转换为普通数据框对象，便于后续在通用数据框结构上做变量构造、筛选与建模。适用于分析流程的起始数据载入环节，输入为数据文件路径，输出为数据框。",
+   "input": "TRdataset_JCR2014_replication_final.dta",
+   "output": "data.frame tr",
+   "code": "library(haven)\ntr <- read_dta(\"TRdataset_JCR2014_replication_final.dta\")\ntr <- as.data.frame(tr)"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "构造分类因子",
+   "description": "将数值编码的分类变量转换为带文本标签的因子，并按分析需要重设参照组（基准水平）。适用于回归建模前对多类别处理变量做因子化与参照组设定，输入为原始数值列，输出为带标签且指定参照水平的因子。",
+   "input": "data.frame tr（含 technologyrebellion 数值变量）",
+   "output": "data.frame tr（technologyrebellion 为以 SNC 为参照的因子）",
+   "code": "tr$technologyrebellion <- factor(tr$technologyrebellion,\n                                 levels = c(1, 2, 3),\n                                 labels = c(\"Conventional\", \"Irregular\", \"SNC\"))\ntr$technologyrebellion <- relevel(tr$technologyrebellion, ref = \"SNC\")"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "完整案例筛选",
+   "description": "按分析所需变量集合（因变量、处理变量与控制变量）做完整案例筛选，仅保留所有指定变量均无缺失的观测。适用于回归建模前的样本限定，输入为原始数据框与变量清单，输出为无缺失的子样本数据框。",
+   "input": "data.frame tr",
+   "output": "data.frame dat（完整案例样本）",
+   "code": "covs <- c(\"poscoldwar91\", \"roughterrain\", \"lpop\", \"gdpcapita_fl\", \"oil_fl\",\n          \"ethfrac_fl\", \"deml_fl\")\nvars <- c(\"durationmonths\", \"technologyrebellion\", covs)\ndat <- tr[complete.cases(tr[, vars]), ]"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "拟合线性回归",
+   "description": "以连续变量为因变量、分类处理变量加协变量为自变量，拟合普通最小二乘线性回归，并提取系数表（含估计值、标准误与 t 统计量）。适用于连续结局的调整效应估计，输入为完整案例数据框与变量清单，输出为回归系数矩阵。",
+   "input": "data.frame dat, 字符向量 covs",
+   "output": "lm 对象 fit, 系数矩阵 co",
+   "code": "fit <- lm(as.formula(paste(\"durationmonths ~ technologyrebellion +\",\n                           paste(covs, collapse = \" + \"))), data = dat)\nco <- summary(fit)$coefficients"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "t值换算效应量",
+   "description": "提取回归系数的 t 统计量，先按 r = tanh(|t|·√(1/(n−3))) 换算为相关系数，再按 d = 2r/√(1−r²) 并保留 t 的符号换算为 Cohen's d。适用于由线性回归系数 t 值导出标准化效应量，输入为 t 统计量与样本量，输出为 d 估计值。",
+   "input": "系数矩阵 co, data.frame dat",
+   "output": "tval, n_used, d_est",
+   "code": "tval <- co[\"technologyrebellionIrregular\", \"t value\"]\nn_used <- nrow(dat)\nn_conv <- 906\nr <- tanh(abs(tval) * sqrt(1 / (n_conv - 3)))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "输出结果行",
+   "description": "按约定格式打印统计量名称、取值、自由度、样本量与 Cohen's d 效应量估计，便于结果汇总与核对。适用于分析流程末尾的结果报告环节，输入为拟合对象与效应量，输出为格式化文本行。",
+   "input": "tval, fit, n_used, d_est",
+   "output": "控制台 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, n_used - ncol(model.matrix(fit)), n_used))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.1673,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

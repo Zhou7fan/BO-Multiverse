@@ -1,0 +1,74 @@
+{
+ "paper_id": "Pastötter_Cognition_2013_EQxa",
+ "reference_d": 0.5047,
+ "target_definition": "在主动框架（frame==0）条件下，正性情绪与负性情绪被试对道德困境做出功利性（yes）判断的比例差异，以独立样本 t 检验统计量换算为 Cohen's d（d = 2t/√df），符号保留（正性减负性）。",
+ "skills": [
+  {
+   "id": "Pastötter_Cognition_2013_EQxa_s01",
+   "type": "data_loading",
+   "name": "读取实验1数据",
+   "description": "加载 readr 包，定位并读入实验1的被试数据 CSV（优先当前目录 Data_Exp1.csv，否则回退到 Data/Data_Exp1.csv），得到含 frame、mood、decision 等列的原始数据框 Data。适用于分析起点，输入为论文目录下的数据文件，输出为 Data 数据框。",
+   "input": "论文目录下的 Data_Exp1.csv（或 Data/Data_Exp1.csv）",
+   "output": "Data 数据框（含 frame、mood、decision 列）",
+   "code": "suppressPackageStartupMessages(library(readr))\n\ndata_path <- \"Data_Exp1.csv\"\nif (!file.exists(data_path)) {\n  data_path <- file.path(\"Data\", \"Data_Exp1.csv\")\n}\n\nData <- read_csv(data_path, show_col_types = FALSE)"
+  },
+  {
+   "id": "Pastötter_Cognition_2013_EQxa_s02",
+   "type": "sample_restriction",
+   "name": "筛选主动框架被试",
+   "description": "从全样本中保留决策框架为主动框架（frame == 0）的被试，得到 ActiveData 子集，作为后续情绪比较的分析样本。适用于需要按实验条件（frame）限定分析样本时；输入为 Data，输出为 ActiveData。",
+   "input": "Data 数据框",
+   "output": "ActiveData 数据框（仅 frame == 0 的被试）",
+   "code": "ActiveData <- Data[Data$frame == 0, ]"
+  },
+  {
+   "id": "Pastötter_Cognition_2013_EQxa_s03",
+   "type": "variable_construction",
+   "name": "数值化情绪与决策变量并分组",
+   "description": "将 ActiveData 的 mood 与 decision 列强制转为数值型，并按 mood 编码（0=正性情绪，1=负性情绪）把 decision 拆分为正性情绪组与负性情绪组两个决策向量，供独立样本 t 检验使用。适用于变量需从字符/因子转为数值并按组提取因变量的场景；输入为 ActiveData，输出为 positive_decisions 与 negative_decisions 两个数值向量。",
+   "input": "ActiveData 数据框",
+   "output": "positive_decisions、negative_decisions 数值向量",
+   "code": "ActiveData$mood <- as.numeric(ActiveData$mood)\nActiveData$decision <- as.numeric(ActiveData$decision)\n\npositive_decisions <- ActiveData$decision[ActiveData$mood == 0]\nnegative_decisions <- ActiveData$decision[ActiveData$mood == 1]"
+  },
+  {
+   "id": "Pastötter_Cognition_2013_EQxa_s04",
+   "type": "estimator",
+   "name": "独立样本等方差t检验",
+   "description": "对正性情绪组与负性情绪组的功利性决策（0/1）均值做独立样本 t 检验（var.equal = TRUE），检验两组功利性判断比例是否存在差异。适用于两独立组均值比较；输入为 positive_decisions 与 negative_decisions，输出为 t 检验结果对象 t_res。",
+   "input": "positive_decisions、negative_decisions 数值向量",
+   "output": "t_res（htest 对象）",
+   "code": "t_res <- t.test(positive_decisions, negative_decisions, var.equal = TRUE)"
+  },
+  {
+   "id": "Pastötter_Cognition_2013_EQxa_s05",
+   "type": "effect_size_conversion",
+   "name": "由t统计量换算Cohen's d",
+   "description": "从 t 检验结果中提取 t 值与自由度，并取主动框架样本量 n，按 d = 2t/√df 将 t 统计量换算为 Cohen's d（符号保留，正性减负性）。适用于需要把两组均值差异的 t 检验结果统一为标准化效应量的场景；输入为 t_res 与 ActiveData，输出为 t_val、df_val、n_val、d_est。",
+   "input": "t_res（htest 对象）、ActiveData 数据框",
+   "output": "t_val、df_val、n_val、d_est 标量",
+   "code": "t_val <- unname(t_res$statistic)\ndf_val <- unname(t_res$parameter)\nn_val <- nrow(ActiveData)\nd_est <- 2 * t_val / sqrt(df_val)"
+  },
+  {
+   "id": "Pastötter_Cognition_2013_EQxa_s06",
+   "type": "reporting",
+   "name": "打印检验结果与Cohen's d",
+   "description": "按固定格式输出检验统计量（t 值、自由度、样本量）以及换算得到的 Cohen's d（保留四位小数，标记为 COHENS_D），便于与论文报告值核对。适用于分析末尾的结果汇报；输入为 t_val、df_val、n_val、d_est，输出为控制台文本。",
+   "input": "t_val、df_val、n_val、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', t_val, df_val, n_val))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Pastötter_Cognition_2013_EQxa_s01",
+  "Pastötter_Cognition_2013_EQxa_s02",
+  "Pastötter_Cognition_2013_EQxa_s03",
+  "Pastötter_Cognition_2013_EQxa_s04",
+  "Pastötter_Cognition_2013_EQxa_s05",
+  "Pastötter_Cognition_2013_EQxa_s06"
+ ],
+ "target_d": 0.5047,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

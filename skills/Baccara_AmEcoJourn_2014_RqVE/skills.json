@@ -1,0 +1,34 @@
+{
+ "paper_id": "Baccara_AmEcoJourn_2014_RqVE",
+ "reference_d": 0.0091,
+ "target_definition": "养父母（PAPs）对非裔美国女孩（相对于非裔美国男孩）的偏好效应，以 Table 5 中 Non-African American girl 的系数 0.028（z=4.23）为基准，换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Baccara_AmEcoJourn_2014_RqVE_s01",
+   "type": "effect_size_conversion",
+   "name": "由 z 值与样本量换算 Cohen's d",
+   "description": "在已获得回归系数的 z 统计量（或 t 值）与估计所用样本量 n 的情况下，将检验统计量换算为标准化效应量 Cohen's d。适用于论文只报告系数与 z 值、未直接报告 d 的情形。输入：z_val（检验统计量，此处为 Table 5 中 Non-African American girl 系数的 z 值 4.2303）与 n_val（样本量 871215）；输出：d_est（Cohen's d，符号与 z 一致）。",
+   "input": "z_val = 4.2303（Table 5 Non-African American girl 系数的 z 值），n_val = 871215（估计样本量）",
+   "output": "d_est：换算得到的 Cohen's d（保留符号）",
+   "code": "z_val <- 4.2303\nn_val <- 871215\n\nd_est <- 2 * z_val / sqrt(n_val)"
+  },
+  {
+   "id": "Baccara_AmEcoJourn_2014_RqVE_s02",
+   "type": "reporting",
+   "name": "打印统计量与 Cohen's d 结果行",
+   "description": "在效应量换算完成后，按 multi100 统一格式输出结果：先打印 RESULT 行（stat、value、df、n），再打印 COHENS_D 行（保留 4 位小数）。适用于任何需要把最终效应量以标准格式报告给下游汇总的场景。输入：z_val、n_val、d_est；输出：标准输出文本（RESULT 行与 COHENS_D 行）。",
+   "input": "z_val、n_val、d_est（来自上一步换算）",
+   "output": "标准输出：'RESULT stat=z value=... df=0.0 n=...' 与 'COHENS_D ...' 两行文本",
+   "code": "cat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z_val, 0, n_val))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Baccara_AmEcoJourn_2014_RqVE_s01",
+  "Baccara_AmEcoJourn_2014_RqVE_s02"
+ ],
+ "target_d": 0.0091,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

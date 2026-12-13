@@ -1,0 +1,11 @@
+{
+ "paper_id": "Wilfahrt_WorldPolitics_2018_k7wj",
+ "target_d": 0.1081,
+ "original_statistic_report": "6.4308",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "VillageData.dta"
+ ],
+ "status": "todo"
+}

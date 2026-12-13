@@ -1,0 +1,74 @@
+{
+ "paper_id": "Liu_JournMarket_2015_9DZl",
+ "reference_d": 0.8505,
+ "target_definition": "接受含 $.05 金钱回报的致谢（vs 不含金钱回报的致谢）对感知被感激程度（dv_index3）的效应，换算为 multi100 口径的 Cohen's d，符号保留（金钱致谢减无金钱致谢）。",
+ "skills": [
+  {
+   "id": "Liu_JournMarket_2015_9DZl_s01",
+   "type": "effect_size_conversion",
+   "name": "由检验统计量换算 Cohen's d",
+   "description": "定义一个通用函数 d_from_stat，把 t、z、F 检验统计量先换算为相关系数 r，再由 r 换算为 Cohen's d，并乘以统计量的符号以保留效应方向。适用于只有检验统计量（而非原始数据）或需要把 ANOVA/回归的 F 值统一换算为 d 的场景。输入：st（\"t\"/\"z\"/\"F\"）、val（统计量数值）、df（自由度）、n（样本量，仅 z 需要）；输出：数值型 Cohen's d（无法识别时返回 NA）。",
+   "input": "检验统计量类型、数值、自由度、样本量",
+   "output": "Cohen's d 数值",
+   "code": "d_from_stat <- function(st, val, df, n) {\n  if (st == \"t\") { r <- sqrt(val^2/(val^2+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"z\") { r <- tanh(abs(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"F\") { r <- sqrt(val/(val+df)); d <- 2*r/sqrt(1-r^2) }\n  else d <- NA\n  return(d * sign(val))\n}"
+  },
+  {
+   "id": "Liu_JournMarket_2015_9DZl_s02",
+   "type": "data_loading",
+   "name": "载入 Study 1a 数据",
+   "description": "加载 haven 包并读入 Study 1a 的 SPSS 数据文件（Liu Lamberton Haws JM 2015 Study 1a Data - Blinded.sav），得到包含 condition、dv_index3、exclude 等变量的原始数据框。适用于复现该论文 Study 1a 分析的起点。输入：工作目录下的 .sav 文件；输出：数据框 d。",
+   "input": "Liu Lamberton Haws JM 2015 Study 1a Data - Blinded.sav",
+   "output": "数据框 d（含 condition、dv_index3、exclude 等变量）",
+   "code": "suppressMessages(library(haven))\nd <- read_sav(\"Liu Lamberton Haws JM 2015 Study 1a Data - Blinded.sav\")"
+  },
+  {
+   "id": "Liu_JournMarket_2015_9DZl_s03",
+   "type": "sample_restriction",
+   "name": "剔除被排除被试",
+   "description": "按数据中的 exclude 标记筛选分析样本，仅保留 exclude == 0 的被试。适用于论文报告的分析样本口径（剔除预先设定的排除对象）。输入：数据框 d；输出：筛选后的数据框 d2。",
+   "input": "数据框 d",
+   "output": "筛选后的数据框 d2",
+   "code": "d2 <- d[d$exclude == 0, ]"
+  },
+  {
+   "id": "Liu_JournMarket_2015_9DZl_s04",
+   "type": "estimator",
+   "name": "拟合 dv_index3 对 condition 的单因素回归",
+   "description": "在筛选后的样本上拟合线性模型 dv_index3 ~ condition（condition 为两组因子，等价于单因素 ANOVA），用于检验金钱致谢 vs 无金钱致谢对感知被感激程度的主效应。输入：数据框 d2；输出：lm 模型对象 m（含 F 统计量与残差自由度）。",
+   "input": "数据框 d2",
+   "output": "lm 模型对象 m",
+   "code": "m <- lm(dv_index3 ~ condition, data = d2)"
+  },
+  {
+   "id": "Liu_JournMarket_2015_9DZl_s05",
+   "type": "effect_size_conversion",
+   "name": "提取 F 值并换算为 Cohen's d",
+   "description": "从回归模型 summary 中提取 F 统计量（fstatistic 的 value），结合模型残差自由度与样本量，调用 d_from_stat 换算为 Cohen's d。适用于把 ANOVA/回归的整体 F 检验结果统一为 multi100 口径的效应量。输入：模型对象 m、样本量 nrow(d2)；输出：数值 d_est。",
+   "input": "模型对象 m、样本量 nrow(d2)",
+   "output": "Cohen's d 数值 d_est",
+   "code": "f <- summary(m)$fstatistic[\"value\"]\nd_est <- d_from_stat(\"F\", f, m$df.residual, nrow(d2))"
+  },
+  {
+   "id": "Liu_JournMarket_2015_9DZl_s06",
+   "type": "reporting",
+   "name": "打印 F 检验与效应量结果",
+   "description": "输出两行结果：第一行报告 dv_index3 ~ condition 的 F 值、残差自由度与换算得到的 Cohen's d；第二行以固定格式 'COHENS_D %.4f' 打印最终效应量，供 multi100 汇总脚本抓取。适用于分析流程末尾的结果汇报。输入：模型对象 m、F 值 f、效应量 d_est；输出：控制台文本（含 COHENS_D 行）。",
+   "input": "模型对象 m、F 值 f、效应量 d_est",
+   "output": "控制台文本，含 COHENS_D 行",
+   "code": "cat(sprintf(\"dv_index3 ~ condition: F(1,%d)=%.4f  d=%.6f\\n\", m$df.residual, f, d_est))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Liu_JournMarket_2015_9DZl_s01",
+  "Liu_JournMarket_2015_9DZl_s02",
+  "Liu_JournMarket_2015_9DZl_s03",
+  "Liu_JournMarket_2015_9DZl_s04",
+  "Liu_JournMarket_2015_9DZl_s05",
+  "Liu_JournMarket_2015_9DZl_s06"
+ ],
+ "target_d": 0.8505,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

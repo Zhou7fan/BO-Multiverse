@@ -1,0 +1,74 @@
+{
+ "paper_id": "Liu_JournMarket_2015_9DZl",
+ "reference_d": 0.8505,
+ "target_definition": "接受含 $.05 金钱回报的致谢（vs 不含金钱回报的致谢）对感知被感激程度（dv_index3）的效应，换算为 multi100 口径的 Cohen's d，符号保留（金钱致谢减无金钱致谢）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "effect_size_conversion",
+   "name": "统计量转Cohen's d",
+   "description": "将 t、z、F 检验统计量统一换算为 Cohen's d 效应量并保留原方向符号。t 与 F 先按 r = √(t²/(t²+df))、r = √(F/(F+df)) 换算为相关系数，z 按 r = tanh(|z|·√(1/(n−3))) 换算，再由 d = 2r/√(1−r²) 得到 d。适用于已知检验统计量、自由度（z 情形需样本量）的单因素两组比较场景，输出带符号的 d 值。",
+   "input": "检验统计量类型、数值、自由度、样本量",
+   "output": "Cohen's d 数值",
+   "code": "d_from_stat <- function(st, val, df, n) {\n  if (st == \"t\") { r <- sqrt(val^2/(val^2+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"z\") { r <- tanh(abs(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"F\") { r <- sqrt(val/(val+df)); d <- 2*r/sqrt(1-r^2) }\n  else d <- NA\n  return(d * sign(val))\n}"
+  },
+  {
+   "id": "s02",
+   "type": "data_loading",
+   "name": "读取外部数据文件",
+   "description": "加载外部数据读取包并导入统计软件格式的数据文件，返回原始数据框。适用于需要从外部二进制数据文件载入分析数据的场景，输出为未经筛选与变换的完整数据框。",
+   "input": "Liu Lamberton Haws JM 2015 Study 1a Data - Blinded.sav",
+   "output": "数据框 d（含 condition、dv_index3、exclude 等变量）",
+   "code": "suppressMessages(library(haven))\nd <- read_sav(\"Liu Lamberton Haws JM 2015 Study 1a Data - Blinded.sav\")"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "按排除标记筛选样本",
+   "description": "依据数据中的排除标记变量进行行筛选，仅保留未被排除的观测。适用于分析前清洗样本、剔除标记为排除的记录，输出为筛选后的数据框。",
+   "input": "数据框 d",
+   "output": "筛选后的数据框 d2",
+   "code": "d2 <- d[d$exclude == 0, ]"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "拟合单因素线性回归",
+   "description": "以两组因子为自变量、连续变量为因变量拟合普通最小二乘线性回归，等价于单因素方差分析。适用于两组均值比较的参数化场景，输出为包含系数、残差自由度与 F 统计量的模型对象。",
+   "input": "数据框 d2",
+   "output": "lm 模型对象 m",
+   "code": "m <- lm(dv_index3 ~ condition, data = d2)"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "F统计量换算效应量",
+   "description": "从线性模型摘要中提取 F 统计量，结合残差自由度与样本量换算为 Cohen's d。换算路径为先由 r = √(F/(F+df)) 得到相关系数，再由 d = 2r/√(1−r²) 得到效应量。适用于单因素两组比较模型的效应量估计，输出 d 值。",
+   "input": "模型对象 m、样本量 nrow(d2)",
+   "output": "Cohen's d 数值 d_est",
+   "code": "f <- summary(m)$fstatistic[\"value\"]\nd_est <- d_from_stat(\"F\", f, m$df.residual, nrow(d2))"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "打印检验与效应量",
+   "description": "按固定格式输出 F 检验的残差自由度、F 统计量以及对应的 Cohen's d 效应量，并单独打印一行机器可读的效应量结果。适用于分析结果汇总与报告场景，输出为格式化文本。",
+   "input": "模型对象 m、F 值 f、效应量 d_est",
+   "output": "控制台文本，含 COHENS_D 行",
+   "code": "cat(sprintf(\"dv_index3 ~ condition: F(1,%d)=%.4f  d=%.6f\\n\", m$df.residual, f, d_est))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.8505,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

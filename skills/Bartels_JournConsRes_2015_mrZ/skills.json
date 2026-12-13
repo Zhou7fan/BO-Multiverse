@@ -1,0 +1,74 @@
+{
+ "paper_id": "Bartels_JournConsRes_2015_mrZ",
+ "reference_d": 0.4596,
+ "target_definition": "机会成本提示（oppcost）与未来自我连接度（ZFINAL）的交互作用对是否购买DVD（buyDVD）的影响，以logit模型交互项z值换算为multi100口径的cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Bartels_JournConsRes_2015_mrZ_s01",
+   "type": "data_loading",
+   "name": "读取DVD购买数据",
+   "description": "从论文目录下的CSV文件DVD_data.csv读入原始数据（readr::read_csv，关闭列类型提示）。适用于分析起点，输入为相对路径DVD_data.csv，输出为含oppcost、notBuy、ZFINAL等列的tibble data。",
+   "input": "DVD_data.csv（相对路径，位于论文目录）",
+   "output": "data：原始数据框",
+   "code": "suppressPackageStartupMessages({\n  library(readr)\n})\n\ndata <- read_csv(\"DVD_data.csv\", show_col_types = FALSE)"
+  },
+  {
+   "id": "Bartels_JournConsRes_2015_mrZ_s02",
+   "type": "variable_construction",
+   "name": "构造实验条件因子与二值购买变量",
+   "description": "将oppcost转为带标签的因子（no reminder / reminder），并由notBuy（1=未购买，2=购买，其他=缺失）构造二值结果变量buyDVD（1=购买，0=未购买，NA=缺失）。适用于读入原始数据后、建模前。输入为data，输出为新增oppcost因子与buyDVD列的数据框。",
+   "input": "data（含oppcost、notBuy列）",
+   "output": "data：新增因子oppcost与二值buyDVD",
+   "code": "data$oppcost <- factor(data$oppcost, labels = c(\"no reminder\", \"reminder\"))\ndata$buyDVD <- ifelse(data$notBuy == 1, 1,\n                      ifelse(data$notBuy == 2, 0, NA_real_))"
+  },
+  {
+   "id": "Bartels_JournConsRes_2015_mrZ_s03",
+   "type": "estimator",
+   "name": "拟合logit交互模型",
+   "description": "以buyDVD为因变量、oppcost与ZFINAL及其交互项为自变量，拟合二项logit回归（glm, binomial, logit）。适用于已构造好buyDVD与oppcost因子、且ZFINAL为连续测量时。输入为data，输出为glm模型对象model1。",
+   "input": "data（含buyDVD、oppcost、ZFINAL）",
+   "output": "model1：glm二项logit模型对象",
+   "code": "model1 <- glm(buyDVD ~ oppcost * ZFINAL,\n              family = binomial(link = \"logit\"),\n              data = data)"
+  },
+  {
+   "id": "Bartels_JournConsRes_2015_mrZ_s04",
+   "type": "estimator+se_adjustment",
+   "name": "提取交互项z值与样本量",
+   "description": "从模型摘要系数表中定位oppcost与ZFINAL交互项（按名称正则匹配，取第一个），提取其z统计量绝对值，并取模型有效样本量nobs。适用于logit模型拟合完成后、效应量换算前。输入为model1，输出为z_value（标量）与n（整数）。",
+   "input": "model1：glm模型对象",
+   "output": "z_value：交互项z绝对值；n：模型样本量",
+   "code": "coefs <- summary(model1)$coefficients\nint_name <- grep(\"oppcost.*:.*ZFINAL|ZFINAL.*:.*oppcost\",\n                 rownames(coefs), value = TRUE)[1]\nz_value <- abs(unname(coefs[int_name, \"z value\"]))\n\nn <- nobs(model1)"
+  },
+  {
+   "id": "Bartels_JournConsRes_2015_mrZ_s05",
+   "type": "effect_size_conversion",
+   "name": "z值换算为cohen's d",
+   "description": "将交互项z值按multi100口径换算为cohen's d：d = 2*(z/sqrt(n))/sqrt(1 - z^2/n)。适用于已获得z_value与n之后。输入为z_value与n，输出为标量d_est。",
+   "input": "z_value：交互项z绝对值；n：样本量",
+   "output": "d_est：cohen's d 标量",
+   "code": "d_est <- 2 * (z_value / sqrt(n)) / sqrt(1 - (z_value^2 / n))"
+  },
+  {
+   "id": "Bartels_JournConsRes_2015_mrZ_s06",
+   "type": "reporting",
+   "name": "打印统计结果与cohen's d",
+   "description": "按统一格式打印RESULT行（stat=z, value=z值, df=0, n=样本量）以及COHENS_D行（保留4位小数）。适用于分析末尾输出复现结果。输入为z_value、n、d_est，输出为控制台文本。",
+   "input": "z_value、n、d_est",
+   "output": "控制台打印的RESULT与COHENS_D文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z_value, 0, n))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Bartels_JournConsRes_2015_mrZ_s01",
+  "Bartels_JournConsRes_2015_mrZ_s02",
+  "Bartels_JournConsRes_2015_mrZ_s03",
+  "Bartels_JournConsRes_2015_mrZ_s04",
+  "Bartels_JournConsRes_2015_mrZ_s05",
+  "Bartels_JournConsRes_2015_mrZ_s06"
+ ],
+ "target_d": 0.4688,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

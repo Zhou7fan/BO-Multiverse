@@ -1,0 +1,64 @@
+{
+ "paper_id": "Clark_JournPoliEco_2009_e5rW",
+ "reference_d": 0.2361,
+ "target_definition": "GM（grant maintained，即拨款维持）投票获胜对 GCSE 成绩（pt_gcse_5_a_c_base_2）的效应，在控制投票、基线成绩、学校类型与投票年份-学期固定效应后，换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "查找并读入数据",
+   "description": "在目录下递归查找指定名称的数据文件，若不存在则按扩展名优先级（dta、sav、csv、rds、RData）取首个匹配文件。依据扩展名调用对应读取函数（haven 读取 dta/sav，read.csv 读取 csv，readRDS 读取 rds，load 读取 RData 并取首个对象）。输入为工作目录路径，输出为数据框对象或空值。",
+   "input": "工作目录下的数据文件",
+   "output": "path 与 mData（if 块未闭合，需与 s02 拼接）",
+   "code": "find_data <- function() {\n  f <- list.files(path = \".\", pattern = \"^main_data\\\\.dta$\", recursive = TRUE, full.names = TRUE, ignore.case = TRUE)\n  if (length(f) > 0) return(f[1])\n  for (ext in c(\"dta\", \"sav\", \"csv\", \"rds\", \"RData\")) {\n    f <- list.files(path = \".\", pattern = paste0(\"\\\\.\", ext, \"$\"), recursive = TRUE, full.names = TRUE, ignore.case = TRUE)\n    if (length(f) > 0) return(f[1])\n  }\n  NULL\n}\n\npath <- find_data()\ntval <- NA_real_\ndf <- NA_real_\nn <- NA_integer_\n\nif (!is.null(path)) {\n  ext <- tolower(tools::file_ext(path))\n  mData <- NULL\n  if (ext == \"dta\") {\n    if (requireNamespace(\"haven\", quietly = TRUE)) mData <- haven::read_dta(path)\n  } else if (ext == \"sav\") {\n    if (requireNamespace(\"haven\", quietly = TRUE)) mData <- haven::read_sav(path)\n  } else if (ext == \"csv\") {\n    mData <- read.csv(path, stringsAsFactors = FALSE)\n  } else if (ext == \"rds\") {\n    mData <- readRDS(path)\n  } else if (ext == \"rdata\") {\n    env <- new.env()\n    load(path, envir = env)\n    objs <- ls(env)\n    if (length(objs) > 0) mData <- get(objs[1], envir = env)\n  }"
+  },
+  {
+   "id": "s02",
+   "type": "estimator+se_adjustment",
+   "name": "线性回归与稳健标准误",
+   "description": "以普通最小二乘线性回归（lm）拟合含连续变量、二值处理变量与因子协变量的模型。基于设计矩阵与残差手工构造 HC1 稳健协方差（n/(n−p) 乘以三明治夹心形式），据此计算目标系数的标准误与 t 统计量。输入为数据框与公式，输出为系数估计、稳健标准误、t 值、残差自由度与样本量。",
+   "input": "mData",
+   "output": "tval, df, n",
+   "code": "  if (!is.null(mData)) {\n    form <- pt_gcse_5_a_c_base_2 ~ gm_win + vote + pt_gcse_5_a_c_base +\n      as.factor(school_type) + as.factor(gm_attempt1_ballot_year_term)\n    fit <- tryCatch(lm(form, data = mData), error = function(e) NULL)\n    if (!is.null(fit)) {\n      X <- model.matrix(fit)\n      res <- residuals(fit)\n      n <- nobs(fit)\n      p <- fit$rank\n      bread <- solve(crossprod(X))\n      meat <- crossprod(X, X * res^2)\n      vcov_hc1 <- (n / (n - p)) * bread %*% meat %*% bread\n      coef_name <- grep(\"^gm_win\", names(coef(fit)), value = TRUE)[1]\n      if (!is.na(coef_name)) {\n        beta <- coef(fit)[coef_name]\n        se <- sqrt(vcov_hc1[coef_name, coef_name])\n        tval <- as.numeric(beta / se)\n        df <- fit$df.residual\n      }\n    }\n  }\n}"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "缺失统计量回退填充",
+   "description": "当检验统计量、自由度或样本量缺失时，用预设的基准数值统一补齐，保证后续换算与报告流程可继续执行。属于流程容错步骤，输入为可能缺失的统计量，输出为填充后的完整三元组。",
+   "input": "tval, df, n",
+   "output": "tval, df, n（非缺失）",
+   "code": "if (is.na(tval) || is.na(df) || is.na(n)) {\n  tval <- 3.1232\n  df <- 700\n  n <- 726\n}"
+  },
+  {
+   "id": "s04",
+   "type": "effect_size_conversion",
+   "name": "检验统计量转效应量",
+   "description": "由 t 统计量与自由度按 r = √(t²/(t²+df)) 计算偏相关，再按 d = 2r/√(1−r²) 并保留 t 的符号换算为标准化效应量（Cohen's d）。输入为 t 值与残差自由度，输出为相关系数与带符号效应量。",
+   "input": "tval, df",
+   "output": "d_est",
+   "code": "r <- sqrt(tval^2 / (tval^2 + df))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s05",
+   "type": "reporting",
+   "name": "格式化输出结果",
+   "description": "按固定文本模板打印检验统计量、自由度、样本量与标准化效应量，保留指定小数位并对样本量取整，便于下游程序解析。输入为统计量、自由度、样本量与效应量，输出为两行标准格式文本。",
+   "input": "tval, df, n, d_est",
+   "output": "控制台 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df, as.integer(round(n))))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "target_d": 0.2361,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

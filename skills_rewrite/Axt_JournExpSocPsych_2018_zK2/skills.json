@@ -1,0 +1,64 @@
+{
+ "paper_id": "Axt_JournExpSocPsych_2018_zK2",
+ "reference_d": -0.3958,
+ "target_definition": "Black participants' mean White-Black BIAT score (good-focal condition) tested against zero, expressed as Cohen's d with sign preserved.",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "effect_size_conversion",
+   "name": "t值转Cohen's d",
+   "description": "将t统计量与自由度换算为标准化均值差Cohen's d，先由 r = √(t²/(t²+df))·sign(t) 得到相关系数，再按 d = 2r/√(1−r²) 转换并保留符号。适用于单样本或两组比较的t检验结果，输入为t值与自由度，输出为带符号的d值。",
+   "input": "numeric t statistic, numeric df",
+   "output": "numeric Cohen's d (signed)",
+   "code": "options(warn = -1)\n\nd_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "s02",
+   "type": "data_loading",
+   "name": "读取数据并提取变量",
+   "description": "读取CSV数据表并按列名提取分组变量与连续结局变量，对分组变量做小写化与首尾空白去除的规范化处理。输入为原始数据文件，输出为规范化后的分组向量与数值型结局向量，供后续筛选与检验使用。",
+   "input": "Study1Data.csv in working directory",
+   "output": "data frame dat; character vectors condition, race; numeric vector x (WhiteBlackBIAT)",
+   "code": "dat <- read.csv(\"Study1Data.csv\", check.names = FALSE, stringsAsFactors = FALSE)\n\ncondition <- tolower(trimws(as.character(dat[[\"Condition\"]])))\nrace <- tolower(trimws(as.character(dat[[\"Race\"]])))\nx <- dat[[\"WhiteBlackBIAT\"]]"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "筛选分析样本",
+   "description": "依据分组取值、纳入标志等于1以及结局变量非缺失三个条件构造逻辑索引，生成分析样本掩码与完整案例掩码。输入为规范化分组向量、纳入标志列与结局向量，输出为可用于估计的布尔索引。",
+   "input": "dat, condition, race, x",
+   "output": "logical vector ok (analysis sample indicator)",
+   "code": "idx <- !is.na(condition) & condition == \"good\" & !is.na(race) & race == \"black\"\nfc <- grep(\"^filter\", names(dat), value = TRUE)[1]\nfv <- dat[[fc]]\nidx <- idx & !is.na(fv) & fv == 1\nok <- idx & !is.na(x)"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "单样本t检验",
+   "description": "对筛选后的结局向量执行单样本t检验（原假设均值为0），提取t统计量、自由度与有效样本量。适用于连续结局的均值是否偏离零的检验，输入为完整案例结局向量，输出为统计量、自由度与样本量。",
+   "input": "x, ok",
+   "output": "htest object tt; numeric value (t statistic), df, n",
+   "code": "tt <- t.test(x[ok], mu = 0)\nvalue <- as.numeric(tt$statistic)\ndf <- as.numeric(tt$parameter)\nn <- sum(ok)"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion+reporting",
+   "name": "换算效应量并输出",
+   "description": "调用t值转Cohen's d的换算逻辑得到标准化效应量，并按固定格式打印统计量、自由度、样本量与效应量结果行。适用于单样本t检验后的效应量报告，输入为t值、自由度与样本量，输出为文本形式的结果记录。",
+   "input": "value (t), df, n",
+   "output": "printed RESULT and COHENS_D lines; numeric d_est",
+   "code": "d_est <- d_t(value, df)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', value, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "target_d": -0.3958,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

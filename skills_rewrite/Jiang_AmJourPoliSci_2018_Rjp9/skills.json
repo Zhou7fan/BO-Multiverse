@@ -1,0 +1,74 @@
+{
+ "paper_id": "Jiang_AmJourPoliSci_2018_Rjp9",
+ "reference_d": 0.3651,
+ "target_definition": "城市领导人是否与现任省委书记有非正式联系（network）对地方经济增长率（gdpidx）的效应，在控制初始经济/人口/投资条件、领导人年龄性别教育及城市与年份固定效应后，换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "载入数据与依赖包",
+   "description": "加载 haven、dplyr、sandwich 三个包，并将指定格式（Stata .dta）的数据文件读入为数据框，供后续分析使用。适用于分析开始前的环境准备与数据导入步骤，输出为内存中的数据框对象。",
+   "input": "replication.dta（论文目录内相对路径）",
+   "output": "df：原始复制数据框",
+   "code": "library(haven)\nlibrary(dplyr)\nlibrary(sandwich)\ndf <- read_dta(\"replication.dta\")"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction+variable_construction",
+   "name": "样本筛选与变量构造",
+   "description": "按年份区间与地区编码条件筛选观测，将年份与处理指示变量转换为整型，并按个体与时间排序。属于样本限制与变量构造步骤，输出为筛选并排序后的分析用数据框。",
+   "input": "df：原始复制数据框",
+   "output": "df：2000-2011、剔除 provid 540000、含 network 变量并按 cityid/year 排序的面板数据",
+   "code": "df <- df %>%\n  filter(year >= 2000 & year <= 2011) %>%\n  filter(provid != 540000) %>%\n  mutate(year = as.integer(year),\n         network = as.integer(bin_mleader2currentsec)) %>%\n  arrange(cityid, year)"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "设定控制变量与公式",
+   "description": "定义控制变量集合，并据此构造以处理变量、全部控制变量及个体与时间双向固定效应（factor 形式）为右侧的回归公式对象。适用于回归前的模型设定，输出为可供 lm 等估计函数使用的公式对象。",
+   "input": "df：清洗后的面板数据",
+   "output": "controls：控制变量名向量；form：回归公式对象",
+   "code": "controls <- c(\"loggdp\", \"logpop\", \"startmsec_loggdp\", \"startmayor_loggdp\",\n              \"startmsec_logpop\", \"startmayor_logpop\", \"startmsec_loginvest\",\n              \"startmayor_loginvest\", \"mayorage\", \"msecage\", \"msec_female\",\n              \"mayor_female\", \"msec_edu\", \"mayor_edu\")\nform <- as.formula(paste(\"gdpidx ~ network +\", paste(controls, collapse = \" + \"),\n                         \"+ factor(cityid) + factor(year)\"))"
+  },
+  {
+   "id": "s04",
+   "type": "sample_restriction",
+   "name": "按变量列表删缺失",
+   "description": "从回归公式中提取全部变量名，仅保留这些列并删除含缺失值的行，得到完整案例样本。属于样本限制步骤，输出为用于估计的完整数据框。",
+   "input": "df：清洗后的面板数据；form：回归公式",
+   "output": "md：仅含回归变量且无缺失值的估计样本",
+   "code": "vars <- all.vars(form)\nmd <- df %>% select(all_of(vars)) %>% na.omit()"
+  },
+  {
+   "id": "s05",
+   "type": "estimator+se_adjustment",
+   "name": "固定效应回归与聚类标准误",
+   "description": "用普通最小二乘线性回归估计含双向固定效应的模型，并以聚类稳健方式（HC1 型）计算聚类协方差矩阵。适用于面板/聚类数据的系数与标准误估计，输出为拟合模型对象及聚类方差-协方差矩阵。",
+   "input": "md：估计样本；form：回归公式",
+   "output": "m：lm 模型对象；vc：城市聚类稳健协方差矩阵",
+   "code": "m <- lm(form, data = md)\nvc <- vcovCL(m, cluster = ~ cityid, data = md, type = \"HC1\")"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "统计量换算效应量",
+   "description": "由系数与其聚类标准误计算 t 统计量，按 r = √(t²/(t²+df))·sign(t) 换算为偏相关（自由度取聚类数减一），再按 d = 2r/√(1−r²) 换算为带符号 Cohen's d。适用于回归结果的效应量报告，输出为 t 值、自由度、样本量与效应量。",
+   "input": "m：lm 模型；vc：聚类协方差矩阵；md：估计样本",
+   "output": "控制台输出 RESULT（stat=t, value, df, n）与 COHENS_D（d 值）",
+   "code": "tval <- as.numeric(coef(m)[\"network\"] / sqrt(vc[\"network\", \"network\"]))\nn <- nobs(m)\ndfc <- length(unique(md$cityid)) - 1\nr <- sqrt(tval^2 / (tval^2 + dfc))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, dfc, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.336,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

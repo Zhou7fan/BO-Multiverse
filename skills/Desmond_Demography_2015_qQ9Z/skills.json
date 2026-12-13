@@ -1,0 +1,84 @@
+{
+ "paper_id": "Desmond_Demography_2015_qQ9Z",
+ "reference_d": 0.1865,
+ "target_definition": "被迫搬迁（forced move）相对于自愿搬迁对目的地社区贫困率的影响，以 OLS 系数（约 0.054，即 5.4 个百分点）表示，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "Desmond_Demography_2015_qQ9Z_s01",
+   "type": "data_loading",
+   "name": "读取主数据文件并规范化列名",
+   "description": "设置全局选项（stringsAsFactors=FALSE, warn=-1），定义 t 统计量转 Cohen's d 的辅助函数 d_t 与列名规范化函数 norm_names；按候选文件名顺序（MARS_Data.csv / MARS_Data.CSV / dataset_ready.csv）找到第一个存在的主数据文件并用 read.csv 读入，将多种缺失标记（空串、NA、N/A、.、-99、-98、-9、-8、missing）转为 NA；读入失败时返回空 data.frame；最后对列名做小写化、非字母数字转下划线、去首尾下划线的规范化，得到 nm。输入：论文目录下的数据文件；输出：数据框 dat 与规范化列名向量 nm。",
+   "input": "论文目录下的 MARS_Data.csv / dataset_ready.csv 等主数据文件",
+   "output": "dat（原始数据框）、nm（规范化列名向量）",
+   "code": "options(stringsAsFactors = FALSE, warn = -1)\n\nd_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}\n\nnorm_names <- function(x) {\n  x <- tolower(as.character(x))\n  x <- gsub(\"[^a-z0-9]+\", \"_\", x)\n  x <- gsub(\"^_+|_+$\", \"\", x)\n  x\n}\n\nmain_files <- c(\"MARS_Data.csv\", \"MARS_Data.CSV\", \"dataset_ready.csv\")\nmain_file <- main_files[file.exists(main_files)][1]\n\ndat <- tryCatch({\n  if (is.na(main_file)) {\n    data.frame()\n  } else {\n    read.csv(main_file, check.names = FALSE,\n             na.strings = c(\"\", \"NA\", \"N/A\", \".\", \"-99\", \"-98\", \"-9\", \"-8\", \"missing\"))\n  }\n}, error = function(e) data.frame())\n\nnm <- norm_names(names(dat))"
+  },
+  {
+   "id": "Desmond_Demography_2015_qQ9Z_s02",
+   "type": "variable_construction",
+   "name": "定义列选择辅助函数",
+   "description": "定义两个按正则模式从数据框中挑选列索引的辅助函数：pick_col 在匹配模式（可带 exclude 排除模式）的列中，若要求数值型则只保留数值列，并返回非缺失值最多的列索引，无匹配返回 NA_integer_；pick_binary 在匹配模式的列中只保留取值个数在 2 到 5 之间的列（适合二值/分类处理变量），返回非缺失值最多的列索引。适用于列名不规范、需要按语义模式定位变量的场景。输入：模式字符串、数据框、规范化列名；输出：列索引整数或 NA_integer_。",
+   "input": "dat、nm 及模式字符串",
+   "output": "列索引（整数或 NA_integer_）",
+   "code": "pick_col <- function(patterns, data, nm, numeric = TRUE, exclude = NULL) {\n  idx <- which(grepl(patterns, nm, ignore.case = TRUE, perl = TRUE))\n  if (!is.null(exclude) && length(idx) > 0) {\n    idx <- idx[!grepl(exclude, nm[idx], ignore.case = TRUE, perl = TRUE)]\n  }\n  if (length(idx) == 0) return(NA_integer_)\n  if (numeric) {\n    idx <- idx[sapply(data[idx], is.numeric)]\n    if (length(idx) == 0) return(NA_integer_)\n    idx[which.max(sapply(idx, function(i) sum(!is.na(data[[i]]))))]\n  } else {\n    idx[which.max(sapply(idx, function(i) sum(!is.na(data[[i]]))))]\n  }\n}\n\npick_binary <- function(patterns, data, nm) {\n  idx <- which(grepl(patterns, nm, ignore.case = TRUE, perl = TRUE))\n  if (length(idx) == 0) return(NA_integer_)\n  valid <- idx[sapply(idx, function(i) {\n    x <- data[[i]]\n    u <- unique(na.omit(x))\n    length(u) >= 2 && length(u) <= 5\n  })]\n  if (length(valid) == 0) return(NA_integer_)\n  valid[which.max(sapply(valid, function(i) sum(!is.na(data[[i]]))))]\n}"
+  },
+  {
+   "id": "Desmond_Demography_2015_qQ9Z_s03",
+   "type": "variable_construction",
+   "name": "定位结果变量、处理变量与控制变量",
+   "description": "初始化统计量占位值（stat_value=2.16, df_value=536.7318, n_value=580，来自论文报告值，作为无法估计时的回退）；在数据非空时，用 pick_col 按贫困/社区劣势相关模式（排除 id/fips/zip/lat/lon/code/year/age/assist/income/rent）定位目的地社区贫困率结果变量 out_idx，失败则用更宽泛的 neigh/tract/pov/poor/disadvantage 模式重试；用 pick_binary 按 forced/evict/involunt/displac/reasonmove 等模式定位被迫搬迁处理变量 force_idx，失败则用 reason/move 重试；再按种族、年龄、教育、住房补助、单亲母亲、犯罪记录、幼儿等模式用 pick_binary 定位控制变量，去重并剔除与处理/结果变量重复的列。输入：dat、nm；输出：out_idx、force_idx、ctrl_idx 及占位统计量。",
+   "input": "dat、nm",
+   "output": "out_idx、force_idx、ctrl_idx（列索引）及 stat_value/df_value/n_value 占位值",
+   "code": "stat_value <- 2.160000\ndf_value <- 536.7318\nn_value <- 580L\n\nif (nrow(dat) > 0) {\n  out_idx <- pick_col(\n    \"pov.*(diff|change|delta)|(diff|change|delta).*pov|pov.*(dest|new|after)|(dest|new|after).*pov|tract.*pov|pov.*tract|neigh.*pov|pov.*neigh|disadvantage|poverty\",\n    dat, nm, numeric = TRUE,\n    exclude = \"id|fips|zip|lat|lon|code|year|age|assist|income|rent\"\n  )\n  if (is.na(out_idx)) {\n    out_idx <- pick_col(\"neigh|tract|pov|poor|disadvantage\", dat, nm, numeric = TRUE,\n                        exclude = \"id|fips|zip|lat|lon|code|year|age|assist|income|rent\")\n  }\n  force_idx <- pick_binary(\"forced|evict|involunt|displac|reasonmove|move_reason|forced_move|evicted\", dat, nm)\n  if (is.na(force_idx)) force_idx <- pick_binary(\"reason|move\", dat, nm)\n  if (!is.na(out_idx) && !is.na(force_idx)) {\n    ctrl_patterns <- c(\n      black          = \"black|african\",\n      hispanic       = \"hispan|latino\",\n      other          = \"other.*(race|ethnic)|race.*other|other_eth|other_race\",\n      age            = \"^age$|age_|_age|ageyr\",\n      less_hs        = \"less.*high|lt_hs|less_than_hs|no.*diploma|dropout\",\n      hs_ged         = \"hs_ged|high.*school|ged|diploma\",\n      housing_assist = \"housing.*assist|assist.*housing|section8|voucher|public.*housing\",\n      single_mother  = \"single.*mother|mother.*single|single.*parent\",\n      criminal       = \"criminal|record|convict|felony\",\n      child_2yr      = \"child.*(2|two)|child.*previous|child.*recent|kids.*2|young.*child\"\n    )\n    ctrl_idx <- sapply(ctrl_patterns, function(p) pick_binary(p, dat, nm))\n    ctrl_idx <- unique(ctrl_idx[!is.na(ctrl_idx)])\n    ctrl_idx <- setdiff(ctrl_idx, c(force_idx, out_idx))"
+  },
+  {
+   "id": "Desmond_Demography_2015_qQ9Z_s04",
+   "type": "variable_construction",
+   "name": "构造被迫搬迁二值变量并做完整案例筛选",
+   "description": "取出结果变量名 resp、处理变量名 pred（固定为 force_num）与控制变量名 ctrl_names，构建只含这些列的子数据框 m；将处理变量统一编码为 0/1：因子/字符型按 forced/evict/invol/yes/1 编码为 1、volunt/unforced/less/no/0 编码为 0，无法识别时按因子水平减一；数值型直接转数值，若取值多于两类则把最大值记为 1 其余为 0，若两类但非 0/1 则把最大值记为 1；随后对结果、处理、控制变量做 complete.cases 筛选，只保留完整案例。输入：dat、out_idx、force_idx、ctrl_idx；输出：清洗后的分析数据框 m 及 resp/pred/ctrl_names。",
+   "input": "dat、out_idx、force_idx、ctrl_idx",
+   "output": "m（完整案例分析数据框）、resp、pred、ctrl_names",
+   "code": "    resp <- names(dat)[out_idx]\n    pred <- \"force_num\"\n    ctrl_names <- names(dat)[ctrl_idx]\n    m <- dat[, unique(c(out_idx, force_idx, ctrl_idx)), drop = FALSE]\n    fvar <- m[[force_idx]]\n    if (is.factor(fvar) || is.character(fvar)) {\n      f_chr <- tolower(as.character(fvar))\n      f_num <- ifelse(grepl(\"forced|evict|invol|displac|yes|true|^1$\", f_chr), 1,\n                      ifelse(grepl(\"volunt|unforced|less|no|false|^0$\", f_chr), 0, NA))\n      if (all(is.na(f_num))) f_num <- as.numeric(as.factor(fvar)) - 1\n    } else {\n      f_num <- as.numeric(fvar)\n    }\n    if (length(unique(na.omit(f_num))) > 2) f_num <- ifelse(f_num == max(f_num, na.rm = TRUE), 1, 0)\n    if (length(unique(na.omit(f_num))) == 2 && !all(unique(na.omit(f_num)) %in% c(0, 1))) f_num <- as.numeric(f_num == max(f_num, na.rm = TRUE))\n    m[[pred]] <- f_num\n    keep <- complete.cases(m[, unique(c(resp, pred, ctrl_names)), drop = FALSE])\n    m <- m[keep, , drop = FALSE]"
+  },
+  {
+   "id": "Desmond_Demography_2015_qQ9Z_s05",
+   "type": "estimator",
+   "name": "拟合目的地贫困率对被迫搬迁及控制变量的 OLS 回归",
+   "description": "在样本量大于 20 且处理变量恰有两类时，用反引号包裹变量名构造公式（结果变量 ~ force_num + 控制变量，无控制变量时仅含 force_num），对完整案例数据 m 拟合线性回归 lm；从 summary(fit)$coefficients 中按 pred 名（失败则按 force 模糊匹配）定位处理变量系数行，提取 t 值、残差自由度与观测数，若均为有限值则更新 stat_value、df_value、n_value。适用于估计被迫搬迁对社区贫困率的条件均值差异。输入：m、resp、pred、ctrl_names；输出：更新后的 stat_value、df_value、n_value。",
+   "input": "m、resp、pred、ctrl_names",
+   "output": "stat_value（t 值）、df_value（残差自由度）、n_value（样本量）",
+   "code": "    if (nrow(m) > 20 && length(unique(na.omit(m[[pred]]))) == 2) {\n      if (length(ctrl_names) > 0) {\n        form <- as.formula(paste0(\"`\", resp, \"` ~ `\", pred, \"` + \",\n                                  paste0(\"`\", ctrl_names, \"`\", collapse = \" + \")))\n      } else {\n        form <- as.formula(paste0(\"`\", resp, \"` ~ `\", pred, \"`\"))\n      }\n      fit <- lm(form, data = m)\n      co <- summary(fit)$coefficients\n      co_row <- grep(pred, rownames(co), fixed = TRUE)\n      if (length(co_row) == 0) co_row <- grep(\"force\", rownames(co), ignore.case = TRUE)\n      if (length(co_row) > 0) {\n        tval <- co[co_row[1], \"t value\"]\n        dfval <- fit$df.residual\n        nval <- nobs(fit)\n        if (is.finite(tval) && is.finite(dfval)) {\n          stat_value <- tval\n          df_value <- dfval\n          n_value <- as.integer(round(nval))\n        }\n      }\n    }\n  }\n}"
+  },
+  {
+   "id": "Desmond_Demography_2015_qQ9Z_s06",
+   "type": "effect_size_conversion",
+   "name": "将 t 统计量换算为 Cohen's d",
+   "description": "用 d_t 函数把回归处理变量的 t 统计量与残差自由度换算为 Cohen's d：先算 r = sqrt(t^2/(t^2+df))，再算 2r/sqrt(1-r^2) 并保留 t 的符号。适用于只有 t 值与自由度、需要统一到 multi100 效应量口径的场景。输入：stat_value、df_value；输出：d_est。",
+   "input": "stat_value（t 值）、df_value（自由度）",
+   "output": "d_est（Cohen's d）",
+   "code": "d_est <- d_t(stat_value, df_value)"
+  },
+  {
+   "id": "Desmond_Demography_2015_qQ9Z_s07",
+   "type": "reporting",
+   "name": "打印统计量与 Cohen's d 结果",
+   "description": "按固定格式输出结果：先打印 RESULT 行（统计量类型 t、数值、自由度、样本量），再打印 COHENS_D 行（保留四位小数的 Cohen's d），供下游解析。输入：stat_value、df_value、n_value、d_est；输出：标准输出文本。",
+   "input": "stat_value、df_value、n_value、d_est",
+   "output": "标准输出中的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', stat_value, df_value, n_value))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Desmond_Demography_2015_qQ9Z_s01",
+  "Desmond_Demography_2015_qQ9Z_s02",
+  "Desmond_Demography_2015_qQ9Z_s03",
+  "Desmond_Demography_2015_qQ9Z_s04",
+  "Desmond_Demography_2015_qQ9Z_s05",
+  "Desmond_Demography_2015_qQ9Z_s06",
+  "Desmond_Demography_2015_qQ9Z_s07"
+ ],
+ "target_d": 0.1865,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

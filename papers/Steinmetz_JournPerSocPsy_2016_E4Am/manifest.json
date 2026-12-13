@@ -1,0 +1,14 @@
+{
+ "paper_id": "Steinmetz_JournPerSocPsy_2016_E4Am",
+ "target_d": 0.4929,
+ "original_statistic_report": "2.2043",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "DF.xlsx",
+  "Study1.sav",
+  "results.csv",
+  "study 2 data.xlsx"
+ ],
+ "status": "todo"
+}

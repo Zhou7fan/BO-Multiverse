@@ -1,0 +1,26 @@
+{
+ "paper_id": "Wright_JournConflictRes_2016_W0GN",
+ "target_d": 0.1323,
+ "original_statistic_report": "3.4885",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "MANIFEST.TXT",
+  "Wright_Diehl_2014_JCR_1816-2001.csv",
+  "Wright_Diehl_2014_JCR_1816-2001.dta",
+  "Wright_Diehl_2014_JCR_1816-2001.sav",
+  "Wright_Diehl_2014_JCR_1816-2001.tab",
+  "Wright_Diehl_2014_JCR_1946-1999.tab",
+  "diag_w010.txt",
+  "fetch_7.txt",
+  "fetch_w057_1.txt",
+  "fetch_w057_16.txt",
+  "fetch_w057_2.txt",
+  "fetch_w057_3.txt",
+  "fetch_w057_7.txt",
+  "taxsimout_011.csv",
+  "taxsimout_012.csv",
+  "taxsimout_411.csv"
+ ],
+ "status": "todo"
+}

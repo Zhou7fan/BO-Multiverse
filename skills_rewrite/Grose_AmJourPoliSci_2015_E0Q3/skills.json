@@ -1,0 +1,74 @@
+{
+ "paper_id": "Grose_AmJourPoliSci_2015_E0Q3",
+ "reference_d": 0.5911,
+ "target_definition": "参议员对支持/反对移民选民来信的回应中提及亲移民行动的比例差异（McNemar 配对检验），并换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入制表数据",
+   "description": "读取制表符分隔的文本数据文件，字符串列按原样保留、不做因子转换，输出数据框。适用于加载本地结构化表格数据，作为后续统计分析的输入。",
+   "input": "study1replication071414final.tab（相对路径）",
+   "output": "数据框 d",
+   "code": "d <- read.delim(\"study1replication071414final.tab\", stringsAsFactors = FALSE)"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "筛选双条件样本",
+   "description": "按两个二分类指示变量同时取值为 1 的条件对数据框做行筛选，输出满足条件的观测子集。适用于需要同时满足两项纳入标准的样本限制场景。",
+   "input": "数据框 d",
+   "output": "子集数据框 sub",
+   "code": "sub <- d[d$respond_agree == 1 & d$respond_disagree == 1, ]"
+  },
+  {
+   "id": "s03",
+   "type": "aggregation",
+   "name": "构建配对列联表",
+   "description": "对两列二分类变量做交叉制表，生成 2×2 配对列联表并统计各单元格频数。适用于配对二分类数据的 McNemar 类检验前置步骤。",
+   "input": "子集数据框 sub",
+   "output": "2x2 列联表 tb",
+   "code": "tb <- table(sub$comppro_pro, sub$comppro_anti)"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "计算McNemar卡方",
+   "description": "从 2×2 配对列联表取两个不一致单元格计数，按 (b−c)²/(b+c) 计算 McNemar 卡方统计量（不校正连续性），并记录总样本量。适用于配对二分类数据的对称性检验。",
+   "input": "2x2 列联表 tb",
+   "output": "标量 b、c2、chi2、n",
+   "code": "b <- tb[1, 2]\nc2 <- tb[2, 1]\nchi2 <- (b - c2)^2 / (b + c2)\nn <- as.integer(sum(tb))"
+  },
+  {
+   "id": "s05",
+   "type": "effect_size_conversion",
+   "name": "卡方换算Cohen's d",
+   "description": "将卡方统计量经开方与双曲正切换算为相关系数 r = tanh(√χ²·√(1/(n−3)))，再由 d = 2r/√(1−r²) 换算为 Cohen's d。适用于由卡方检验结果推导标准化效应量的场景。",
+   "input": "标量 chi2、n",
+   "output": "标量 r、d_est",
+   "code": "r <- tanh(sqrt(chi2) * sqrt(1 / (n - 3)))\nd_est <- 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "输出检验结果",
+   "description": "按固定格式打印检验统计量、自由度、样本量与效应量，统计量保留六位小数、效应量保留四位小数。适用于将分析结果标准化输出以便汇总或解析。",
+   "input": "标量 chi2、n、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'chi2', chi2, 1, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.5911,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

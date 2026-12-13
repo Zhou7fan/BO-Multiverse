@@ -1,0 +1,13 @@
+{
+ "paper_id": "TERTYTCHNAYA_AmPoliSciRev_2018_9wya",
+ "target_d": 0.1411,
+ "original_statistic_report": "2.5263",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "DataJasper.sav",
+  "Results Angelos Stamos Task 2.xlsx",
+  "Results Angelos Stamos.xlsx"
+ ],
+ "status": "todo"
+}

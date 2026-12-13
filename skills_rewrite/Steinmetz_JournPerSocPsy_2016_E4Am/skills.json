@@ -1,0 +1,84 @@
+{
+ "paper_id": "Steinmetz_JournPerSocPsy_2016_E4Am",
+ "reference_d": 0.4874,
+ "target_definition": "被观察（相机）与未被观察条件下被试回忆所吃食物份量的差异，换算为 multi100 口径的 Cohen's d（Camera 减 No camera，符号保留）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取统计软件数据",
+   "description": "用 haven 包的专用读取函数加载统计软件数据文件（如 SPSS/Stata/SAS 格式），返回原始数据框。适用于需要将外部统计软件数据导入 R 环境的场景，输入为数据文件路径，输出为保留变量标签与缺失编码的数据框。",
+   "input": "Study1.sav",
+   "output": "dat（原始数据框）",
+   "code": "suppressPackageStartupMessages(library(haven))\n\ndat <- read_sav(\"Study1.sav\")"
+  },
+  {
+   "id": "s02",
+   "type": "variable_construction",
+   "name": "规范化分组变量",
+   "description": "提取分组列并做字符串清洗：去除首尾空白、转小写，再将多种等价编码（数字编码、文本标签、同义词）统一映射为两水平字符向量。适用于分组编码不统一或含标签属性的场景，输入为原始分组变量，输出为规范化的两水平取值。",
+   "input": "dat$condition",
+   "output": "cond2（字符向量）",
+   "code": "cond_raw <- dat$condition\nif (inherits(cond_raw, \"haven_labelled\")) {\n  cond_chr <- as.character(haven::as_factor(cond_raw))\n} else {\n  cond_chr <- as.character(cond_raw)\n}\ncond_chr <- trimws(cond_chr)\ncond_l <- tolower(cond_chr)\ncond2 <- ifelse(cond_l %in% c(\"1\", \"camera\", \"observed\"), \"Camera\",\n         ifelse(cond_l %in% c(\"2\", \"no camera\", \"unobserved\"), \"No camera\", cond_chr))"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "构造分析数据框",
+   "description": "将数值化的因变量与按固定水平顺序设定的分组因子组装为分析用数据框。适用于需要统一变量类型与因子参照水平后再建模的场景，输入为原始数据框，输出为仅含分析变量的数据框。",
+   "input": "dat$Q27.0, cond2",
+   "output": "dat_clean",
+   "code": "dat_clean <- data.frame(\n  p_food_size = as.numeric(dat$Q27.0),\n  condition = factor(cond2, levels = c(\"Camera\", \"No camera\")),\n  stringsAsFactors = FALSE\n)"
+  },
+  {
+   "id": "s04",
+   "type": "sample_restriction",
+   "name": "剔除缺失样本",
+   "description": "按完整案例分析（listwise deletion），仅保留因变量与分组变量均非缺失的行。适用于建模前的样本限制步骤，输入为分析数据框，输出为剔除缺失后的数据框。",
+   "input": "dat_clean",
+   "output": "d",
+   "code": "d <- dat_clean[!is.na(dat_clean$p_food_size) & !is.na(dat_clean$condition), , drop = FALSE]"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "等方差t检验",
+   "description": "对两水平分组做假定方差相等的独立样本 t 检验（Student t 检验，pooled variance），输出 t 统计量与自由度。适用于因变量为连续变量、分组为二水平且满足正态性与方差齐性假设的场景，输入为数据框与分组公式，输出为检验结果对象。",
+   "input": "d",
+   "output": "tt",
+   "code": "tt <- t.test(p_food_size ~ condition, data = d, var.equal = TRUE)"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "t值换算Cohen's d",
+   "description": "由独立样本 t 统计量按 d = t·√(1/n₁+1/n₂) 换算为 Cohen's d 并保留符号。适用于两独立组均值差异的效应量估计，输入为 t 统计量与两组样本量，输出为标准化均值差。",
+   "input": "d, tt",
+   "output": "n, stat, df, n1, n2, d_est",
+   "code": "n <- nrow(d)\nstat <- unname(tt$statistic)\ndf <- unname(tt$parameter)\n\nn1 <- sum(d$condition == \"Camera\")\nn2 <- sum(d$condition == \"No camera\")\nd_est <- stat * sqrt(1 / n1 + 1 / n2)"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "打印检验与效应量",
+   "description": "按固定格式输出检验统计量、自由度、样本量与效应量估计值。适用于分析流程末尾的结果汇报，输入为检验结果对象与效应量数值，输出为格式化文本行。",
+   "input": "stat, df, n, d_est",
+   "output": "控制台输出文本",
+   "code": "cat(sprintf('RESULT stat=t value=%.6f df=%.1f n=%d\\n', stat, df, n))\n\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 0.4929,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

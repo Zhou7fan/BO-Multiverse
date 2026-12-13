@@ -1,0 +1,74 @@
+{
+ "paper_id": "Gartzke_JournConflictRes_2009_rym8",
+ "reference_d": 0.0207,
+ "target_definition": "核武器能力（nukeduma）对其他国家承认（recog1duml）的效应，以 logit 系数经 z 值换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "effect_size_conversion",
+   "name": "z值转Cohen's d",
+   "description": "将标准正态 z 统计量与样本量换算为 Cohen's d 效应量。先由 r = tanh(|z|·√(1/(n−3))) 得到相关系数，再用 d = 2r/√(1−r²) 换算并保留 z 的符号。适用于仅有 z 值与样本量、需报告标准化均值差异的情形，输出带符号的 d 值。",
+   "input": "z 统计量（数值）、样本量 n（整数）",
+   "output": "标量 Cohen's d（保留符号）",
+   "code": "d_z <- function(z, n) {\n  r <- tanh(abs(z) * sqrt(1 / (n - 3)))\n  2 * r / sqrt(1 - r^2) * sign(z)\n}"
+  },
+  {
+   "id": "s02",
+   "type": "data_loading",
+   "name": "读入CSV数据",
+   "description": "从 CSV 文件读取数据为数据框，字符串列保持字符类型而不转换为因子。属于数据准备步骤，无统计模型，输出供后续筛选与建模使用的原始数据框。",
+   "input": "compressed_regression_dat.csv（论文目录内）",
+   "output": "数据框 data",
+   "code": "data <- read.csv(\"compressed_regression_dat.csv\", stringsAsFactors = FALSE)"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "完整案例筛选",
+   "description": "按指定的分析变量集合筛选无缺失的完整案例，得到估计样本。采用列表删除（complete-case）方式，输出仅保留分析变量均非缺失的观测子集及其样本量。",
+   "input": "数据框 data",
+   "output": "完整案例数据框 dat_mod",
+   "code": "keep <- c(\"recog1duml\", \"nukeduma\", \"Dim.1\", \"Dim.2\", \"Dim.3\")\ndat_mod <- data[complete.cases(data[, keep]), ]"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "拟合二项逻辑回归",
+   "description": "以二值变量为因变量、若干协变量为自变量，拟合二项逻辑回归（logit 连接）。使用最大似然估计，输出包含系数、标准误、z 值与 p 值的系数表，适用于二分类结局的回归建模。",
+   "input": "数据框 dat_mod",
+   "output": "glm 对象 fit、系数表 coef_sum",
+   "code": "fit <- glm(recog1duml ~ nukeduma + Dim.1 + Dim.2 + Dim.3,\n           data = dat_mod, family = binomial(link = \"logit\"))\ncoef_sum <- summary(fit)$coefficients"
+  },
+  {
+   "id": "s05",
+   "type": "se_adjustment+effect_size_conversion",
+   "name": "z值换算效应量",
+   "description": "从逻辑回归系数表中提取目标自变量的 z 统计量，并结合估计样本量换算为 Cohen's d。换算采用 r = tanh(|z|·√(1/(n−3))) 与 d = 2r/√(1−r²) 并保留符号，输出单个效应量估计值。",
+   "input": "系数表 coef_sum、数据框 dat_mod",
+   "output": "z_value、n_obs、d_est",
+   "code": "z_value <- coef_sum[\"nukeduma\", \"z value\"]\nn_obs <- nrow(dat_mod)\n\nd_est <- d_z(z_value, n_obs)"
+  },
+  {
+   "id": "s06",
+   "type": "reporting",
+   "name": "输出统计量与效应量",
+   "description": "按统一文本格式打印检验统计量行（含统计量名称、取值、自由度与样本量）与 Cohen's d 效应量行，便于下游汇总解析。属于结果报告步骤，无统计建模，输出为格式化字符串。",
+   "input": "z_value、n_obs、d_est",
+   "output": "控制台 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z_value, 0, n_obs))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06"
+ ],
+ "target_d": 0.0218,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

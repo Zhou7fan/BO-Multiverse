@@ -1,0 +1,64 @@
+{
+ "paper_id": "Axt_JournExpSocPsych_2018_zK2",
+ "reference_d": -0.3958,
+ "target_definition": "Black participants' mean White-Black BIAT score (good-focal condition) tested against zero, expressed as Cohen's d with sign preserved.",
+ "skills": [
+  {
+   "id": "Axt_JournExpSocPsych_2018_zK2_s01",
+   "type": "effect_size_conversion",
+   "name": "t-to-Cohen's d conversion helper",
+   "description": "Defines a reusable helper d_t(t, df) that converts a t statistic and its degrees of freedom into Cohen's d via r = sqrt(t^2/(t^2+df)) and d = 2r/sqrt(1-r^2)*sign(t). Use whenever an effect size must be reported on the multi100 Cohen's d scale from a one-sample or similar t test; sign of t is preserved. Input: numeric t and df. Output: numeric Cohen's d. Also disables R warnings globally.",
+   "input": "numeric t statistic, numeric df",
+   "output": "numeric Cohen's d (signed)",
+   "code": "options(warn = -1)\n\nd_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "Axt_JournExpSocPsych_2018_zK2_s02",
+   "type": "data_loading",
+   "name": "Load Study 1 data and extract condition/race/outcome vectors",
+   "description": "Reads Study1Data.csv (relative path, script run inside the paper directory) without name mangling or string-to-factor conversion, then extracts and normalizes the grouping variables: Condition and Race are lowercased and trimmed, and the outcome WhiteBlackBIAT is taken as-is. Use as the first step of the pipeline; input is the raw CSV, output is the data frame plus normalized condition/race vectors and the outcome vector x.",
+   "input": "Study1Data.csv in working directory",
+   "output": "data frame dat; character vectors condition, race; numeric vector x (WhiteBlackBIAT)",
+   "code": "dat <- read.csv(\"Study1Data.csv\", check.names = FALSE, stringsAsFactors = FALSE)\n\ncondition <- tolower(trimws(as.character(dat[[\"Condition\"]])))\nrace <- tolower(trimws(as.character(dat[[\"Race\"]])))\nx <- dat[[\"WhiteBlackBIAT\"]]"
+  },
+  {
+   "id": "Axt_JournExpSocPsych_2018_zK2_s03",
+   "type": "sample_restriction",
+   "name": "Restrict to Black participants in the good-focal condition with valid outcome",
+   "description": "Builds the analysis sample: keeps rows where Condition == 'good' and Race == 'black' (after normalization), additionally requires the first column whose name starts with 'filter' to equal 1 (the study's inclusion filter flag), and finally requires a non-missing WhiteBlackBIAT outcome. Use after loading data whenever the target estimate is the good-focal Black-participant mean; input is dat plus condition/race/x, output is logical vector ok indexing the analysis rows.",
+   "input": "dat, condition, race, x",
+   "output": "logical vector ok (analysis sample indicator)",
+   "code": "idx <- !is.na(condition) & condition == \"good\" & !is.na(race) & race == \"black\"\nfc <- grep(\"^filter\", names(dat), value = TRUE)[1]\nfv <- dat[[fc]]\nidx <- idx & !is.na(fv) & fv == 1\nok <- idx & !is.na(x)"
+  },
+  {
+   "id": "Axt_JournExpSocPsych_2018_zK2_s04",
+   "type": "estimator",
+   "name": "One-sample t test of BIAT scores against zero",
+   "description": "Runs a one-sample t test of the restricted outcome vector against mu = 0 and stores the t statistic, degrees of freedom and sample size. Use when the target quantity is whether the mean implicit association score differs from zero in the selected subgroup; input is x and ok, output is tt plus numeric value (t), df and n.",
+   "input": "x, ok",
+   "output": "htest object tt; numeric value (t statistic), df, n",
+   "code": "tt <- t.test(x[ok], mu = 0)\nvalue <- as.numeric(tt$statistic)\ndf <- as.numeric(tt$parameter)\nn <- sum(ok)"
+  },
+  {
+   "id": "Axt_JournExpSocPsych_2018_zK2_s05",
+   "type": "effect_size_conversion+reporting",
+   "name": "Convert t to Cohen's d and print result lines",
+   "description": "Applies the d_t helper to the observed t and df to obtain the multi100-scale Cohen's d, then prints a RESULT line (stat name, value, df, n) and a COHENS_D line with 4 decimals. Use as the final step after estimation; input is value, df, n, output is the printed summary and d_est.",
+   "input": "value (t), df, n",
+   "output": "printed RESULT and COHENS_D lines; numeric d_est",
+   "code": "d_est <- d_t(value, df)\n\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', value, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Axt_JournExpSocPsych_2018_zK2_s01",
+  "Axt_JournExpSocPsych_2018_zK2_s02",
+  "Axt_JournExpSocPsych_2018_zK2_s03",
+  "Axt_JournExpSocPsych_2018_zK2_s04",
+  "Axt_JournExpSocPsych_2018_zK2_s05"
+ ],
+ "target_d": -0.3958,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "paper_id": "Robertson_BritJournPoliSci_2017_qggQ",
+ "reference_d": 0.1217,
+ "target_definition": "在俄罗斯受访者中，了解 Golos 组织（golos_correct）对认为杜马选举存在舞弊（fraud_ordered）的效应，在控制政治倾向、媒体使用与人口学变量后，以有序 logistic 回归系数对应的 z 值换算为 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Robertson_BritJournPoliSci_2017_qggQ_s01",
+   "type": "data_loading",
+   "name": "读取 Stata 数据",
+   "description": "使用 haven::read_dta 读取论文数据文件 'election monitors BJPS.dta'，返回数据框 robertson。适用于复现分析的起点；输入为工作目录下的 dta 文件，输出为原始数据框。",
+   "input": "election monitors BJPS.dta（论文目录下）",
+   "output": "robertson 数据框（原始变量）",
+   "code": "suppressPackageStartupMessages({\n  library(haven)\n  library(MASS)\n})\n\nrobertson <- haven::read_dta(\"election monitors BJPS.dta\")"
+  },
+  {
+   "id": "Robertson_BritJournPoliSci_2017_qggQ_s02",
+   "type": "variable_construction",
+   "name": "构造三分类投票者变量",
+   "description": "基于 non_voter、opp_voter、regime_voter 三个哑变量构造 vote 变量，取值为 'Non-voter'、'Opposition'、'Regime'，并设为以 Opposition 为参照、Regime、Non-voter 为后续水平的因子。适用于需要以政治倾向作为自变量或分组变量的分析；输入为 robertson 数据框，输出为新增 vote 因子的数据框。",
+   "input": "robertson 数据框（含 non_voter、opp_voter、regime_voter）",
+   "output": "robertson 数据框（新增 vote 因子）",
+   "code": "robertson$vote <- 0\nrobertson$vote[robertson$non_voter == 1] <- \"Non-voter\"\nrobertson$vote[robertson$opp_voter == 1] <- \"Opposition\"\nrobertson$vote[robertson$regime_voter == 1] <- \"Regime\"\nrobertson$vote <- factor(robertson$vote, levels = c(\"Opposition\", \"Regime\", \"Non-voter\"))"
+  },
+  {
+   "id": "Robertson_BritJournPoliSci_2017_qggQ_s03",
+   "type": "variable_construction",
+   "name": "将 Golos 认知变量转为因子",
+   "description": "把 golos_correct 转为因子，使其在有序 logistic 回归中作为分类预测变量（系数名为 golos_correct1）。适用于需要检验是否知道 Golos 组织对结果变量影响的分析；输入为 robertson 数据框，输出为 golos_correct 已因子化的数据框。",
+   "input": "robertson 数据框（含 golos_correct）",
+   "output": "robertson 数据框（golos_correct 为因子）",
+   "code": "robertson$golos_correct <- factor(robertson$golos_correct)"
+  },
+  {
+   "id": "Robertson_BritJournPoliSci_2017_qggQ_s04",
+   "type": "estimator",
+   "name": "有序 logistic 回归（polr）",
+   "description": "以 ordered(fraud_ordered) 为因变量，vote 与 golos_correct 的交互项及媒体使用、组织雇佣、财务状况、教育、性别、年龄、莫斯科、famecon、round 等控制变量为自变量，使用 MASS::polr 拟合 logistic 连接的有序 logistic 回归。适用于估计政治倾向与 Golos 认知对选举舞弊感知的联合效应；输入为 robertson 数据框，输出为 polr 模型对象 fit。",
+   "input": "robertson 数据框（含 fraud_ordered、vote、golos_correct 及控制变量）",
+   "output": "polr 模型对象 fit",
+   "code": "fit <- MASS::polr(ordered(fraud_ordered) ~ vote * golos_correct +\n                    polnews + state_tv + vkont + odno + livej + facebook +\n                    org_empl + fin_stat + educ + sex + age + moscow + famecon + round,\n                  data = robertson, method = \"logistic\")"
+  },
+  {
+   "id": "Robertson_BritJournPoliSci_2017_qggQ_s05",
+   "type": "estimator+se_adjustment",
+   "name": "提取 Golos 系数及其标准误并计算 z 值与样本量",
+   "description": "从 polr 模型中提取 golos_correct1 的系数 b 与其方差-协方差矩阵对角元开方得到的标准误 se，计算 z 值 b/se，并从模型框架获取样本量 n_obs。适用于对单个系数做 Wald 型推断；输入为 fit 模型对象，输出为 b、se、z_val、n_obs。",
+   "input": "polr 模型对象 fit",
+   "output": "b、se、z_val、n_obs",
+   "code": "b <- coef(fit)[\"golos_correct1\"]\nse <- sqrt(vcov(fit)[\"golos_correct1\", \"golos_correct1\"])\nz_val <- as.numeric(b / se)\nn_obs <- nrow(model.frame(fit))"
+  },
+  {
+   "id": "Robertson_BritJournPoliSci_2017_qggQ_s06",
+   "type": "effect_size_conversion",
+   "name": "z 值换算为 Cohen's d",
+   "description": "将 z 值按 r = tanh(|z| * sqrt(1/(n-3))) * sign(z) 转换为相关系数，再按 d = 2r/sqrt(1-r^2) 换算为 Cohen's d，保留符号。适用于把回归系数检验统计量统一到 multi100 的 d 口径；输入为 z_val 与 n_obs，输出为 r_val 与 d_est。",
+   "input": "z_val、n_obs",
+   "output": "r_val、d_est",
+   "code": "r_val <- tanh(abs(z_val) * sqrt(1 / (n_obs - 3))) * sign(z_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "Robertson_BritJournPoliSci_2017_qggQ_s07",
+   "type": "reporting",
+   "name": "打印 RESULT 与 COHENS_D",
+   "description": "按 multi100 约定输出结果行：RESULT stat=z value=... df=0 n=... 以及 COHENS_D 保留四位小数。适用于分析流程末尾的结果汇报；输入为 z_val、n_obs、d_est，输出为控制台文本。",
+   "input": "z_val、n_obs、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z_val, 0, n_obs))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Robertson_BritJournPoliSci_2017_qggQ_s01",
+  "Robertson_BritJournPoliSci_2017_qggQ_s02",
+  "Robertson_BritJournPoliSci_2017_qggQ_s03",
+  "Robertson_BritJournPoliSci_2017_qggQ_s04",
+  "Robertson_BritJournPoliSci_2017_qggQ_s05",
+  "Robertson_BritJournPoliSci_2017_qggQ_s06",
+  "Robertson_BritJournPoliSci_2017_qggQ_s07"
+ ],
+ "target_d": 0.1217,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

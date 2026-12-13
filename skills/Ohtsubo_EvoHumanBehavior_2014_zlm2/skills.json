@@ -1,0 +1,64 @@
+{
+ "paper_id": "Ohtsubo_EvoHumanBehavior_2014_zlm2",
+ "reference_d": 2.2741,
+ "target_definition": "接受伴侣关注（attention vs no attention）对亲密感（Intimacy）的效应，以独立样本 t 检验的 t 值换算为 Cohen's d，符号保留（attention 组更高为正）。",
+ "skills": [
+  {
+   "id": "Ohtsubo_EvoHumanBehavior_2014_zlm2_s01",
+   "type": "data_loading",
+   "name": "读取 Excel 第 3 个工作表（跳过首行表头）",
+   "description": "在当前论文目录下查找第一个 .xls 文件，用 readxl::read_excel 读取其第 3 个工作表并跳过第 1 行（skip=1），得到原始数据框。适用于数据以 Excel 多工作表形式提供、真实表头在第 2 行的情况。输入：目录中的 .xls 文件；输出：数据框 df（含 ID、cnd、Intimacy 等列）。",
+   "input": "目录中的 .xls 文件（Ohtsubo_et_al2014Study2a_data.xls）",
+   "output": "原始数据框 df",
+   "code": "suppressPackageStartupMessages(library(readxl))\n\nf <- list.files(pattern = \"\\\\.xls$\", full.names = TRUE)[1]\ndf <- read_excel(f, skip = 1, sheet = 3)"
+  },
+  {
+   "id": "Ohtsubo_EvoHumanBehavior_2014_zlm2_s02",
+   "type": "sample_restriction",
+   "name": "剔除指定被试（ID=14）",
+   "description": "从数据框中删除 ID 等于字符串 \"14\" 的被试行，得到用于分析的最终样本。适用于论文说明需排除某名被试（如未通过操纵检验）的情形。输入：原始数据框 df；输出：剔除后仍名为 df 的数据框。",
+   "input": "原始数据框 df",
+   "output": "剔除 ID=14 后的数据框 df",
+   "code": "df <- df[df$ID != \"14\", ]"
+  },
+  {
+   "id": "Ohtsubo_EvoHumanBehavior_2014_zlm2_s03",
+   "type": "estimator",
+   "name": "两组独立样本等方差 t 检验（Intimacy ~ cnd）",
+   "description": "以 Intimacy 为因变量、cnd 为分组变量（attention vs no attention）做独立样本 t 检验，假定方差齐性（var.equal=TRUE）。适用于两独立组均值比较的主分析。输入：清洗后的数据框 df；输出：htest 对象 tt（含 statistic、parameter 等）。",
+   "input": "清洗后的数据框 df（列 Intimacy、cnd）",
+   "output": "t 检验结果对象 tt",
+   "code": "tt <- t.test(Intimacy ~ cnd, data = df, var.equal = TRUE)"
+  },
+  {
+   "id": "Ohtsubo_EvoHumanBehavior_2014_zlm2_s04",
+   "type": "effect_size_conversion",
+   "name": "由 t 值与自由度换算 Cohen's d（保留符号）",
+   "description": "从 t 检验对象中提取 t 统计量、自由度与样本量，先由 r = sqrt(t^2/(t^2+df)) 得到效应量 r，再换算为 d = sign(t) * 2r / sqrt(1-r^2)，即两独立组 Cohen's d 并保留效应方向。适用于只有 t 检验输出、需报告标准化均值差的情形。输入：htest 对象 tt 与数据框 df；输出：标量 tval、dfval、nval、r、d_est。",
+   "input": "t 检验结果对象 tt、数据框 df",
+   "output": "标量 tval、dfval、nval、r、d_est",
+   "code": "tval <- unname(tt$statistic)\ndfval <- unname(tt$parameter)\nnval <- nrow(df)\n\nr <- sqrt(tval^2 / (tval^2 + dfval))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Ohtsubo_EvoHumanBehavior_2014_zlm2_s05",
+   "type": "reporting",
+   "name": "打印检验结果与 COHENS_D",
+   "description": "按固定格式输出 RESULT 行（统计量类型、t 值、自由度、样本量）与 COHENS_D 行（保留 4 位小数），供结果汇总与自动校验。适用于分析脚本末尾的结果报告。输入：tval、dfval、nval、d_est；输出：控制台文本输出。",
+   "input": "标量 tval、dfval、nval、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, dfval, nval))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Ohtsubo_EvoHumanBehavior_2014_zlm2_s01",
+  "Ohtsubo_EvoHumanBehavior_2014_zlm2_s02",
+  "Ohtsubo_EvoHumanBehavior_2014_zlm2_s03",
+  "Ohtsubo_EvoHumanBehavior_2014_zlm2_s04",
+  "Ohtsubo_EvoHumanBehavior_2014_zlm2_s05"
+ ],
+ "target_d": 2.2748,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "paper_id": "Petersen_Cognition_2017_yJwG",
+ "reference_d": -1.8121,
+ "target_definition": "在85 dB听觉提示（cue）与无提示（no cue）两种条件下，TVA模型估计的视觉处理速度v的差异，以配对t检验的t统计量换算为multi100口径的Cohen's d（dz），符号保留（cue减no cue）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "effect_size_conversion",
+   "name": "t值转Cohen's d",
+   "description": "由带符号的 t 统计量与自由度换算标准化均值差效应量 Cohen's d。先按 r = √(t²/(t²+df))·sign(t) 得到相关系数型效应量，再用 d = 2r/√(1−r²) 换算为 d。适用于配对或两独立样本 t 检验结果的效应量估计，输入 t 值与自由度，输出带符号的 d。",
+   "input": "t统计量 t、自由度 df",
+   "output": "Cohen's d（数值，符号与t一致）",
+   "code": "d_t <- function(t, df) {\n  r <- sqrt(t^2 / (t^2 + df))\n  2 * r / sqrt(1 - r^2) * sign(t)\n}"
+  },
+  {
+   "id": "s02",
+   "type": "data_loading",
+   "name": "读入CSV数据",
+   "description": "将 CSV 文件读入为数据框，保留原始列名、字符串不转因子、不做列名规范化。适用于后续需要按原始列名访问变量的分析流程，输入为文件路径，输出为数据框。",
+   "input": "1-s2.0-S0010027717300987-mmc1.csv",
+   "output": "数据框 exp1",
+   "code": "exp1 <- read.csv(\"1-s2.0-S0010027717300987-mmc1.csv\", header = TRUE, stringsAsFactors = FALSE, check.names = FALSE)"
+  },
+  {
+   "id": "s03",
+   "type": "variable_construction",
+   "name": "两列转数值",
+   "description": "将指定列先转为字符再转为数值型，无法解析的值置为缺失并抑制转换警告。适用于以文本形式存储的数值列清洗，输入为数据框及目标列，输出为同结构、目标列已数值化的数据框。",
+   "input": "数据框 exp1（含 v_NoCue、v_85dBCue 列）",
+   "output": "exp1（v_NoCue、v_85dBCue 为数值型）",
+   "code": "exp1$v_NoCue <- suppressWarnings(as.numeric(as.character(exp1$v_NoCue)))\nexp1$v_85dBCue <- suppressWarnings(as.numeric(as.character(exp1$v_85dBCue)))"
+  },
+  {
+   "id": "s04",
+   "type": "sample_restriction",
+   "name": "筛选配对完整样本",
+   "description": "按两列均非缺失的条件对数据框做行筛选，形成配对分析的完整样本。适用于配对检验前的样本限制，输入为含两条件变量的数据框，输出为仅保留两条件均非缺失行的数据框。",
+   "input": "数据框 exp1",
+   "output": "筛选后的 exp1（两条件均非缺失）",
+   "code": "exp1 <- exp1[!is.na(exp1$v_NoCue) & !is.na(exp1$v_85dBCue), ]"
+  },
+  {
+   "id": "s05",
+   "type": "estimator",
+   "name": "配对t检验",
+   "description": "对两列观测做配对双尾 t 检验，估计均值差的显著性。属于参数检验，假定配对差值近似正态，输入为两列等长的配对数值向量，输出含 t 统计量、自由度、p 值与均值差的检验结果对象。",
+   "input": "exp1$v_NoCue、exp1$v_85dBCue",
+   "output": "配对t检验结果对象 tt",
+   "code": "tt <- t.test(exp1$v_NoCue, exp1$v_85dBCue, paired = TRUE)"
+  },
+  {
+   "id": "s06",
+   "type": "estimator+effect_size_conversion",
+   "name": "提取统计量并算d",
+   "description": "从配对 t 检验结果中提取 t 统计量与自由度并记录样本量，再按 r = √(t²/(t²+df))·sign(t) 与 d = 2r/√(1−r²) 换算为 Cohen's d。适用于检验后效应量报告，输入为检验结果对象与样本量，输出 t 值、自由度、样本量与 d 估计值。",
+   "input": "tt、exp1",
+   "output": "tval、df1、n、d_est",
+   "code": "tval <- unname(tt$statistic)\ndf1 <- unname(tt$parameter)\nn <- nrow(exp1)\n\nd_est <- d_t(tval, df1)"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "格式化输出结果",
+   "description": "按固定文本模板打印检验统计量、自由度、样本量与效应量，效应量保留四位小数。适用于分析脚本的结果汇总输出，输入为统计量与效应量数值，输出为格式化文本行。",
+   "input": "tval、df1、n、d_est",
+   "output": "控制台文本（RESULT 行与 COHENS_D 行）",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df1, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": -1.8121,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

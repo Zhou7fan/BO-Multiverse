@@ -1,0 +1,22 @@
+{
+ "paper_id": "Chen_Demography_2018_yAPR",
+ "data_files": [
+  "data-gender.csv",
+  "data-wave1-6.csv",
+  "data-wave7-13.csv"
+ ],
+ "codebook": [
+  {
+   "var": "nomem_encr.wave.geslacht.gender",
+   "meaning": "性别；分类变量，编码为 1=男、2=女（依数据字典），中性表示受访者性别。"
+  },
+  {
+   "var": "nomem_encr.cp08a010.cp08a016.cf08a025.cf08a030.cp09b010.cp09b016.cf09b025.cf09b030.cp10c010.cp10c016.cp11d010.cp11d016.cf10c025.cf10c030.cp12e010.cp12e016.cf11d025.cf11d030.cf12e025.cf12e030.cp13f010.cp13f016.cf13f025.cf13f030",
+   "meaning": "跨波次（2008–2013）家庭与个人特征变量集合（含 cp/cf 系列题项）；连续或分类变量，取值范围依各原始题项而定，中性表示各波次对应测量值。"
+  },
+  {
+   "var": "nomem_encr.cf14g025.cf14g030.cp14g010.cp14g016.cp15h010.cp15h016.cf15h025.cf15h030.cp17i010.cp17i016.cf16i025.cf16i030.cf17j025.cf17j030.cp18j010.cp18j016.cp19k016.cp19k010.cp20l010.cp20l016.cf18k025.cf18k030.cf19l025.cf19l030.cf20m025.cf20m030.cp21m010.cp21m016",
+   "meaning": "跨波次（2014–2021）家庭与个人特征变量集合（含 cp/cf 系列题项）；连续或分类变量，取值范围依各原始题项而定，中性表示各波次对应测量值。"
+  }
+ ]
+}

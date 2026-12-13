@@ -1,0 +1,64 @@
+{
+ "paper_id": "Ohtsubo_EvoHumanBehavior_2014_zlm2",
+ "reference_d": 2.2741,
+ "target_definition": "接受伴侣关注（attention vs no attention）对亲密感（Intimacy）的效应，以独立样本 t 检验的 t 值换算为 Cohen's d，符号保留（attention 组更高为正）。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读取指定工作表",
+   "description": "从目录中按文件名模式匹配的首个表格文件中读取指定序号的 sheet，跳过首行后返回数据框。适用于 Excel 类表格文件的批量载入与表头偏移处理，输出为数据框对象。",
+   "input": "目录中的 .xls 文件（Ohtsubo_et_al2014Study2a_data.xls）",
+   "output": "原始数据框 df",
+   "code": "suppressPackageStartupMessages(library(readxl))\n\nf <- list.files(pattern = \"\\\\.xls$\", full.names = TRUE)[1]\ndf <- read_excel(f, skip = 1, sheet = 3)"
+  },
+  {
+   "id": "s02",
+   "type": "sample_restriction",
+   "name": "剔除指定被试",
+   "description": "按标识列取值对数据框做行级筛选，删除匹配指定取值的观测行，返回剩余样本构成的分析数据集。适用于样本清洗与个体剔除步骤，输入输出均为数据框。",
+   "input": "原始数据框 df",
+   "output": "剔除 ID=14 后的数据框 df",
+   "code": "df <- df[df$ID != \"14\", ]"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "等方差独立t检验",
+   "description": "以分组变量对连续因变量做两组独立样本的等方差 t 检验（Student t，pooled 方差），返回 t 统计量与自由度。适用于两独立组均值差异检验，输入为数据框与分组/因变量。",
+   "input": "清洗后的数据框 df（列 Intimacy、cnd）",
+   "output": "t 检验结果对象 tt",
+   "code": "tt <- t.test(Intimacy ~ cnd, data = df, var.equal = TRUE)"
+  },
+  {
+   "id": "s04",
+   "type": "effect_size_conversion",
+   "name": "t值换算Cohen's d",
+   "description": "由 t 统计量与自由度按 r = √(t²/(t²+df))·sign(t) 求效应量 r，再按 d = 2r/√(1−r²) 换算为保留符号的 Cohen's d。适用于两组独立样本 t 检验后的效应量换算，输入为 t 值与自由度，输出为 r 与 d。",
+   "input": "t 检验结果对象 tt、数据框 df",
+   "output": "标量 tval、dfval、nval、r、d_est",
+   "code": "tval <- unname(tt$statistic)\ndfval <- unname(tt$parameter)\nnval <- nrow(df)\n\nr <- sqrt(tval^2 / (tval^2 + dfval))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "s05",
+   "type": "reporting",
+   "name": "打印检验与效应量",
+   "description": "按固定文本格式输出检验统计量、自由度、样本量与 Cohen's d 效应量。适用于结果汇总与日志打印，输入为已计算的统计量与效应量数值，输出为格式化字符串。",
+   "input": "标量 tval、dfval、nval、d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, dfval, nval))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "target_d": 2.2748,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

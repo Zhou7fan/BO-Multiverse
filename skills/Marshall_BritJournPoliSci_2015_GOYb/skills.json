@@ -1,0 +1,94 @@
+{
+ "paper_id": "Marshall_BritJournPoliSci_2015_GOYb",
+ "reference_d": -0.5241,
+ "target_definition": "logfdistock（外国所有权/经济全球化维度）对选举投票率 turnout 的效应，在控制 ldv、logreg、vap3069、timesince、nopres、cvfranklin、mixed、pr、disrel、enps、closeness 及国家固定效应后，换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Marshall_BritJournPoliSci_2015_GOYb_s01",
+   "type": "data_loading",
+   "name": "读入 Stata 数据并转为 data.frame",
+   "description": "使用 haven 包读取论文目录下的 Turnout.dta，并转换为普通 data.frame 以便后续 base R 操作。适用于分析起点：拿到原始 .dta 面板数据。输入：Turnout.dta 文件路径（脚本工作目录内相对路径）。输出：d，一个 data.frame。",
+   "input": "Turnout.dta",
+   "output": "d (data.frame)",
+   "code": "suppressPackageStartupMessages(library(haven))\n\nd <- haven::read_dta(\"Turnout.dta\")\nd <- as.data.frame(d)"
+  },
+  {
+   "id": "Marshall_BritJournPoliSci_2015_GOYb_s02",
+   "type": "sample_restriction",
+   "name": "筛选年份区间与非缺失投票率样本并按国家-年份排序",
+   "description": "保留 turnout 非缺失且 year 在 1970–2007（含端点）的观测，随后按 country、year 排序，为构造滞后因变量做准备。适用于面板数据清洗阶段。输入：d（data.frame，含 turnout、year、country）。输出：筛选并排序后的 d。",
+   "input": "d (data.frame)",
+   "output": "d (筛选排序后的 data.frame)",
+   "code": "d <- d[!is.na(d$turnout) & d$year >= 1970 & d$year <= 2007, , drop = FALSE]\nd <- d[order(d$country, d$year), , drop = FALSE]"
+  },
+  {
+   "id": "Marshall_BritJournPoliSci_2015_GOYb_s03",
+   "type": "variable_construction",
+   "name": "按国家构造投票率滞后一期变量 ldv",
+   "description": "在已按 country、year 排序的数据中，用 ave 按国家分组生成 turnout 的一阶滞后 ldv（每组首个观测为 NA）。适用于动态面板模型需要滞后因变量的场景。输入：已排序的 d（含 turnout、country）。输出：新增 ldv 列的 d。",
+   "input": "d (已按 country, year 排序)",
+   "output": "d (新增 ldv 列)",
+   "code": "d$ldv <- ave(d$turnout, d$country, FUN = function(x) c(NA, x[-length(x)]))"
+  },
+  {
+   "id": "Marshall_BritJournPoliSci_2015_GOYb_s04",
+   "type": "sample_restriction",
+   "name": "定义控制变量集合并做完整案例筛选",
+   "description": "定义控制变量向量 controls（ldv、logreg、vap3069、timesince、nopres、cvfranklin、mixed、pr、disrel、enps、closeness），并保留 turnout、核心自变量 logfdistock、全部控制变量、country、year 均无缺失的完整案例，得到估计样本 dsub。适用于回归前的样本限定。输入：d（含上述变量）。输出：dsub（完整案例 data.frame）与 controls 向量。",
+   "input": "d (data.frame)",
+   "output": "dsub (完整案例 data.frame), controls (字符向量)",
+   "code": "controls <- c(\"ldv\", \"logreg\", \"vap3069\", \"timesince\", \"nopres\", \"cvfranklin\",\n              \"mixed\", \"pr\", \"disrel\", \"enps\", \"closeness\")\n\ndsub <- d[complete.cases(d[, c(\"turnout\", \"logfdistock\", controls, \"country\", \"year\")]), , drop = FALSE]"
+  },
+  {
+   "id": "Marshall_BritJournPoliSci_2015_GOYb_s05",
+   "type": "estimator",
+   "name": "构造含国家固定效应的回归公式并拟合 OLS",
+   "description": "以 turnout 为因变量、logfdistock 为核心自变量、controls 为控制变量，并加入 factor(country) 国家固定效应，用 lm 在 dsub 上拟合线性模型。适用于面板固定效应 OLS 估计。输入：dsub、controls。输出：lm 模型对象 m 与公式 f。",
+   "input": "dsub (data.frame), controls (字符向量)",
+   "output": "m (lm 对象), f (formula)",
+   "code": "f <- as.formula(paste(\"turnout ~ logfdistock +\",\n                      paste(controls, collapse = \" + \"),\n                      \"+ factor(country)\"))\nm <- lm(f, data = dsub)"
+  },
+  {
+   "id": "Marshall_BritJournPoliSci_2015_GOYb_s06",
+   "type": "estimator+se_adjustment",
+   "name": "提取核心系数、标准误、z 值与样本量",
+   "description": "从拟合模型 m 中提取 logfdistock 的系数 b 与基于 vcov 的标准误 se，计算 z 值 b/se，并记录估计样本量 n_val。适用于需要把回归系数转为检验统计量的推断阶段。输入：m（lm 对象）、dsub。输出：b、se、z_val、n_val 标量。",
+   "input": "m (lm 对象), dsub (data.frame)",
+   "output": "b, se, z_val, n_val (标量)",
+   "code": "b <- coef(m)[\"logfdistock\"]\nse <- sqrt(diag(vcov(m)))[\"logfdistock\"]\nz_val <- b / se\nn_val <- nrow(dsub)"
+  },
+  {
+   "id": "Marshall_BritJournPoliSci_2015_GOYb_s07",
+   "type": "effect_size_conversion",
+   "name": "由 z 值与样本量换算 cohen's d",
+   "description": "将 z 值按 r = tanh(|z| * sqrt(1/(n-3))) * sign(z) 转为相关系数（保留符号），再经 d = 2r/sqrt(1-r^2) 换算为 cohen's d。适用于把回归检验统计量统一到 multi100 的标准化效应量口径。输入：z_val、n_val。输出：r_val、d_est 标量。",
+   "input": "z_val, n_val",
+   "output": "r_val, d_est (标量)",
+   "code": "r_val <- tanh(abs(z_val) * sqrt(1 / (n_val - 3))) * sign(z_val)\nd_est <- 2 * r_val / sqrt(1 - r_val^2)"
+  },
+  {
+   "id": "Marshall_BritJournPoliSci_2015_GOYb_s08",
+   "type": "reporting",
+   "name": "打印 RESULT 与 COHENS_D 结果行",
+   "description": "按 multi100 约定输出结果：一行 RESULT 含 stat=z、value、df=0、n，另一行 COHENS_D 保留四位小数。适用于分析流程末尾的结果汇报。输入：z_val、n_val、d_est。输出：标准输出文本。",
+   "input": "z_val, n_val, d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 行",
+   "code": "cat(sprintf('RESULT stat=z value=%.6f df=%.1f n=%d\\n', z_val, 0, n_val))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Marshall_BritJournPoliSci_2015_GOYb_s01",
+  "Marshall_BritJournPoliSci_2015_GOYb_s02",
+  "Marshall_BritJournPoliSci_2015_GOYb_s03",
+  "Marshall_BritJournPoliSci_2015_GOYb_s04",
+  "Marshall_BritJournPoliSci_2015_GOYb_s05",
+  "Marshall_BritJournPoliSci_2015_GOYb_s06",
+  "Marshall_BritJournPoliSci_2015_GOYb_s07",
+  "Marshall_BritJournPoliSci_2015_GOYb_s08"
+ ],
+ "target_d": -0.5384,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

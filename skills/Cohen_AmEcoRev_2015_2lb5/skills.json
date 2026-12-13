@@ -1,0 +1,84 @@
+{
+ "paper_id": "Cohen_AmEcoRev_2015_2lb5",
+ "reference_d": 0.4076,
+ "target_definition": "ACT 补贴（act_any，即任一 ACT 价格档位 40/60/100 可及）对实际服用 ACT（took_act）的效应，在首次发作、非事后、未做 RDT 的子样本上以家庭聚类稳健 t 统计量估计，并换算为 multi100 口径的 cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "Cohen_AmEcoRev_2015_2lb5_s01",
+   "type": "effect_size_conversion",
+   "name": "由 t/z 统计量换算 Cohen's d",
+   "description": "定义一个辅助函数 d_from_stat，把检验统计量换算为标准化效应量 Cohen's d：当 st=='t' 时用 r=sqrt(t^2/(t^2+df)) 再 d=2r/sqrt(1-r^2)；当 st=='z' 时用 r=tanh(|z|*sqrt(1/(n-3))) 再同样换算；其他情况返回 NA；最后乘以 sign(val) 保留方向。适用于只报告了 t 值/ z 值、自由度与样本量、需要统一到 multi100 的 d 口径的场景。输入：统计量类型字符串、统计量数值、自由度、样本量；输出：标量 d。",
+   "input": "统计量类型（'t'/'z'）、统计量数值、自由度 df、样本量 n",
+   "output": "标量 Cohen's d（带符号）",
+   "code": "d_from_stat <- function(st, val, df, n) {\n  if (st == \"t\") { r <- sqrt(val^2/(val^2+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"z\") { r <- tanh(abs(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else d <- NA\n  return(d * sign(val))\n}"
+  },
+  {
+   "id": "Cohen_AmEcoRev_2015_2lb5_s02",
+   "type": "data_loading",
+   "name": "载入依赖包与 Stata 数据",
+   "description": "加载 haven（读取 .dta）与 fixest（固定效应/聚类估计），并从论文目录相对路径读入主分析数据集 ACT_IllLvlMainWithMalProbs_FINAL_pub.dta 到数据框 d。适用于复现分析的起点：拿到原始 Stata 数据文件后先完成读入。输入：无（依赖工作目录下的数据文件）；输出：数据框 d。",
+   "input": "工作目录下的 AER2013-0267_data-code/ACT_IllLvlMainWithMalProbs_FINAL_pub.dta",
+   "output": "数据框 d（原始全样本）",
+   "code": "suppressMessages(library(haven)); suppressMessages(library(fixest))\nd <- read_dta(\"AER2013-0267_data-code/ACT_IllLvlMainWithMalProbs_FINAL_pub.dta\")"
+  },
+  {
+   "id": "Cohen_AmEcoRev_2015_2lb5_s03",
+   "type": "sample_restriction",
+   "name": "限定首次发作、非事后、未做 RDT 子样本",
+   "description": "从全样本 d 中筛选出 first_ep==1（首次疟疾发作）、ex_post==0（非事后调查轮次）、rdt_any==0（未接受快速诊断检测）的观测，得到分析子样本 d2。适用于需要复现论文 Table 2 第 1 列 ACT 可及性回归的样本口径。输入：数据框 d；输出：子样本数据框 d2。",
+   "input": "数据框 d",
+   "output": "子样本数据框 d2",
+   "code": "d2 <- d[d$first_ep==1 & d$ex_post==0 & d$rdt_any==0, ]"
+  },
+  {
+   "id": "Cohen_AmEcoRev_2015_2lb5_s04",
+   "type": "variable_construction",
+   "name": "构造 ACT 可及性虚拟变量 act_any",
+   "description": "在子样本 d2 中，把 act40、act60、act100 三个价格档位的 ACT 可及指标做逻辑或，并转为整数 0/1，生成处理变量 act_any（任一档位可及=1）。适用于需要把多档补贴可及性合并为单一处理指示变量的场景。输入：含 act40/act60/act100 的数据框 d2；输出：新增 act_any 列的 d2。",
+   "input": "子样本数据框 d2（含 act40、act60、act100）",
+   "output": "新增整数型 act_any 列的 d2",
+   "code": "d2$act_any <- as.integer(d2$act40 | d2$act60 | d2$act100)"
+  },
+  {
+   "id": "Cohen_AmEcoRev_2015_2lb5_s05",
+   "type": "estimator+se_adjustment",
+   "name": "OLS 固定效应回归（分层固定效应 + 家庭聚类）",
+   "description": "用 fixest::feols 估计 took_act 对 act_any 的线性回归，控制 totstrata 的分层固定效应（i(totstrata)）、ex_post 以及户主年龄的插补/缺失指示变量，标准误按 householdid 聚类。适用于随机化分层试验中估计处理对二元结果的意向处理效应。输入：含结果、处理、分层、协变量的 d2；输出：feols 模型对象 m。",
+   "input": "数据框 d2（took_act、act_any、totstrata、ex_post、B_head_age_imputed、B_head_age_missing、householdid）",
+   "output": "feols 模型对象 m",
+   "code": "m <- feols(took_act ~ act_any + i(totstrata) + ex_post + B_head_age_imputed + B_head_age_missing, data = d2, cluster = ~householdid)"
+  },
+  {
+   "id": "Cohen_AmEcoRev_2015_2lb5_s06",
+   "type": "estimator",
+   "name": "提取处理系数 t 值与聚类数、有效样本量",
+   "description": "从模型 m 的系数表中取出 act_any 的 t 值；用 complete.cases 在回归所用变量上确定有效观测索引 idx，统计唯一 householdid 个数 nc 作为聚类数，并令 df_use=nc-1 作为换算 d 的自由度。适用于聚类稳健推断后需要把 t 统计量转成效应量的场景。输入：模型 m 与数据框 d2；输出：tval、idx、nc、df_use。",
+   "input": "feols 模型 m、数据框 d2",
+   "output": "tval（t 值）、idx（有效观测索引）、nc（聚类数）、df_use（自由度）",
+   "code": "tval <- summary(m)$coeftable[\"act_any\", \"t value\"]\nidx <- which(complete.cases(d2[, c(\"took_act\", \"act_any\", \"totstrata\", \"ex_post\",\n                                   \"B_head_age_imputed\", \"B_head_age_missing\", \"householdid\")]))\nnc <- length(unique(d2$householdid[idx]))\ndf_use <- nc - 1"
+  },
+  {
+   "id": "Cohen_AmEcoRev_2015_2lb5_s07",
+   "type": "effect_size_conversion+reporting",
+   "name": "换算并打印 Cohen's d 与统计信息",
+   "description": "调用 d_from_stat 以 t 统计量、聚类自由度 df_use 和有效样本量 length(idx) 计算 d_est，并打印三行结果：act_any 的 t 值/样本量/聚类数、COHENS_D 行（保留 4 位小数）、STAT_INFO 行（t、df、n）。适用于复现脚本末尾输出统一效应量口径供 multi100 汇总。输入：tval、df_use、idx；输出：控制台输出与标量 d_est。",
+   "input": "tval、df_use、idx（有效观测索引）",
+   "output": "d_est 标量及格式化打印（COHENS_D、STAT_INFO）",
+   "code": "d_est <- d_from_stat(\"t\", tval, df_use, length(idx))\ncat(sprintf(\"act_any t=%.4f n=%d clusters=%d\\n\", tval, length(idx), nc))\ncat(sprintf('COHENS_D %.4f\\n', d_est))\ncat(sprintf('STAT_INFO t %.6f df=%.1f n=%d\\n', tval, df_use, length(idx)))"
+  }
+ ],
+ "pipeline_order": [
+  "Cohen_AmEcoRev_2015_2lb5_s01",
+  "Cohen_AmEcoRev_2015_2lb5_s02",
+  "Cohen_AmEcoRev_2015_2lb5_s03",
+  "Cohen_AmEcoRev_2015_2lb5_s04",
+  "Cohen_AmEcoRev_2015_2lb5_s05",
+  "Cohen_AmEcoRev_2015_2lb5_s06",
+  "Cohen_AmEcoRev_2015_2lb5_s07"
+ ],
+ "target_d": 0.4076,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

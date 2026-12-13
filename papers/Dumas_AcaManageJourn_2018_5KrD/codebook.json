@@ -1,0 +1,48 @@
+{
+ "paper_id": "Dumas_AcaManageJourn_2018_5KrD",
+ "data_files": [
+  "Dumas Perry-Smith AMJ 2018 vars.sav"
+ ],
+ "codebook": [
+  {
+   "var": "casenumber",
+   "meaning": "标识：受访个案编号，用于唯一识别每条记录。"
+  },
+  {
+   "var": "medium",
+   "meaning": "分类：问卷发放媒介，1=网络，2=纸质。"
+  },
+  {
+   "var": "subjno",
+   "meaning": "标识：受访者编号，用于识别同一受访者的记录。"
+  },
+  {
+   "var": "employ",
+   "meaning": "分类：就业状态，1=全职，2=兼职，3=自雇，4=未就业，5=退休。"
+  },
+  {
+   "var": "engwkabs",
+   "meaning": "连续：每周缺勤小时数，数值越大表示缺勤时间越长。"
+  },
+  {
+   "var": "gender_recode",
+   "meaning": "分类：性别（重编码），取值代表受访者性别类别。"
+  },
+  {
+   "var": "age",
+   "meaning": "连续：年龄，单位为岁。"
+  },
+  {
+   "var": "position",
+   "meaning": "分类：职位层级，1=基层，2=较低层，3=中层，4=高层。"
+  },
+  {
+   "var": "singchild1",
+   "meaning": "分类：是否为独生子女，取值代表独生子女状态类别。"
+  },
+  {
+   "var": "filter_$",
+   "meaning": "二值：筛选标记，0=未选中，1=选中。"
+  }
+ ]
+}

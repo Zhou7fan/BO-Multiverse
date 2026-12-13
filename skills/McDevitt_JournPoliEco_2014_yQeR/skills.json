@@ -1,0 +1,74 @@
+{
+ "paper_id": "McDevitt_JournPoliEco_2014_yQeR",
+ "reference_d": -0.2836,
+ "target_definition": "以公司名称首字母是否为 A 或数字（first_A）分组的平均服务投诉数（complaints_2008）差异，换算为 multi100 口径的 Cohen's d，符号保留（first_A 组减非 first_A 组）。",
+ "skills": [
+  {
+   "id": "McDevitt_JournPoliEco_2014_yQeR_s01",
+   "type": "data_loading",
+   "name": "读入 Stata 数据并转为 data.frame",
+   "description": "从论文目录下的 final_data.dta 读入分析数据（haven::read_dta），并转换为普通 data.frame 以便后续列操作。适用于分析起点：拿到原始 .dta 文件后第一步执行。输入：final_data.dta 文件路径；输出：data.frame 对象 df，包含全部原始变量。",
+   "input": "final_data.dta",
+   "output": "df（data.frame，全部原始变量）",
+   "code": "df <- haven::read_dta(\"final_data.dta\")\ndf <- as.data.frame(df)"
+  },
+  {
+   "id": "McDevitt_JournPoliEco_2014_yQeR_s02",
+   "type": "variable_construction",
+   "name": "将投诉数与 first_A 转为数值型",
+   "description": "把结果变量 complaints_2008 和处理变量 first_A 强制转换为 numeric，确保后续 t 检验按数值处理而非标签/因子。适用于读入数据后、构造分析样本前。输入：df；输出：df（两列已为 numeric）。",
+   "input": "df",
+   "output": "df（complaints_2008、first_A 为 numeric）",
+   "code": "df$complaints_2008 <- as.numeric(df$complaints_2008)\ndf$first_A <- as.numeric(df$first_A)"
+  },
+  {
+   "id": "McDevitt_JournPoliEco_2014_yQeR_s03",
+   "type": "sample_restriction",
+   "name": "构造完整案例分析样本",
+   "description": "仅保留 complaints_2008 与 first_A 均非缺失的观测，并只保留这两列，形成用于组间均值比较的分析样本。适用于变量构造完成后、估计之前。输入：df；输出：dat（两列完整案例数据）。",
+   "input": "df",
+   "output": "dat（complaints_2008、first_A 完整案例）",
+   "code": "dat <- df[complete.cases(df$complaints_2008, df$first_A), c(\"complaints_2008\", \"first_A\")]"
+  },
+  {
+   "id": "McDevitt_JournPoliEco_2014_yQeR_s04",
+   "type": "estimator",
+   "name": "等方差两样本 t 检验",
+   "description": "对 complaints_2008 按 first_A 分组做等方差（var.equal = TRUE）两样本 t 检验，得到组间均值差异的 t 统计量与自由度。适用于两独立组均值比较、假定等方差的情形。输入：dat；输出：t.test 结果对象 tt（含 statistic、parameter）。",
+   "input": "dat",
+   "output": "tt（t.test 结果对象）",
+   "code": "tt <- t.test(complaints_2008 ~ first_A, data = dat, var.equal = TRUE)"
+  },
+  {
+   "id": "McDevitt_JournPoliEco_2014_yQeR_s05",
+   "type": "effect_size_conversion",
+   "name": "由 t 统计量换算 Cohen's d",
+   "description": "从 t 检验结果中提取 t 值与自由度，计算点二列相关 r = sqrt(t^2/(t^2+df))，再换算为 Cohen's d = sign(t) * 2r / sqrt(1-r^2)，保留差异方向符号；同时记录样本量 n。适用于已有两样本等方差 t 检验结果、需统一为 d 口径的报告。输入：tt、dat；输出：t_val、df_val、n、d_est。",
+   "input": "tt, dat",
+   "output": "t_val, df_val, n, d_est",
+   "code": "t_val <- unname(tt$statistic)\ndf_val <- unname(tt$parameter)\nn <- nrow(dat)\n\nr <- sqrt(t_val^2 / (t_val^2 + df_val))\nd_est <- sign(t_val) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "McDevitt_JournPoliEco_2014_yQeR_s06",
+   "type": "reporting",
+   "name": "打印检验统计量与 Cohen's d",
+   "description": "按固定格式输出 RESULT 行（t 值、自由度、样本量）与 COHENS_D 行（四位小数的 d 估计），供复现结果核对。适用于所有估计与换算完成后。输入：t_val、df_val、n、d_est；输出：控制台文本。",
+   "input": "t_val, df_val, n, d_est",
+   "output": "控制台打印的 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf(\"RESULT stat=t value=%.6f df=%.1f n=%d\\n\", t_val, df_val, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "McDevitt_JournPoliEco_2014_yQeR_s01",
+  "McDevitt_JournPoliEco_2014_yQeR_s02",
+  "McDevitt_JournPoliEco_2014_yQeR_s03",
+  "McDevitt_JournPoliEco_2014_yQeR_s04",
+  "McDevitt_JournPoliEco_2014_yQeR_s05",
+  "McDevitt_JournPoliEco_2014_yQeR_s06"
+ ],
+ "target_d": -0.2836,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,136 @@
+{
+ "paper_id": "Zunick_JournExpSocPsych_2017_zlw",
+ "data_files": [
+  "data.sav"
+ ],
+ "codebook": [
+  {
+   "var": "subject",
+   "meaning": "受试者标识符；唯一编号，用于区分不同个体。"
+  },
+  {
+   "var": "gender",
+   "meaning": "性别分类变量；编码为 1=Female、2=Male。"
+  },
+  {
+   "var": "exclude",
+   "meaning": "数据纳入/排除二值标记；编码为 0=Include、1=Exclude。"
+  },
+  {
+   "var": "bf_propcorr",
+   "meaning": "连续变量；表示某任务中正确反应的比例，取值范围约 0–1。"
+  },
+  {
+   "var": "bf_wb",
+   "meaning": "连续变量；表示某任务中与 win-stay/lose-shift 相关的行为指标得分。"
+  },
+  {
+   "var": "bscsmean",
+   "meaning": "连续变量；表示 BSCS 量表各题项的平均分。"
+  },
+  {
+   "var": "unsolvpass3m",
+   "meaning": "计数或连续变量；表示未解决试次在 3 分钟窗口内通过的数量。"
+  },
+  {
+   "var": "bf_avgrespnovel",
+   "meaning": "连续变量；表示对新异刺激的平均反应指标。"
+  },
+  {
+   "var": "bf_negcorrect",
+   "meaning": "连续变量；表示负性条件下正确反应的指标值。"
+  },
+  {
+   "var": "bf_poscorrect",
+   "meaning": "连续变量；表示正性条件下正确反应的指标值。"
+  },
+  {
+   "var": "BSCS_1",
+   "meaning": "BSCS 量表第 1 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_2",
+   "meaning": "BSCS 量表第 2 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_3",
+   "meaning": "BSCS 量表第 3 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_4",
+   "meaning": "BSCS 量表第 4 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_5",
+   "meaning": "BSCS 量表第 5 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_6",
+   "meaning": "BSCS 量表第 6 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_7",
+   "meaning": "BSCS 量表第 7 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_8",
+   "meaning": "BSCS 量表第 8 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_9",
+   "meaning": "BSCS 量表第 9 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_10",
+   "meaning": "BSCS 量表第 10 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_11",
+   "meaning": "BSCS 量表第 11 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_12",
+   "meaning": "BSCS 量表第 12 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_13",
+   "meaning": "BSCS 量表第 13 题；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_2_RS",
+   "meaning": "BSCS 量表第 2 题的反向计分版本；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_3_RS",
+   "meaning": "BSCS 量表第 3 题的反向计分版本；分数越高该特质越强。"
+  },
+  {
+   "var": "BSCS_4_RS",
+   "meaning": "Brief Self-Control Scale（简式自我控制量表）第 4 题的反向计分题项；连续型，取值为 1-5 分，分数越高表示自我控制水平越高。"
+  },
+  {
+   "var": "BSCS_5_RS",
+   "meaning": "Brief Self-Control Scale（简式自我控制量表）第 5 题的反向计分题项；连续型，取值为 1-5 分，分数越高表示自我控制水平越高。"
+  },
+  {
+   "var": "BSCS_7_RS",
+   "meaning": "Brief Self-Control Scale（简式自我控制量表）第 7 题的反向计分题项；连续型，取值为 1-5 分，分数越高表示自我控制水平越高。"
+  },
+  {
+   "var": "BSCS_9_RS",
+   "meaning": "Brief Self-Control Scale（简式自我控制量表）第 9 题的反向计分题项；连续型，取值为 1-5 分，分数越高表示自我控制水平越高。"
+  },
+  {
+   "var": "BSCS_10_RS",
+   "meaning": "Brief Self-Control Scale（简式自我控制量表）第 10 题的反向计分题项；连续型，取值为 1-5 分，分数越高表示自我控制水平越高。"
+  },
+  {
+   "var": "BSCS_12_RS",
+   "meaning": "Brief Self-Control Scale（简式自我控制量表）第 12 题的反向计分题项；连续型，取值为 1-5 分，分数越高表示自我控制水平越高。"
+  },
+  {
+   "var": "BSCS_13_RS",
+   "meaning": "Brief Self-Control Scale（简式自我控制量表）第 13 题的反向计分题项；连续型，取值为 1-5 分，分数越高表示自我控制水平越高。"
+  }
+ ]
+}

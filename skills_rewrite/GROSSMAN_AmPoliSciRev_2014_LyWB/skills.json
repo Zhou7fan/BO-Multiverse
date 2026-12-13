@@ -1,0 +1,84 @@
+{
+ "paper_id": "GROSSMAN_AmPoliSciRev_2014_LyWB",
+ "reference_d": -0.3913,
+ "target_definition": "县级单位更边缘化（DEC 份额更高）是否更可能脱离原行政单元而组建新 district：以 glmer 二项混合模型中 DEC_rep 的系数（z 值）换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "effect_size_conversion",
+   "name": "统计量换算效应量",
+   "description": "将 t、z、F、卡方检验统计量先换算为相关系数 r，再换算为带符号的 Cohen's d。换算公式为：t 用 r = √(t²/(t²+df))，z 用 r = tanh(|z|·√(1/(n−3)))，F 用 r = √(F/(F+df))，卡方用 r = tanh(√χ²·√(1/(n−3)))，随后统一用 d = 2r/√(1−r²)，并按原统计量符号赋予方向。适用于已知检验统计量、自由度或样本量时进行效应量换算，输出单个 d 值。",
+   "input": "检验类型字符串 st、统计量 val、自由度 df、样本量 n",
+   "output": "带符号的 Cohen's d 数值（或 NA）",
+   "code": "d_from_stat <- function(st, val, df, n) {\n  if (st == \"t\") { r <- sqrt(val^2/(val^2+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"z\") { r <- tanh(abs(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"F\") { r <- sqrt(val/(val+df)); d <- 2*r/sqrt(1-r^2) }\n  else if (st == \"chi2\") { r <- tanh(sqrt(val)*sqrt(1/(n-3))); d <- 2*r/sqrt(1-r^2) }\n  else d <- NA\n  return(d * sign(val))\n}"
+  },
+  {
+   "id": "s02",
+   "type": "data_loading",
+   "name": "载入数据与依赖包",
+   "description": "加载读取外部数据文件与拟合混合模型所需的程序包，并把数据文件读入为数据框。适用于后续需要做多层/混合效应建模的分析流程，输出为内存中的数据框对象。",
+   "input": "DistrictFormation.dta（论文目录内相对路径）",
+   "output": "数据框 d（含 splinter、DEC_rep、margA、ethdiff、ncounties、region2-4、period3-4、id 等变量）",
+   "code": "suppressMessages(library(haven)); suppressMessages(library(lme4))\nd <- read_dta(\"DistrictFormation.dta\")"
+  },
+  {
+   "id": "s03",
+   "type": "sample_restriction",
+   "name": "筛除单一单元样本",
+   "description": "按某计数变量的取值做子集筛选，剔除该变量等于 1 的观测，仅保留取值大于 1 的多单元样本。适用于建模前限定分析样本，输出为筛选后的数据框。",
+   "input": "数据框 d",
+   "output": "数据框 d2（ncounties != 1 的子样本）",
+   "code": "d2 <- subset(d, ncounties != 1)"
+  },
+  {
+   "id": "s04",
+   "type": "estimator",
+   "name": "拟合二项混合模型",
+   "description": "以二项逻辑回归(logit)拟合二元结果，纳入多个协变量与分组随机截距，构成广义线性混合模型。适用于含分组/重复测量结构、结果为 0/1 的数据，输出为拟合的模型对象。",
+   "input": "数据框 d2",
+   "output": "glmer 模型对象 m（family = binomial）",
+   "code": "m <- glmer(splinter ~ DEC_rep + margA + ethdiff + ncounties + region2 + region3 + region4 + period3 + period4 + (1|id), data = d2, family = binomial)"
+  },
+  {
+   "id": "s05",
+   "type": "estimator+se_adjustment",
+   "name": "提取系数检验统计量",
+   "description": "从拟合模型的系数摘要表中按行名取出指定自变量的 Wald z 检验统计量。适用于已拟合含固定效应的模型后提取单个系数的检验量，输出为一个数值型 z 值。",
+   "input": "glmer 模型对象 m",
+   "output": "标量 z（DEC_rep 的 z 统计量）",
+   "code": "z <- coef(summary(m))[\"DEC_rep\", \"z value\"]"
+  },
+  {
+   "id": "s06",
+   "type": "effect_size_conversion",
+   "name": "检验统计量换算d",
+   "description": "按 z 类型统计量与模型样本量，用 r = tanh(|z|·√(1/(n−3))) 换算相关系数，再由 d = 2r/√(1−r²) 得到带符号 Cohen's d。适用于已有 Wald z 值与有效样本量的场景，输出单个效应量数值。",
+   "input": "标量 z、模型对象 m（用于 nobs(m)）",
+   "output": "标量 d_est（Cohen's d）",
+   "code": "d_est <- d_from_stat(\"z\", z, NA, nobs(m))"
+  },
+  {
+   "id": "s07",
+   "type": "reporting",
+   "name": "输出效应量结果",
+   "description": "将检验统计量与换算后的效应量按固定小数位格式化打印，并额外输出一行带标签的效应量结果。适用于分析脚本末尾的结果汇报，输出为控制台文本。",
+   "input": "标量 z、标量 d_est",
+   "output": "控制台打印的 z 值与 COHENS_D 行",
+   "code": "cat(sprintf(\"DEC_rep z=%.4f  d=%.6f\\n\", z, d_est))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": -0.3857,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

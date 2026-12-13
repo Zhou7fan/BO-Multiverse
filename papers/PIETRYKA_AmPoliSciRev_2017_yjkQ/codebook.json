@@ -1,0 +1,68 @@
+{
+ "paper_id": "PIETRYKA_AmPoliSciRev_2017_yjkQ",
+ "data_files": [
+  "Alexandria_Data.tsv"
+ ],
+ "codebook": [
+  {
+   "var": "hhwealth",
+   "meaning": "家庭财富指数，连续取值，数值越大表示家庭财富水平越高。"
+  },
+  {
+   "var": "hhwealthlog",
+   "meaning": "家庭财富指数的自然对数，连续取值，数值越大表示家庭财富水平越高。"
+  },
+  {
+   "var": "midstatus",
+   "meaning": "中位社会地位自评，连续取值，数值越大表示自评社会地位越高。"
+  },
+  {
+   "var": "highstatus",
+   "meaning": "高位社会地位自评，连续取值，数值越大表示自评社会地位越高。"
+  },
+  {
+   "var": "owner",
+   "meaning": "住房产权归属，二值变量，1 表示拥有住房产权，0 表示不拥有。"
+  },
+  {
+   "var": "age",
+   "meaning": "年龄，连续取值，单位为岁。"
+  },
+  {
+   "var": "agelog",
+   "meaning": "年龄的自然对数，连续取值。"
+  },
+  {
+   "var": "church",
+   "meaning": "宗教礼拜出席频率，分类或有序取值，数值越大表示出席越频繁。"
+  },
+  {
+   "var": "usborn",
+   "meaning": "是否在美国出生，二值变量，1 表示是，0 表示否。"
+  },
+  {
+   "var": "z1ev",
+   "meaning": "选举投票参与，二值变量，1 表示参与投票，0 表示未参与。"
+  },
+  {
+   "var": "z1elite_avgprox",
+   "meaning": "与精英群体的平均接近度，连续取值，数值越大表示接近度越高。"
+  },
+  {
+   "var": "z1maj_avgprox",
+   "meaning": "与多数群体的平均接近度，连续取值，数值越大表示接近度越高。"
+  },
+  {
+   "var": "z1min_avgprox",
+   "meaning": "与少数群体的平均接近度，连续取值，数值越大表示接近度越高。"
+  },
+  {
+   "var": "turnout",
+   "meaning": "投票 turnout 行为，二值变量，1 表示投票，0 表示未投票。"
+  },
+  {
+   "var": "opp",
+   "meaning": "对机会或开放性的态度评分，连续或有序取值，数值越大表示越认同。"
+  }
+ ]
+}

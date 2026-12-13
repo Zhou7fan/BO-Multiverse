@@ -1,0 +1,84 @@
+{
+ "paper_id": "McKibben_AmJourPoliSci_2013_P8az",
+ "reference_d": 0.5307,
+ "target_definition": "在累积链接混合模型（CLM，允许部分变量以 nominal 形式进入）中，issue_linkage_structure 对有序因变量 dv（谈判策略）的效应，以按 bargaining phase（i_bargain）聚类的稳健标准误计算 z 值，再经 Fisher z 变换换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "s01",
+   "type": "data_loading",
+   "name": "读入数据并构造有序因变量",
+   "description": "读取制表符分隔的表格数据，将指定因变量转换为有序因子，并记录样本量与候选自变量列表。适用于有序回归建模前的数据准备，输出为含有序响应变量的数据框及变量清单。",
+   "input": "data.tab（论文目录下的制表符分隔数据文件）",
+   "output": "数据框 d（新增有序因子 dv_f）、样本量 n、候选变量向量 allvars",
+   "code": "suppressMessages(library(ordinal))\nd <- read.delim(\"data.tab\", stringsAsFactors = FALSE)\nd$dv_f <- factor(d$dv, ordered = TRUE)\nn <- nrow(d)\nallvars <- c(\"lag_dv\", \"issue_linkage_structure\", \"agreement_importance\",\n             \"qmv\", \"publicity\", \"lngdp\", \"foreignpolicy\", \"euro\",\n             \"new_ms\", \"presidency\", \"parl_scrut\")"
+  },
+  {
+   "id": "s02",
+   "type": "se_adjustment",
+   "name": "聚类三明治方差估计",
+   "description": "以聚类为单位，通过对数似然的数值差分梯度外积累加构造聚类稳健三明治方差矩阵，并按组数做有限样本校正。适用于参数估计已给定、需按聚类结构校正方差的情形，输入为参数向量、对数似然函数、逆信息矩阵与聚类标识，输出为稳健协方差矩阵。",
+   "input": "参数向量 p、对数似然函数 llf(p, idx)、模型方差矩阵 Ainv、聚类向量 cluster",
+   "output": "聚类稳健方差矩阵",
+   "code": "cl_sandwich <- function(p, llf, Ainv, cluster) {\n  eps <- 1e-5\n  B <- matrix(0, length(p), length(p))\n  for (g in unique(cluster)) {\n    idx <- which(cluster == g)\n    grad <- numeric(length(p))\n    for (k in seq_along(p)) {\n      e <- numeric(length(p))\n      e[k] <- eps\n      grad[k] <- (llf(p + e, idx) - llf(p - e, idx)) / (2 * eps)\n    }\n    B <- B + tcrossprod(grad)\n  }\n  G <- length(unique(cluster))\n  Ainv %*% B %*% Ainv * (G / (G - 1))\n}"
+  },
+  {
+   "id": "s03",
+   "type": "estimator",
+   "name": "累积链接模型似然构造",
+   "description": "从已拟合的累积链接模型解析阈值、位置系数与名义系数，返回可计算对数似然的闭包函数。适用于有序响应模型的似然重算与数值微分，输入为模型对象与符号参数，输出为接受参数向量与可选子集的似然函数。",
+   "input": "已拟合的 clm 模型对象 m、符号参数 sgn（+1 或 -1）",
+   "output": "闭包函数 (pp, idx=NULL) -> 对数似然值",
+   "code": "clm_llf <- function(m, sgn) {\n  y <- as.integer(m$y)\n  J <- length(levels(m$y))\n  nth <- J - 1\n  dta <- m$model\n  p <- coef(m)\n  nm <- names(p)\n  i_th <- grep(\"\\\\(Intercept\\\\)\", nm)\n  i_nom <- setdiff(grep(\"\\\\.\", nm), i_th)\n  i_loc <- setdiff(seq_along(p), c(i_th, i_nom))\n  nom_names <- unique(sub(\"^[0-9]+\\\\|[0-9]+\\\\.\", \"\", nm[i_nom]))\n  loc_names <- nm[i_loc]\n  Z <- if (length(nom_names) > 0) {\n    Zm <- model.matrix(as.formula(paste(\"~\", paste(nom_names, collapse = \"+\"))), data = dta)\n    Zm[, colnames(Zm) != \"(Intercept)\", drop = FALSE]\n  } else matrix(0, nrow = length(y), ncol = 0)\n  X <- if (length(loc_names) > 0) {\n    Xm <- model.matrix(as.formula(paste(\"~\", paste(loc_names, collapse = \"+\"))), data = dta)\n    Xm[, colnames(Xm) != \"(Intercept)\", drop = FALSE]\n  } else matrix(0, nrow = length(y), ncol = 0)\n  nK <- ncol(X)\n  nL <- ncol(Z)\n  force(y)\n  force(X)\n  force(Z)\n  force(nth)\n  force(nK)\n  force(nL)\n  force(sgn)\n  function(pp, idx = NULL) {\n    if (is.null(idx)) idx <- seq_along(y)\n    th <- pp[i_th]\n    bK <- if (nK > 0) pp[i_loc] else numeric(0)\n    gL <- if (nL > 0) matrix(pp[i_nom], nrow = nth, ncol = nL) else matrix(0, nrow = nth, ncol = 0)\n    nn <- length(idx)\n    eta <- matrix(0, nn, nth)\n    for (j in 1:nth)\n      eta[, j] <- th[j] -\n        (if (nK > 0) as.matrix(X[idx, , drop = FALSE]) %*% bK else 0) +\n        sgn * (if (nL > 0) as.matrix(Z[idx, , drop = FALSE]) %*% gL[j, ] else 0)\n    cumP <- plogis(eta)\n    Pj <- cbind(cumP, 1) - cbind(0, cumP)\n    sum(log(pmax(Pj[cbind(1:nn, y[idx])], 1e-300)))\n  }\n}"
+  },
+  {
+   "id": "s04",
+   "type": "estimator+se_adjustment",
+   "name": "拟合有序模型并算稳健标准误",
+   "description": "拟合含位置项与名义项（非平行项）的累积链接模型，通过比较似然符号确定参数化方向，并按聚类计算三明治稳健方差与标准误。适用于有序响应且部分效应可能非平行的情形，输入为位置变量与名义变量集合，输出为系数、稳健协方差、标准误及模型对象。",
+   "input": "位置变量名向量 loc_vars、nominal 变量名向量 nom_vars、数据 d（含 dv_f 与 i_bargain）",
+   "output": "列表：系数 b、聚类稳健方差 V、聚类稳健标准误 se、clm 模型 m",
+   "code": "fit_clm <- function(loc_vars, nom_vars) {\n  loc <- setdiff(loc_vars, nom_vars)\n  lf <- if (length(loc) > 0) paste(loc, collapse = \" + \") else \"1\"\n  m <- clm(as.formula(paste(\"dv_f ~\", lf)),\n           nominal = if (length(nom_vars) == 0) NULL\n                     else as.formula(paste(\"~\", paste(nom_vars, collapse = \" + \"))),\n           data = d)\n  ll_p <- clm_llf(m, +1)\n  ll_m <- clm_llf(m, -1)\n  sgn <- if (abs(ll_p(coef(m)) - as.numeric(logLik(m))) <\n             abs(ll_m(coef(m)) - as.numeric(logLik(m)))) +1 else -1\n  stopifnot(abs(clm_llf(m, sgn)(coef(m)) - as.numeric(logLik(m))) < 1e-3)\n  V <- cl_sandwich(coef(m), clm_llf(m, sgn), vcov(m), d$i_bargain)\n  list(b = coef(m), V = V, se = sqrt(diag(V)), m = m)\n}"
+  },
+  {
+   "id": "s05",
+   "type": "variable_construction",
+   "name": "逐步选择非平行变量集合",
+   "description": "迭代地对每个候选变量施加名义效应，用 Wald 卡方检验（自由度 2）检验其平行性假设，按显著性阈值增删名义变量直至集合稳定。适用于累积链接模型中识别非平行效应的变量选择，输入为候选变量列表，输出为最终名义变量集合。",
+   "input": "候选变量向量 allvars、数据 d、fit_clm 函数",
+   "output": "nominal 变量名集合 nom_set（并打印到控制台）",
+   "code": "nom_set <- character(0)\nfor (iter in 1:10) {\n  ps <- sapply(allvars, function(v) {\n    r <- fit_clm(allvars, union(nom_set, v))\n    bv <- r$b\n    Vv <- r$V\n    idx <- grep(paste0(\"\\\\.\", v, \"$\"), names(bv))\n    R <- matrix(0, 2, length(bv))\n    R[1, idx[1]] <- 1\n    R[1, idx[2]] <- -1\n    R[2, idx[2]] <- 1\n    R[2, idx[3]] <- -1\n    W <- as.numeric(t(R %*% bv) %*% solve(R %*% Vv %*% t(R)) %*% (R %*% bv))\n    pchisq(W, 2, lower.tail = FALSE)\n  })\n  names(ps) <- allvars\n  add <- names(ps)[!is.na(ps) & ps < 0.05 & !(allvars %in% nom_set)]\n  drop <- if (length(nom_set) > 0) nom_set[ps[nom_set] >= 0.05 | is.na(ps[nom_set])] else character(0)\n  if (length(add) == 0 && length(drop) == 0) break\n  nom_set <- setdiff(union(nom_set, add), drop)\n}\ncat(\"Autofit non-parallel set:\", paste(nom_set, collapse = \", \"), \"\\n\")"
+  },
+  {
+   "id": "s06",
+   "type": "estimator+se_adjustment",
+   "name": "最终模型拟合与系数报告",
+   "description": "以选定的名义变量集合拟合最终累积链接模型，提取目标位置系数及其聚类稳健标准误并打印。适用于变量选择完成后的最终估计与结果汇报，输入为位置变量与名义变量集合，输出为系数与稳健标准误。",
+   "input": "allvars、nom_set、数据 d、fit_clm 函数",
+   "output": "最终模型系数 b、聚类稳健标准误 se（并打印目标系数）",
+   "code": "r_fin <- fit_clm(allvars, nom_set)\nb <- r_fin$b\nse <- r_fin$se\ncat(sprintf(\"issue_linkage_structure: coef = %.6f, clustered SE = %.6f\\n\",\n            b[\"issue_linkage_structure\"], se[\"issue_linkage_structure\"]))"
+  },
+  {
+   "id": "s07",
+   "type": "effect_size_conversion",
+   "name": "检验统计量换算效应量",
+   "description": "由系数与稳健标准误计算 z 检验统计量，经 r = tanh(|z|·√(1/(n−3))) 换算为相关系数，再由 d = 2r/√(1−r²) 并保留符号得到 Cohen's d。适用于将回归系数显著性转换为标准化效应量，输入为系数、标准误与样本量，输出为 z 值与 Cohen's d。",
+   "input": "系数 b、聚类稳健标准误 se、样本量 n",
+   "output": "z_value、d_est（并打印 RESULT 与 COHENS_D 行）",
+   "code": "z_value <- as.numeric(b[\"issue_linkage_structure\"] / se[\"issue_linkage_structure\"])\nr_value <- tanh(abs(z_value) * sqrt(1 / (n - 3)))\nd_est <- sign(z_value) * 2 * r_value / sqrt(1 - r_value^2)\ncat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 'z', z_value, NA_real_, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "target_d": 0.5307,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "paper_id": "Kleven_AmEcoRev_2013_Jg9v",
+ "reference_d": 1.2187,
+ "target_definition": "丹麦对外国球员减税改革后，外国球员数量对净税率的隐含双重差分弹性（top players 弹性 3.01, SE 0.78），换算为 multi100 口径的 cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Kleven_AmEcoRev_2013_Jg9v_s01",
+   "type": "data_loading",
+   "name": "载入合成控制基础数据并限定年份",
+   "description": "载入所需 R 包（haven 读取 Stata 数据、AER 提供 ivreg），读取论文目录下的合成控制基础数据集 data/data_graph/basesynthetic_control.dta，并保留 year >= 1985 的观测。适用于复现的起点：脚本在论文目录内运行，相对路径有效。输入：无（依赖工作目录与数据文件）；输出：数据框 d，含 id、year、stop、mtrf 等变量，仅 1985 年及以后。",
+   "input": "论文目录下的 data/data_graph/basesynthetic_control.dta",
+   "output": "数据框 d（year >= 1985）",
+   "code": "suppressMessages({library(haven); library(AER)})\n\nd <- read_dta(\"data/data_graph/basesynthetic_control.dta\")\nd <- subset(d, year >= 1985)"
+  },
+  {
+   "id": "Kleven_AmEcoRev_2013_Jg9v_s02",
+   "type": "variable_construction",
+   "name": "构造丹麦与合成控制的时间序列",
+   "description": "定义合成控制权重（id 14 权重 0.773、id 11 权重 0.227）与年份序列；用加权平均构造合成控制组的 stop 与 mtrf 序列，用 id=4（丹麦）构造处理组序列；将两组按年份纵向拼接为长表，treatment 标记处理组=1、合成控制=0。适用于需要把单位层面面板转成“处理组 vs 合成控制”两行式时间序列的场合。输入：数据框 d；输出：数据框 df，含 year、y（stop）、mtrf、treatment。",
+   "input": "数据框 d",
+   "output": "数据框 df（year, y, mtrf, treatment）",
+   "code": "w <- data.frame(id = c(14L, 11L), w = c(0.773, 0.227))\nyears <- sort(unique(d$year))\n\nsynth_series <- function(var) {\n  m <- sapply(w$id, function(i) d[[var]][d$id == i])\n  as.numeric(m %*% w$w)\n}\nden_series <- function(var) as.numeric(d[[var]][d$id == 4])\n\ndf <- rbind(\n  data.frame(year = years, y = den_series(\"stop\"),   mtrf = den_series(\"mtrf\"), treatment = 1),\n  data.frame(year = years, y = synth_series(\"stop\"), mtrf = synth_series(\"mtrf\"), treatment = 0)\n)"
+  },
+  {
+   "id": "Kleven_AmEcoRev_2013_Jg9v_s03",
+   "type": "variable_construction",
+   "name": "构造净税率、改革期与交互项",
+   "description": "在拼接后的时间序列上构造回归变量：netoftax = 1 - mtrf（净税率）；reform 为 1991 年及以后取 1 的虚拟变量；treat_after = treatment × reform，作为处理组改革后交互项（IV 的工具变量）。适用于双重差分/IV 设计前的变量准备。输入：数据框 df；输出：df 增加 netoftax、reform、treat_after 三列。",
+   "input": "数据框 df",
+   "output": "数据框 df（新增 netoftax, reform, treat_after）",
+   "code": "df$netoftax    <- 1 - df$mtrf\ndf$reform      <- as.numeric(df$year >= 1991)\ndf$treat_after <- df$treatment * df$reform"
+  },
+  {
+   "id": "Kleven_AmEcoRev_2013_Jg9v_s04",
+   "type": "estimator",
+   "name": "IV 估计净税率对球员数量的效应",
+   "description": "以 y（stop，球员数量）对 netoftax 回归，控制年份固定效应与 treatment 主效应，并用 factor(year)+treatment+treat_after 作为工具变量集（treat_after 识别 netoftax），用 AER::ivreg 做 2SLS。适用于处理组/合成控制两行式数据上的双重差分 IV 估计。输入：数据框 df；输出：ivreg 拟合对象 fit。",
+   "input": "数据框 df",
+   "output": "ivreg 拟合对象 fit",
+   "code": "fit <- ivreg(y ~ netoftax + factor(year) + treatment |\n                 factor(year) + treatment + treat_after, data = df)"
+  },
+  {
+   "id": "Kleven_AmEcoRev_2013_Jg9v_s05",
+   "type": "se_adjustment",
+   "name": "由系数与协方差矩阵计算弹性及其 delta 法标准误",
+   "description": "提取 IV 系数 b、协方差矩阵 V、设计矩阵 X 与样本均值 xbar、ybar；定位 netoftax 系数下标 j；用 delta 法把 netoftax 的系数换算为在均值处评估的弹性 elast = b_j * xbar_j / ybar，并按梯度 g 计算弹性标准误 se_elast。适用于需要把线性系数转换为弹性并做推断的场合。输入：拟合对象 fit 与数据框 df；输出：elast、se_elast、b、V、xbar、ybar、j。",
+   "input": "ivreg 拟合对象 fit，数据框 df",
+   "output": "elast, se_elast 等标量",
+   "code": "b     <- coef(fit)\nV     <- vcov(fit)\nX     <- model.matrix(fit)\nxbar  <- colMeans(X)\nybar  <- mean(df$y)\nj     <- which(names(b) == \"netoftax\")\n\nelast   <- b[j] * xbar[j] / ybar\ng       <- xbar[j] / ybar * (seq_along(b) == j) - (b[j] * xbar[j] / ybar^2) * xbar\nse_elast <- sqrt(as.numeric(t(g) %*% V %*% g))"
+  },
+  {
+   "id": "Kleven_AmEcoRev_2013_Jg9v_s06",
+   "type": "effect_size_conversion",
+   "name": "弹性 z 统计量换算为 cohen's d",
+   "description": "由弹性及其标准误计算 z = elast / se_elast，样本量 n = nrow(df)；用相关系数变换 r = tanh(z * sqrt(1/(n-3)))，再换算为 cohen's d = 2r / sqrt(1 - r^2)，符号保留。适用于把回归弹性/系数统计量统一到 multi100 的 d 口径。输入：elast、se_elast、df；输出：z、n、r、dd。",
+   "input": "elast, se_elast, 数据框 df",
+   "output": "z, n, r, dd",
+   "code": "z <- elast / se_elast\nn <- nrow(df)\n\nr  <- tanh(z * sqrt(1 / (n - 3)))\ndd <- 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Kleven_AmEcoRev_2013_Jg9v_s07",
+   "type": "reporting",
+   "name": "打印 cohen's d 与统计信息",
+   "description": "按 multi100 约定输出结果：先打印 'COHENS_D <dd>'（保留 4 位小数），再打印 'STAT_INFO z <z> df=0.0 n=<n>'（z 保留 6 位小数）。适用于分析流程末尾的结果汇报。输入：dd、z、n；输出：标准输出文本。",
+   "input": "dd, z, n",
+   "output": "标准输出（COHENS_D 与 STAT_INFO 行）",
+   "code": "cat(sprintf('COHENS_D %.4f\\n', dd))\ncat(sprintf('STAT_INFO z %.6f df=0.0 n=%d\\n', z, n))"
+  }
+ ],
+ "pipeline_order": [
+  "Kleven_AmEcoRev_2013_Jg9v_s01",
+  "Kleven_AmEcoRev_2013_Jg9v_s02",
+  "Kleven_AmEcoRev_2013_Jg9v_s03",
+  "Kleven_AmEcoRev_2013_Jg9v_s04",
+  "Kleven_AmEcoRev_2013_Jg9v_s05",
+  "Kleven_AmEcoRev_2013_Jg9v_s06",
+  "Kleven_AmEcoRev_2013_Jg9v_s07"
+ ],
+ "target_d": 1.2187,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

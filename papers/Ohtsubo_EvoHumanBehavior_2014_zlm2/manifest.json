@@ -1,0 +1,12 @@
+{
+ "paper_id": "Ohtsubo_EvoHumanBehavior_2014_zlm2",
+ "target_d": 2.2748,
+ "original_statistic_report": "5.9100",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "Ohtsubo_et_al2014Study2a_data.xls",
+  "Ohtsubo_et_al2014Study2a_sheet3.csv"
+ ],
+ "status": "todo"
+}

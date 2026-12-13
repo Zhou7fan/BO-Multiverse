@@ -1,0 +1,29 @@
+{
+ "paper_id": "Gartzke_JournConflictRes_2009_rym8",
+ "target_d": 0.0218,
+ "original_statistic_report": "5.0400",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "10_pred_mod_norm.RData",
+  "10_pred_mod_norm_minus_dim1.RData",
+  "15_pred_mod_norm.RData",
+  "1pred.RData",
+  "2pred.RData",
+  "3_pred_mod.RData",
+  "3_pred_mod_normalised.RData",
+  "3pred.RData",
+  "WDIindicators.dta",
+  "compressed_regression_dat.csv",
+  "data.and.models_task1.RData",
+  "data.and.models_task2.RData",
+  "data_cleaned_from_stata.csv",
+  "famd_res.RData",
+  "first_pred.RData",
+  "model_null.rds",
+  "null_no_year.RData",
+  "res.impute.RData",
+  "second_pred.RData"
+ ],
+ "status": "todo"
+}

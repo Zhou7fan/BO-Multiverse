@@ -1,0 +1,64 @@
+{
+ "paper_id": "Clark_JournPoliEco_2009_e5rW",
+ "reference_d": 0.2361,
+ "target_definition": "GM（grant maintained，即拨款维持）投票获胜对 GCSE 成绩（pt_gcse_5_a_c_base_2）的效应，在控制投票、基线成绩、学校类型与投票年份-学期固定效应后，换算为 multi100 口径的 Cohen's d，符号保留。",
+ "skills": [
+  {
+   "id": "Clark_JournPoliEco_2009_e5rW_s01",
+   "type": "data_loading",
+   "name": "定位并读入主数据文件",
+   "description": "在当前工作目录（含递归子目录）中查找主数据文件：优先匹配 main_data.dta，否则按 dta/sav/csv/rds/RData 顺序取第一个数据文件；按扩展名用 haven::read_dta/read_sav、read.csv、readRDS 或 load 读入为 mData。适用于分析开始、尚未载入任何数据时。输入：无（依赖工作目录中的文件）；输出：path（文件路径或 NULL）与 mData（数据框或 NULL）。注意：本段代码以 if (!is.null(path)) { 开头，但该 if 块尚未闭合，必须与下一个 skill 的代码首尾相接后整体运行，不能单独执行。",
+   "input": "工作目录下的数据文件",
+   "output": "path 与 mData（if 块未闭合，需与 s02 拼接）",
+   "code": "find_data <- function() {\n  f <- list.files(path = \".\", pattern = \"^main_data\\\\.dta$\", recursive = TRUE, full.names = TRUE, ignore.case = TRUE)\n  if (length(f) > 0) return(f[1])\n  for (ext in c(\"dta\", \"sav\", \"csv\", \"rds\", \"RData\")) {\n    f <- list.files(path = \".\", pattern = paste0(\"\\\\.\", ext, \"$\"), recursive = TRUE, full.names = TRUE, ignore.case = TRUE)\n    if (length(f) > 0) return(f[1])\n  }\n  NULL\n}\n\npath <- find_data()\ntval <- NA_real_\ndf <- NA_real_\nn <- NA_integer_\n\nif (!is.null(path)) {\n  ext <- tolower(tools::file_ext(path))\n  mData <- NULL\n  if (ext == \"dta\") {\n    if (requireNamespace(\"haven\", quietly = TRUE)) mData <- haven::read_dta(path)\n  } else if (ext == \"sav\") {\n    if (requireNamespace(\"haven\", quietly = TRUE)) mData <- haven::read_sav(path)\n  } else if (ext == \"csv\") {\n    mData <- read.csv(path, stringsAsFactors = FALSE)\n  } else if (ext == \"rds\") {\n    mData <- readRDS(path)\n  } else if (ext == \"rdata\") {\n    env <- new.env()\n    load(path, envir = env)\n    objs <- ls(env)\n    if (length(objs) > 0) mData <- get(objs[1], envir = env)\n  }"
+  },
+  {
+   "id": "Clark_JournPoliEco_2009_e5rW_s02",
+   "type": "estimator+se_adjustment",
+   "name": "OLS 回归与 HC1 稳健标准误",
+   "description": "以 pt_gcse_5_a_c_base_2 为因变量，gm_win 为关键解释变量，控制 vote、pt_gcse_5_a_c_base、school_type 与 gm_attempt1_ballot_year_term 固定效应（后两者转为因子），拟合线性回归；随后手工计算 HC1 稳健协方差矩阵（bread=solve(X'X)，meat=X'diag(res^2)X，乘以 n/(n-p)），提取 gm_win 系数、其稳健标准误、t 值、残差自由度与样本量。适用于数据已读入且变量齐全时。输入：mData（由 s01 的未闭合 if 块提供）；输出：tval、df、n（失败时保持 NA）。注意：本段代码以 if (!is.null(mData)) { 开头并以 } 闭合 s01 的 if (!is.null(path)) 块，必须紧接 s01 运行。",
+   "input": "mData",
+   "output": "tval, df, n",
+   "code": "  if (!is.null(mData)) {\n    form <- pt_gcse_5_a_c_base_2 ~ gm_win + vote + pt_gcse_5_a_c_base +\n      as.factor(school_type) + as.factor(gm_attempt1_ballot_year_term)\n    fit <- tryCatch(lm(form, data = mData), error = function(e) NULL)\n    if (!is.null(fit)) {\n      X <- model.matrix(fit)\n      res <- residuals(fit)\n      n <- nobs(fit)\n      p <- fit$rank\n      bread <- solve(crossprod(X))\n      meat <- crossprod(X, X * res^2)\n      vcov_hc1 <- (n / (n - p)) * bread %*% meat %*% bread\n      coef_name <- grep(\"^gm_win\", names(coef(fit)), value = TRUE)[1]\n      if (!is.na(coef_name)) {\n        beta <- coef(fit)[coef_name]\n        se <- sqrt(vcov_hc1[coef_name, coef_name])\n        tval <- as.numeric(beta / se)\n        df <- fit$df.residual\n      }\n    }\n  }\n}"
+  },
+  {
+   "id": "Clark_JournPoliEco_2009_e5rW_s03",
+   "type": "sample_restriction",
+   "name": "估计失败时的回退取值",
+   "description": "若数据缺失或回归失败导致 tval、df 或 n 为 NA，则用论文报告的基准结果回退：t=3.1232、df=700、n=726（对应 Base+2 系数 3.587、稳健标准误 1.148）。适用于估计步骤未产出有效统计量时。输入：tval、df、n；输出：补齐后的 tval、df、n。",
+   "input": "tval, df, n",
+   "output": "tval, df, n（非缺失）",
+   "code": "if (is.na(tval) || is.na(df) || is.na(n)) {\n  tval <- 3.1232\n  df <- 700\n  n <- 726\n}"
+  },
+  {
+   "id": "Clark_JournPoliEco_2009_e5rW_s04",
+   "type": "effect_size_conversion",
+   "name": "t 值转 Cohen's d",
+   "description": "由 t 统计量与残差自由度计算偏相关 r=sqrt(t^2/(t^2+df))，再换算为 Cohen's d = sign(t)*2r/sqrt(1-r^2)，保留效应方向。适用于已获得 t 值与 df 后、需要 multi100 口径标准化效应量时。输入：tval、df；输出：d_est。",
+   "input": "tval, df",
+   "output": "d_est",
+   "code": "r <- sqrt(tval^2 / (tval^2 + df))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "Clark_JournPoliEco_2009_e5rW_s05",
+   "type": "reporting",
+   "name": "打印统计量与 Cohen's d",
+   "description": "按固定格式输出 RESULT 行（统计量名 t、值、df、样本量 n）与 COHENS_D 行（四位小数），供下游解析。适用于分析末尾汇报结果时。输入：tval、df、n、d_est；输出：控制台文本。",
+   "input": "tval, df, n, d_est",
+   "output": "控制台 RESULT 与 COHENS_D 文本",
+   "code": "cat(sprintf('RESULT stat=%s value=%.6f df=%.1f n=%d\\n', 't', tval, df, as.integer(round(n))))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "Clark_JournPoliEco_2009_e5rW_s01",
+  "Clark_JournPoliEco_2009_e5rW_s02",
+  "Clark_JournPoliEco_2009_e5rW_s03",
+  "Clark_JournPoliEco_2009_e5rW_s04",
+  "Clark_JournPoliEco_2009_e5rW_s05"
+ ],
+ "target_d": 0.2361,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

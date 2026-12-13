@@ -1,0 +1,74 @@
+{
+ "paper_id": "LINDQVIST_AmPoliSciRev_2010_OeGv",
+ "reference_d": -1.2829,
+ "target_definition": "在强民主国家子样本中，政治极化（SD_GOV，'Private' 极化度量）对政府消费（GOVCONS）的效应，以 HC1 异方差稳健标准误做推断，并换算为 multi100 口径的 Cohen's d（符号保留）。",
+ "skills": [
+  {
+   "id": "LINDQVIST_AmPoliSciRev_2010_OeGv_s01",
+   "type": "data_loading",
+   "name": "读入极化与政府消费数据",
+   "description": "从论文目录下的 polarizationdata.csv 读入分析数据框（含 DEMO、GOVCONS、SD_GOV、M_GOV 等列）。适用于复现分析的起点；输入为 CSV 文件路径（脚本工作目录内），输出为数据框 d。",
+   "input": "polarizationdata.csv（脚本工作目录内）",
+   "output": "数据框 d",
+   "code": "suppressPackageStartupMessages(library(readr))\n\nd <- read_csv(\"polarizationdata.csv\", show_col_types = FALSE)"
+  },
+  {
+   "id": "LINDQVIST_AmPoliSciRev_2010_OeGv_s02",
+   "type": "sample_restriction",
+   "name": "筛选强民主国家子样本",
+   "description": "保留 DEMO == 1（强民主国家）且 GOVCONS、SD_GOV、M_GOV 均非缺失的观测，得到估计用子样本。适用于需要把样本限制到强民主国家的情形；输入为数据框 d，输出为子样本数据框 sub。",
+   "input": "数据框 d",
+   "output": "子样本数据框 sub",
+   "code": "sub <- d[!is.na(d$DEMO) & d$DEMO == 1 &\n         !is.na(d$GOVCONS) & !is.na(d$SD_GOV) & !is.na(d$M_GOV), , drop = FALSE]"
+  },
+  {
+   "id": "LINDQVIST_AmPoliSciRev_2010_OeGv_s03",
+   "type": "estimator",
+   "name": "拟合政府消费对极化的线性回归",
+   "description": "在强民主子样本上估计 OLS 模型 GOVCONS ~ SD_GOV + M_GOV，得到极化系数与残差自由度。适用于需要点估计与残差的情形；输入为子样本 sub，输出为 lm 对象 m。",
+   "input": "子样本数据框 sub",
+   "output": "lm 对象 m",
+   "code": "m <- lm(GOVCONS ~ SD_GOV + M_GOV, data = sub)"
+  },
+  {
+   "id": "LINDQVIST_AmPoliSciRev_2010_OeGv_s04",
+   "type": "se_adjustment",
+   "name": "计算 HC1 异方差稳健标准误",
+   "description": "由设计矩阵 X、残差 e 与样本量/参数个数构造 HC1 稳健协方差矩阵（w = e^2 * n/(n-k)），并取出 SD_GOV 的稳健标准误 se_rob 与系数 b。适用于需要异方差稳健推断的 OLS 结果；输入为 lm 对象 m，输出为标量 b、se_rob（及中间量 X、n、k、e、w、vcov_hc1）。",
+   "input": "lm 对象 m",
+   "output": "标量 b、se_rob",
+   "code": "X <- model.matrix(m)\nn <- nrow(X)\nk <- ncol(X)\ne <- resid(m)\nw <- e^2 * n / (n - k)\nvcov_hc1 <- solve(crossprod(X)) %*% crossprod(X * w, X) %*% solve(crossprod(X))\nse_rob <- sqrt(vcov_hc1[\"SD_GOV\", \"SD_GOV\"])\nb <- coef(m)[\"SD_GOV\"]"
+  },
+  {
+   "id": "LINDQVIST_AmPoliSciRev_2010_OeGv_s05",
+   "type": "effect_size_conversion",
+   "name": "由 t 统计量换算 Cohen's d",
+   "description": "用稳健 t 值 tval = b/se_rob 与残差自由度 df 计算 r = sqrt(t^2/(t^2+df))，再换算为保留符号的 Cohen's d（d = sign(t) * 2r/sqrt(1-r^2)）。适用于把回归系数及其稳健标准误转换为 multi100 口径效应量的情形；输入为 b、se_rob、m，输出为 tval、df、d_est。",
+   "input": "标量 b、se_rob，lm 对象 m",
+   "output": "tval、df、d_est",
+   "code": "tval <- b / se_rob\ndf <- m$df.residual\n\nr <- sqrt(tval^2 / (tval^2 + df))\nd_est <- sign(tval) * 2 * r / sqrt(1 - r^2)"
+  },
+  {
+   "id": "LINDQVIST_AmPoliSciRev_2010_OeGv_s06",
+   "type": "reporting",
+   "name": "打印统计信息与 Cohen's d",
+   "description": "输出 STAT_INFO 行（t 值、残差自由度、样本量 n）与 COHENS_D 行（四位小数的 d 估计），供结果核对与下游解析。适用于分析末尾的结果汇报；输入为 tval、df、n、d_est，输出为控制台文本。",
+   "input": "tval、df、n、d_est",
+   "output": "控制台文本（STAT_INFO、COHENS_D）",
+   "code": "cat(sprintf('STAT_INFO t %.6f df=%.1f n=%d\\n', tval, df, n))\ncat(sprintf('COHENS_D %.4f\\n', d_est))"
+  }
+ ],
+ "pipeline_order": [
+  "LINDQVIST_AmPoliSciRev_2010_OeGv_s01",
+  "LINDQVIST_AmPoliSciRev_2010_OeGv_s02",
+  "LINDQVIST_AmPoliSciRev_2010_OeGv_s03",
+  "LINDQVIST_AmPoliSciRev_2010_OeGv_s04",
+  "LINDQVIST_AmPoliSciRev_2010_OeGv_s05",
+  "LINDQVIST_AmPoliSciRev_2010_OeGv_s06"
+ ],
+ "target_d": -1.2829,
+ "coverage": {
+  "sequence_equal": true,
+  "checked_by": "runner"
+ }
+}

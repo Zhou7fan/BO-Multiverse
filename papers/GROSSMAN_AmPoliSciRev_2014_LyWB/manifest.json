@@ -1,0 +1,11 @@
+{
+ "paper_id": "GROSSMAN_AmPoliSciRev_2014_LyWB",
+ "target_d": -0.3857,
+ "original_statistic_report": "-3.9515",
+ "language_original": "R",
+ "reproduce_present": true,
+ "data_files": [
+  "DistrictFormation.dta"
+ ],
+ "status": "todo"
+}
